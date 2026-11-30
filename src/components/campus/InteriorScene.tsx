@@ -10,8 +10,12 @@ import { useCampusStore } from "@/store/campusStore";
 import { CameraRig } from "./CameraRig";
 import type { Building, BuildingInterior, Room, Vec2 } from "@/lib/types";
 
-/** Vertical spacing between stacked floors (meters). */
-const FLOOR_H = 5.6;
+/** Vertical spacing between stacked floors (meters) — tall enough to read as separate levels. */
+const FLOOR_H = 9.2;
+/** Solid structural slab thickness. */
+const SLAB_T = 0.9;
+/** Visible air gap under each upper slab. */
+const AIR_GAP = 1.6;
 
 const FLOOR_LABEL: Record<number, string> = {
   0: "همکف",
@@ -19,10 +23,17 @@ const FLOOR_LABEL: Record<number, string> = {
   2: "طبقه دوم",
 };
 
+/** Strongly distinct floor colors so the stack is obvious. */
 const FLOOR_TINT: Record<number, string> = {
-  0: "#c9b896",
-  1: "#8fa4b8",
-  2: "#b89a8a",
+  0: "#d4a84b",
+  1: "#3d7ea6",
+  2: "#c45c48",
+};
+
+const FLOOR_DECK: Record<number, string> = {
+  0: "#f0e6d2",
+  1: "#dce8f0",
+  2: "#f0ddd6",
 };
 
 class InteriorErrorBoundary extends Component<{ children: ReactNode }, { err: string | null }> {
@@ -234,6 +245,15 @@ function RoomMesh({
   );
 }
 
+function FloorBadge({ floorIndex, active }: { floorIndex: number; active: boolean }) {
+  return (
+    <div className={`campus-floor-badge ${active ? "is-on" : ""}`}>
+      <span className="floor-num">{FLOOR_LABEL[floorIndex] || `طبقه ${floorIndex}`}</span>
+      <span className="floor-sub">{active ? "طبقه فعال" : "برای دیدن جزئیات انتخاب کنید"}</span>
+    </div>
+  );
+}
+
 function FloorPlate({
   floorIndex,
   active,
@@ -255,41 +275,79 @@ function FloorPlate({
 }) {
   const { w, d } = interior.size;
   const tint = FLOOR_TINT[floorIndex] || "#b0aaa0";
+  const deck = FLOOR_DECK[floorIndex] || "#e8e2d8";
   const yBase = floorIndex * FLOOR_H;
-  const slabT = 0.55;
+  const roomH = FLOOR_H - SLAB_T - AIR_GAP;
 
-  // Inactive floors: solid plate only (clear stack). Active: full rooms.
+  // Corner pillars that visually connect the stack
+  const pillars: [number, number][] = [
+    [1.2, 1.2],
+    [w - 1.2, 1.2],
+    [1.2, d - 1.2],
+    [w - 1.2, d - 1.2],
+    [w / 2, 1.2],
+    [w / 2, d - 1.2],
+  ];
+
+  // Inactive floors: solid cake layer + big badge (no muddy ghost rooms)
   if (!active) {
     return (
       <group position={[0, yBase, 0]}>
-        <mesh position={[w / 2, slabT / 2, d / 2]} castShadow receiveShadow>
-          <boxGeometry args={[w + 3, slabT, d + 3]} />
-          <meshStandardMaterial color={tint} roughness={0.88} />
+        {/* underside shadow lip */}
+        <mesh position={[w / 2, 0.08, d / 2]}>
+          <boxGeometry args={[w + 4.2, 0.16, d + 4.2]} />
+          <meshStandardMaterial color="#2a2e33" roughness={1} />
         </mesh>
-        {/* colored fascia so floor level is obvious */}
-        <mesh position={[w / 2, slabT + 0.35, -0.2]}>
-          <boxGeometry args={[w + 3.2, 0.7, 0.45]} />
-          <meshStandardMaterial color={building.color} roughness={0.75} />
+        {/* thick colorful structural slab */}
+        <mesh position={[w / 2, SLAB_T / 2, d / 2]} castShadow receiveShadow>
+          <boxGeometry args={[w + 4, SLAB_T, d + 4]} />
+          <meshStandardMaterial color={tint} roughness={0.72} metalness={0.08} />
         </mesh>
-        <mesh position={[w / 2, slabT + 0.35, d + 0.2]}>
-          <boxGeometry args={[w + 3.2, 0.7, 0.45]} />
-          <meshStandardMaterial color={building.color} roughness={0.75} />
+        {/* top deck tint */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[w / 2, SLAB_T + 0.03, d / 2]} receiveShadow>
+          <planeGeometry args={[w + 3.4, d + 3.4]} />
+          <meshStandardMaterial color={deck} roughness={0.9} />
         </mesh>
-        <mesh position={[-0.2, slabT + 0.35, d / 2]}>
-          <boxGeometry args={[0.45, 0.7, d + 3.2]} />
-          <meshStandardMaterial color={building.color} roughness={0.75} />
+        {/* tall identity fascia on all 4 sides */}
+        <mesh position={[w / 2, SLAB_T + 0.85, -0.55]} castShadow>
+          <boxGeometry args={[w + 4.2, 1.7, 0.7]} />
+          <meshStandardMaterial color={tint} roughness={0.55} emissive={tint} emissiveIntensity={0.18} />
         </mesh>
-        <mesh position={[w + 0.2, slabT + 0.35, d / 2]}>
-          <boxGeometry args={[0.45, 0.7, d + 3.2]} />
-          <meshStandardMaterial color={building.color} roughness={0.75} />
+        <mesh position={[w / 2, SLAB_T + 0.85, d + 0.55]} castShadow>
+          <boxGeometry args={[w + 4.2, 1.7, 0.7]} />
+          <meshStandardMaterial color={tint} roughness={0.55} emissive={tint} emissiveIntensity={0.12} />
         </mesh>
-        {/* stair shaft stub */}
-        <mesh position={[w - 4, FLOOR_H / 2, d * 0.28]}>
-          <boxGeometry args={[2.8, FLOOR_H - 0.4, 2.8]} />
-          <meshStandardMaterial color="#7a7368" roughness={0.8} />
+        <mesh position={[-0.55, SLAB_T + 0.85, d / 2]} castShadow>
+          <boxGeometry args={[0.7, 1.7, d + 4.2]} />
+          <meshStandardMaterial color={tint} roughness={0.55} emissive={tint} emissiveIntensity={0.12} />
         </mesh>
-        <Html position={[w / 2, 1.4, -3.2]} center distanceFactor={36} style={{ pointerEvents: "none" }}>
-          <div className="campus-floor-badge">{FLOOR_LABEL[floorIndex] || `طبقه ${floorIndex}`}</div>
+        <mesh position={[w + 0.55, SLAB_T + 0.85, d / 2]} castShadow>
+          <boxGeometry args={[0.7, 1.7, d + 4.2]} />
+          <meshStandardMaterial color={tint} roughness={0.55} emissive={tint} emissiveIntensity={0.12} />
+        </mesh>
+        {/* short perimeter wall so mass reads as a floor plate */}
+        <mesh position={[w / 2, SLAB_T + 1.9, -0.35]}>
+          <boxGeometry args={[w + 3.6, 0.9, 0.35]} />
+          <meshStandardMaterial color="#5a5550" roughness={0.85} />
+        </mesh>
+        <mesh position={[w / 2, SLAB_T + 1.9, d + 0.35]}>
+          <boxGeometry args={[w + 3.6, 0.9, 0.35]} />
+          <meshStandardMaterial color="#5a5550" roughness={0.85} />
+        </mesh>
+        {/* pillars up through air gap */}
+        {pillars.map(([px, pz], i) => (
+          <mesh key={i} position={[px, SLAB_T + roomH / 2, pz]} castShadow>
+            <boxGeometry args={[0.85, roomH, 0.85]} />
+            <meshStandardMaterial color="#6e675e" roughness={0.8} />
+          </mesh>
+        ))}
+        {/* stair core */}
+        <mesh position={[w - 4, SLAB_T + roomH / 2, d * 0.28]} castShadow>
+          <boxGeometry args={[3.2, roomH, 3.2]} />
+          <meshStandardMaterial color="#7a7368" roughness={0.78} />
+        </mesh>
+        <Html position={[w / 2, SLAB_T + 2.6, -4.5]} center distanceFactor={28} style={{ pointerEvents: "none" }}>
+          <FloorBadge floorIndex={floorIndex} active={false} />
         </Html>
       </group>
     );
@@ -297,73 +355,80 @@ function FloorPlate({
 
   return (
     <group position={[0, yBase, 0]}>
-      {/* thick structural floor */}
-      <mesh position={[w / 2, slabT / 2, d / 2]} castShadow receiveShadow>
-        <boxGeometry args={[w + 3.5, slabT, d + 3.5]} />
-        <meshStandardMaterial color={tint} roughness={0.9} />
+      <mesh position={[w / 2, 0.08, d / 2]}>
+        <boxGeometry args={[w + 4.4, 0.16, d + 4.4]} />
+        <meshStandardMaterial color="#2a2e33" roughness={1} />
       </mesh>
-      {/* walkable surface */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[w / 2, slabT + 0.02, d / 2]} receiveShadow>
-        <planeGeometry args={[w + 2.8, d + 2.8]} />
-        <meshStandardMaterial color="#e4ddd2" roughness={0.92} />
+      <mesh position={[w / 2, SLAB_T / 2, d / 2]} castShadow receiveShadow>
+        <boxGeometry args={[w + 4, SLAB_T, d + 4]} />
+        <meshStandardMaterial color={tint} roughness={0.7} metalness={0.06} />
       </mesh>
-
-      {/* tall colored fascia / floor identity band */}
-      <mesh position={[w / 2, slabT + 0.55, -0.35]} castShadow>
-        <boxGeometry args={[w + 3.6, 1.1, 0.5]} />
-        <meshStandardMaterial color={building.color} roughness={0.7} />
-      </mesh>
-      <mesh position={[w / 2, slabT + 0.55, d + 0.35]} castShadow>
-        <boxGeometry args={[w + 3.6, 1.1, 0.5]} />
-        <meshStandardMaterial color={building.color} roughness={0.7} />
-      </mesh>
-      <mesh position={[-0.35, slabT + 0.55, d / 2]} castShadow>
-        <boxGeometry args={[0.5, 1.1, d + 3.6]} />
-        <meshStandardMaterial color={building.color} roughness={0.7} />
-      </mesh>
-      <mesh position={[w + 0.35, slabT + 0.55, d / 2]} castShadow>
-        <boxGeometry args={[0.5, 1.1, d + 3.6]} />
-        <meshStandardMaterial color={building.color} roughness={0.7} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[w / 2, SLAB_T + 0.03, d / 2]} receiveShadow>
+        <planeGeometry args={[w + 3.4, d + 3.4]} />
+        <meshStandardMaterial color={deck} roughness={0.9} />
       </mesh>
 
-      {/* open ceiling frame (not a solid roof that hides rooms) */}
-      <mesh position={[w / 2, FLOOR_H - 0.2, -0.2]}>
-        <boxGeometry args={[w + 2, 0.25, 0.35]} />
-        <meshStandardMaterial color="#9a9184" />
+      {/* bright identity band */}
+      <mesh position={[w / 2, SLAB_T + 1.0, -0.6]} castShadow>
+        <boxGeometry args={[w + 4.4, 2.0, 0.75]} />
+        <meshStandardMaterial color={tint} roughness={0.45} emissive={tint} emissiveIntensity={0.28} />
       </mesh>
-      <mesh position={[w / 2, FLOOR_H - 0.2, d + 0.2]}>
-        <boxGeometry args={[w + 2, 0.25, 0.35]} />
-        <meshStandardMaterial color="#9a9184" />
+      <mesh position={[w / 2, SLAB_T + 1.0, d + 0.6]} castShadow>
+        <boxGeometry args={[w + 4.4, 2.0, 0.75]} />
+        <meshStandardMaterial color={tint} roughness={0.5} emissive={tint} emissiveIntensity={0.18} />
+      </mesh>
+      <mesh position={[-0.6, SLAB_T + 1.0, d / 2]} castShadow>
+        <boxGeometry args={[0.75, 2.0, d + 4.4]} />
+        <meshStandardMaterial color={tint} roughness={0.5} emissive={tint} emissiveIntensity={0.18} />
+      </mesh>
+      <mesh position={[w + 0.6, SLAB_T + 1.0, d / 2]} castShadow>
+        <boxGeometry args={[0.75, 2.0, d + 4.4]} />
+        <meshStandardMaterial color={tint} roughness={0.5} emissive={tint} emissiveIntensity={0.18} />
+      </mesh>
+
+      {/* outer wall shell for active floor */}
+      <mesh position={[w / 2, SLAB_T + roomH * 0.45, -0.2]}>
+        <boxGeometry args={[w + 3.2, roomH * 0.7, 0.28]} />
+        <meshStandardMaterial color={building.color} roughness={0.75} transparent opacity={0.35} />
+      </mesh>
+      <mesh position={[w / 2, SLAB_T + roomH * 0.45, d + 0.2]}>
+        <boxGeometry args={[w + 3.2, roomH * 0.7, 0.28]} />
+        <meshStandardMaterial color={building.color} roughness={0.75} transparent opacity={0.28} />
       </mesh>
 
       {corridorSlabs.map((s) => (
-        <mesh key={s.key} rotation={[-Math.PI / 2, 0, 0]} position={[s.x, slabT + 0.04, s.z]} receiveShadow>
+        <mesh key={s.key} rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.05, s.z]} receiveShadow>
           <planeGeometry args={[s.sx, s.sz]} />
-          <meshStandardMaterial color="#b0a89c" roughness={0.86} />
+          <meshStandardMaterial color="#9e958a" roughness={0.86} />
         </mesh>
       ))}
 
-      {/* stair shaft */}
-      <mesh position={[w - 4, FLOOR_H / 2, d * 0.28]} castShadow>
-        <boxGeometry args={[3.0, FLOOR_H - 0.3, 3.0]} />
-        <meshStandardMaterial color="#8a8378" roughness={0.75} transparent opacity={0.65} />
+      {pillars.map(([px, pz], i) => (
+        <mesh key={`p-${i}`} position={[px, SLAB_T + roomH / 2, pz]} castShadow>
+          <boxGeometry args={[0.7, roomH, 0.7]} />
+          <meshStandardMaterial color="#6e675e" roughness={0.8} />
+        </mesh>
+      ))}
+
+      <mesh position={[w - 4, SLAB_T + roomH / 2, d * 0.28]} castShadow>
+        <boxGeometry args={[3.2, roomH, 3.2]} />
+        <meshStandardMaterial color="#8a8378" roughness={0.75} transparent opacity={0.55} />
       </mesh>
-      {/* stair steps hint */}
-      {Array.from({ length: 6 }).map((_, i) => (
-        <mesh key={`step-${i}`} position={[w - 4, 0.35 + i * 0.75, d * 0.28 - 0.9 + i * 0.15]} castShadow>
-          <boxGeometry args={[2.4, 0.18, 0.55]} />
+      {Array.from({ length: 8 }).map((_, i) => (
+        <mesh key={`step-${i}`} position={[w - 4, SLAB_T + 0.25 + i * 0.85, d * 0.28 - 1.0 + i * 0.18]} castShadow>
+          <boxGeometry args={[2.5, 0.2, 0.55]} />
           <meshStandardMaterial color="#a39a8c" roughness={0.8} />
         </mesh>
       ))}
 
       {Array.from({ length: 5 }).map((_, i) => (
-        <mesh key={`light-${i}`} position={[(w * (i + 1)) / 6, 3.2, d * 0.28]}>
-          <boxGeometry args={[1.2, 0.08, 0.35]} />
-          <meshStandardMaterial color="#f2f5f7" emissive="#fff1c8" emissiveIntensity={0.75} />
+        <mesh key={`light-${i}`} position={[(w * (i + 1)) / 6, SLAB_T + 3.6, d * 0.28]}>
+          <boxGeometry args={[1.4, 0.1, 0.4]} />
+          <meshStandardMaterial color="#f2f5f7" emissive="#fff1c8" emissiveIntensity={1.1} />
         </mesh>
       ))}
 
-      <group position={[0, slabT, 0]}>
+      <group position={[0, SLAB_T, 0]}>
         {rooms.map((room) => (
           <RoomMesh
             key={room.id}
@@ -375,8 +440,8 @@ function FloorPlate({
         ))}
       </group>
 
-      <Html position={[w / 2, 2.2, -4]} center distanceFactor={32} style={{ pointerEvents: "none" }}>
-        <div className="campus-floor-badge is-on">{FLOOR_LABEL[floorIndex] || `طبقه ${floorIndex}`}</div>
+      <Html position={[w / 2, SLAB_T + 3.2, -5]} center distanceFactor={26} style={{ pointerEvents: "none" }}>
+        <FloorBadge floorIndex={floorIndex} active />
       </Html>
     </group>
   );
@@ -438,22 +503,21 @@ function InteriorBuilding() {
   useEffect(() => {
     if (!interior) return;
     try {
-      const slab = 0.55;
-      const y = floor * FLOOR_H + slab + 1.5;
+      const y = floor * FLOOR_H + SLAB_T + 2;
       if (!targetRoomId) {
-        // pull back so stacked floors (همکف / اول / دوم) are all readable
+        // look at mid stack so همکف / اول / دوم all stay readable
         focusWorld([
           interior.size.w / 2,
-          FLOOR_H * Math.max(0, floorCount - 1) * 0.5 + 1.5,
-          interior.size.d * 0.4,
+          FLOOR_H * Math.max(0, floorCount - 1) * 0.55 + 2,
+          interior.size.d * 0.38,
         ]);
         return;
       }
       const room = interior.rooms.find((r) => r.id === targetRoomId);
       if (room) {
         if (room.floor !== floor) setFloor(room.floor);
-        const fy = room.floor * FLOOR_H + slab;
-        focusWorld([room.rect.x + room.rect.w / 2, fy + 1.7, room.rect.z + room.rect.d / 2]);
+        const fy = room.floor * FLOOR_H + SLAB_T;
+        focusWorld([room.rect.x + room.rect.w / 2, fy + 2, room.rect.z + room.rect.d / 2]);
         if (pathPoints.length === 0 && room.floor === floor) {
           const door = doorNodeForRoom(interior, targetRoomId);
           const start = nearestEntrance(interior, floor);
@@ -491,7 +555,7 @@ function InteriorBuilding() {
       setTargetRoom(room.id, findPath(interior, room.floor, start.id, door.id));
       focusWorld([
         room.rect.x + room.rect.w / 2,
-        room.floor * FLOOR_H + 0.55 + 1.7,
+        room.floor * FLOOR_H + SLAB_T + 2,
         room.rect.z + room.rect.d / 2,
       ]);
     } catch (e) {
@@ -502,8 +566,9 @@ function InteriorBuilding() {
 
   return (
     <group>
-      <pointLight position={[interior.size.w / 2, floor * FLOOR_H + 5, interior.size.d * 0.35]} intensity={1.15} distance={90} color="#fff2d2" />
-      <pointLight position={[interior.size.w * 0.2, floor * FLOOR_H + 4, interior.size.d * 0.6]} intensity={0.55} distance={50} color="#fff2d2" />
+      <pointLight position={[interior.size.w / 2, floor * FLOOR_H + 6.5, interior.size.d * 0.35]} intensity={1.35} distance={110} color="#fff2d2" />
+      <pointLight position={[interior.size.w * 0.2, floor * FLOOR_H + 5, interior.size.d * 0.6]} intensity={0.65} distance={60} color="#fff2d2" />
+      <pointLight position={[interior.size.w * 0.8, floor * FLOOR_H + 5.5, interior.size.d * 0.2]} intensity={0.45} distance={55} color="#e8f0ff" />
 
       {Array.from({ length: floorCount }, (_, f) => {
         const rooms = interior.rooms.filter((r) => r.floor === f);
@@ -522,7 +587,7 @@ function InteriorBuilding() {
         );
       })}
 
-      <PathLine points={pathPoints} y={floor * FLOOR_H + 0.55} />
+      <PathLine points={pathPoints} y={floor * FLOOR_H + SLAB_T} />
     </group>
   );
 }
@@ -534,7 +599,7 @@ export function InteriorScene() {
         <Canvas
           shadows
           dpr={[1, 1.5]}
-          camera={{ position: [42, 28, 48], fov: 48, near: 0.1, far: 500 }}
+          camera={{ position: [55, 36, 62], fov: 46, near: 0.5, far: 600 }}
           gl={{
             antialias: true,
             alpha: false,
@@ -542,15 +607,15 @@ export function InteriorScene() {
             toneMapping: THREE.ACESFilmicToneMapping,
           }}
           onCreated={({ gl }) => {
-            gl.toneMappingExposure = 1.05;
-            gl.setClearColor("#d8e0e6", 1);
+            gl.toneMappingExposure = 1.08;
+            gl.setClearColor("#cfd8e0", 1);
           }}
         >
-          <color attach="background" args={["#d8e0e6"]} />
-          <fog attach="fog" args={["#d8e0e6", 90, 260]} />
-          <ambientLight intensity={0.5} />
-          <hemisphereLight args={["#f5f7fa", "#9aa090", 0.42]} />
-          <directionalLight castShadow position={[50, 70, 30]} intensity={1.2} shadow-mapSize={[1024, 1024]} />
+          <color attach="background" args={["#cfd8e0"]} />
+          <fog attach="fog" args={["#cfd8e0", 120, 320]} />
+          <ambientLight intensity={0.58} />
+          <hemisphereLight args={["#f5f7fa", "#9aa090", 0.5]} />
+          <directionalLight castShadow position={[55, 90, 40]} intensity={1.35} shadow-mapSize={[1024, 1024]} />
           <Suspense fallback={null}>
             <Environment preset="apartment" environmentIntensity={0.28} />
           </Suspense>

@@ -15,6 +15,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
+  // keep layout above iOS Safari chrome when possible
+  interactiveWidget: "resizes-content",
 };
 
 const fontFaces = `

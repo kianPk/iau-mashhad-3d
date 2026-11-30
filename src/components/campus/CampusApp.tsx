@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { campusMeta } from "@/lib/campusData";
 import { asset } from "@/lib/basePath";
@@ -17,7 +18,33 @@ const InteriorScene = dynamic(() => import("./InteriorScene").then((m) => m.Inte
   loading: () => <div className="campus-loading">ورود به فضای داخلی ساختمان…</div>,
 });
 
+/** Keep app height equal to the visible Safari/Chrome viewport (not under browser chrome). */
+function useMobileViewportHeight() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      const h = window.visualViewport?.height ?? window.innerHeight;
+      root.style.setProperty("--app-height", `${Math.round(h)}px`);
+      // lock body scroll bounce that reveals gaps behind Safari bars
+      root.style.height = `${Math.round(h)}px`;
+      document.body.style.height = `${Math.round(h)}px`;
+    };
+    sync();
+    window.visualViewport?.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    window.addEventListener("orientationchange", sync);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("orientationchange", sync);
+    };
+  }, []);
+}
+
 export function CampusApp() {
+  useMobileViewportHeight();
   const mode = useCampusStore((s) => s.mode);
   const exitBuilding = useCampusStore((s) => s.exitBuilding);
 

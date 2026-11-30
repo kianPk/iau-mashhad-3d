@@ -23,8 +23,8 @@ export function CameraRig({ interior }: { interior?: boolean }) {
     if (!cameraTarget || !controls.current) return;
     goal.current.set(...cameraTarget);
     if (interior) {
-      // wide cutaway so stacked floors (همکف / اول / دوم) stay readable
-      goalCam.current.copy(goal.current).add(new THREE.Vector3(22, 16, 26));
+      // pull farther so stacked floors (همکف / اول / دوم) stay clearly separated
+      goalCam.current.copy(goal.current).add(new THREE.Vector3(32, 24, 38));
     } else if (cameraPreset === "overview") {
       // high top-down campus overview after exiting a building
       goalCam.current.set(goal.current.x + 28, 168, goal.current.z + 145);
@@ -72,11 +72,11 @@ export function CameraRig({ interior }: { interior?: boolean }) {
       panSpeed={1.15}
       rotateSpeed={0.88}
       zoomSpeed={1.2}
-      minDistance={interior ? 8 : 18}
-      maxDistance={interior ? 160 : 420}
+      minDistance={interior ? 12 : 18}
+      maxDistance={interior ? 220 : 420}
       maxPolarAngle={interior ? Math.PI * 0.49 : Math.PI * 0.495}
-      minPolarAngle={interior ? 0.12 : 0.12}
-      target={interior ? [20, 1.4, 20] : [bounds.cx, 4, bounds.cz]}
+      minPolarAngle={interior ? 0.1 : 0.12}
+      target={interior ? [22, 8, 22] : [bounds.cx, 4, bounds.cz]}
     />
   );
 }
