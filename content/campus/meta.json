@@ -1,6 +1,15 @@
 {
   "nameFa": "دانشگاه آزاد اسلامی واحد مشهد — پردیس قاسم‌آباد",
   "nameEn": "Islamic Azad University of Mashhad — Qasemabad Campus",
-  "origin": { "lat": 36.35795, "lon": 59.51597 },
-  "bounds": { "minX": -280, "maxX": 280, "minZ": -220, "maxZ": 240 }
+  "origin": {
+    "lat": 36.358658,
+    "lon": 59.515914
+  },
+  "bounds": {
+    "minX": -371.06,
+    "maxX": 633.51,
+    "minZ": -232.74,
+    "maxZ": 531.89
+  },
+  "source": "OpenStreetMap building footprints + Esri World Imagery"
 }

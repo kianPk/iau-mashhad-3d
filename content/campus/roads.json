@@ -1,0 +1,100 @@
+[
+  {
+    "id": "outer-south",
+    "highway": "secondary",
+    "width": 11,
+    "zone": "outer",
+    "points": [[-180, 210], [-60, 215], [40, 220], [140, 215], [220, 205]]
+  },
+  {
+    "id": "outer-east",
+    "highway": "secondary",
+    "width": 10,
+    "zone": "outer",
+    "points": [[200, -40], [210, 40], [220, 120], [220, 205]]
+  },
+  {
+    "id": "outer-west",
+    "highway": "secondary",
+    "width": 10,
+    "zone": "outer",
+    "points": [[-190, -30], [-185, 50], [-180, 130], [-180, 210]]
+  },
+  {
+    "id": "outer-north",
+    "highway": "residential",
+    "width": 8,
+    "zone": "outer",
+    "points": [[-190, -30], [-80, -45], [40, -50], [140, -45], [200, -40]]
+  },
+  {
+    "id": "approach-gate",
+    "highway": "secondary",
+    "width": 9,
+    "zone": "outer",
+    "points": [[20, 250], [15, 230], [10, 210]]
+  },
+  {
+    "id": "campus-spine",
+    "highway": "footway",
+    "width": 5.5,
+    "zone": "campus",
+    "points": [[0, 180], [0, 120], [0, 60], [0, 10], [0, -40]]
+  },
+  {
+    "id": "campus-ew-main",
+    "highway": "footway",
+    "width": 5,
+    "zone": "campus",
+    "points": [[-120, 80], [-60, 85], [0, 90], [60, 85], [120, 75]]
+  },
+  {
+    "id": "campus-ew-south",
+    "highway": "footway",
+    "width": 4.5,
+    "zone": "campus",
+    "points": [[-90, 150], [-30, 155], [30, 158], [90, 150]]
+  },
+  {
+    "id": "campus-to-eng",
+    "highway": "footway",
+    "width": 4.2,
+    "zone": "campus",
+    "points": [[0, 120], [-40, 130], [-55, 145], [-50, 165]]
+  },
+  {
+    "id": "campus-to-hum",
+    "highway": "footway",
+    "width": 4.2,
+    "zone": "campus",
+    "points": [[0, 40], [30, 25], [50, 15]]
+  },
+  {
+    "id": "campus-to-arch",
+    "highway": "footway",
+    "width": 4,
+    "zone": "campus",
+    "points": [[-40, 90], [-70, 100], [-90, 120]]
+  },
+  {
+    "id": "campus-to-law",
+    "highway": "footway",
+    "width": 4,
+    "zone": "campus",
+    "points": [[40, 100], [70, 140], [90, 200]]
+  },
+  {
+    "id": "campus-loop",
+    "highway": "footway",
+    "width": 3.8,
+    "zone": "campus",
+    "points": [[-70, 40], [-70, 100], [-40, 140], [20, 150], [70, 120], [70, 50], [20, 20], [-40, 20], [-70, 40]]
+  },
+  {
+    "id": "campus-plaza-ring",
+    "highway": "footway",
+    "width": 4,
+    "zone": "campus",
+    "points": [[-25, 70], [0, 95], [25, 70], [0, 45], [-25, 70]]
+  }
+]

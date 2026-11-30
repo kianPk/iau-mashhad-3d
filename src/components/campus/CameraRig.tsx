@@ -6,31 +6,58 @@ import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { useCampusStore } from "@/store/campusStore";
+import { getCampusPlayBounds } from "@/lib/campusBounds";
 
 export function CameraRig({ interior }: { interior?: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const cameraTarget = useCampusStore((s) => s.cameraTarget);
   const focusKey = useCampusStore((s) => s.cameraFocusKey);
+  const cameraPreset = useCampusStore((s) => s.cameraPreset);
   const goal = useRef(new THREE.Vector3());
   const goalCam = useRef(new THREE.Vector3());
   const anim = useRef(0);
+  const bounds = getCampusPlayBounds(90);
 
   useEffect(() => {
     if (!cameraTarget || !controls.current) return;
     goal.current.set(...cameraTarget);
-    const offset = interior ? new THREE.Vector3(18, 22, 18) : new THREE.Vector3(55, 70, 55);
-    goalCam.current.copy(goal.current).add(offset);
+    if (interior) {
+      // wide cutaway so stacked floors (همکف / اول / دوم) stay readable
+      goalCam.current.copy(goal.current).add(new THREE.Vector3(22, 16, 26));
+    } else if (cameraPreset === "overview") {
+      // high top-down campus overview after exiting a building
+      goalCam.current.set(goal.current.x + 28, 168, goal.current.z + 145);
+    } else {
+      // further south & elevated — looking north at the facade
+      goalCam.current.set(goal.current.x + 25, goal.current.y + 14, goal.current.z + 42);
+    }
     anim.current = 1;
-  }, [cameraTarget, focusKey, interior]);
+  }, [cameraTarget, focusKey, interior, cameraPreset]);
 
   useFrame((_, dt) => {
-    if (anim.current <= 0 || !controls.current) return;
-    anim.current = Math.max(0, anim.current - dt * 1.4);
-    const t = 1 - anim.current;
-    const ease = t * t * (3 - 2 * t);
-    camera.position.lerp(goalCam.current, 0.08 + ease * 0.12);
-    controls.current.target.lerp(goal.current, 0.1 + ease * 0.15);
+    if (!controls.current) return;
+
+    if (anim.current > 0) {
+      anim.current = Math.max(0, anim.current - dt * 1.45);
+      const t = 1 - anim.current;
+      const ease = t * t * (3 - 2 * t);
+      camera.position.lerp(goalCam.current, 0.1 + ease * 0.14);
+      controls.current.target.lerp(goal.current, 0.12 + ease * 0.16);
+    }
+
+    // soft XZ nudge only — never force look-at Y to ground (that hid facades)
+    if (!interior) {
+      const t = controls.current.target;
+      const pad = 8;
+      const soft = 0.1;
+      if (t.x < bounds.minX + pad) t.x += (bounds.minX + pad - t.x) * soft;
+      if (t.x > bounds.maxX - pad) t.x += (bounds.maxX - pad - t.x) * soft;
+      if (t.z < bounds.minZ + pad) t.z += (bounds.minZ + pad - t.z) * soft;
+      if (t.z > bounds.maxZ - pad) t.z += (bounds.maxZ - pad - t.z) * soft;
+      t.y = THREE.MathUtils.clamp(t.y, 0, 40);
+    }
+
     controls.current.update();
   });
 
@@ -40,10 +67,16 @@ export function CameraRig({ interior }: { interior?: boolean }) {
       makeDefault
       enableDamping
       dampingFactor={0.08}
-      minDistance={interior ? 8 : 40}
-      maxDistance={interior ? 80 : 420}
-      maxPolarAngle={Math.PI * 0.48}
-      target={interior ? [0, 2, 0] : [0, 0, 0]}
+      enablePan
+      screenSpacePanning
+      panSpeed={1.15}
+      rotateSpeed={0.88}
+      zoomSpeed={1.2}
+      minDistance={interior ? 8 : 18}
+      maxDistance={interior ? 160 : 420}
+      maxPolarAngle={interior ? Math.PI * 0.49 : Math.PI * 0.495}
+      minPolarAngle={interior ? 0.12 : 0.12}
+      target={interior ? [20, 1.4, 20] : [bounds.cx, 4, bounds.cz]}
     />
   );
 }

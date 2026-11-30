@@ -33,3 +33,11 @@ export function relativeFootprint(points: Vec2[]): { local: Vec2[]; centroid: Ve
     local: points.map(([x, z]) => [x - centroid[0], z - centroid[1]] as Vec2),
   };
 }
+
+/** Look-at point just outside the building (south side) so facades are framed. */
+export function exteriorFocusPoint(points: Vec2[], height: number): [number, number, number] {
+  const { centroid } = relativeFootprint(points);
+  const b = footprintBounds(points);
+  // stand off the +Z edge — never aim at roof centroid
+  return [centroid[0], Math.min(Math.max(height * 0.35, 5), 11), b.maxZ + 18];
+}

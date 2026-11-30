@@ -33,6 +33,7 @@ export function InfoPanel() {
           ×
         </button>
       </div>
+      <div className="info-glass-line" aria-hidden />
 
       <dl className="info-meta">
         <div>
@@ -48,10 +49,28 @@ export function InfoPanel() {
       </dl>
 
       {mode === "exterior" && building.hasInterior && (
-        <button type="button" className="primary-btn" onClick={() => enterBuilding(building.id)}>
+        <button
+          type="button"
+          className="primary-btn"
+          onClick={() => {
+            try {
+              enterBuilding(building.id);
+            } catch (e) {
+              console.error("enterBuilding failed", e);
+            }
+          }}
+        >
           ورود به داخل ساختمان
         </button>
       )}
+      {mode === "exterior" && !building.hasInterior && (
+        <p className="info-note">این حجم از OSM است؛ نقشهٔ داخلی هنوز برایش فعال نیست.</p>
+      )}
+      <p className="info-note">
+        {building.id === "engineering"
+          ? "کلاس‌ها با کد یال A–E (مثل A21، B11، E17) بر اساس اطلاعیه‌های دانشکده‌اند؛ جای دقیق اتاق تا پلان رسمی تقریبی است."
+          : "نقشهٔ داخلی فقط برای دانشکده فنی و مهندسی فعال است."}
+      </p>
 
       {mode === "interior" && (
         <div className="interior-controls">
@@ -59,18 +78,28 @@ export function InfoPanel() {
             بازگشت به محوطه
           </button>
           <div className="floor-tabs" role="tablist" aria-label="طبقه">
-            {Array.from({ length: building.floors }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={interiorFloor === i}
-                className={interiorFloor === i ? "is-on" : ""}
-                onClick={() => setFloor(i)}
-              >
-                طبقه {i + 1}
-              </button>
-            ))}
+            {Array.from({ length: building.floors }, (_, i) => {
+              const label =
+                building.id === "engineering"
+                  ? i === 0
+                    ? "همکف"
+                    : i === 1
+                      ? "طبقه اول"
+                      : "طبقه دوم"
+                  : `طبقه ${i + 1}`;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={interiorFloor === i}
+                  className={interiorFloor === i ? "is-on" : ""}
+                  onClick={() => setFloor(i)}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
           {target && (
             <div className="target-card">
@@ -81,8 +110,12 @@ export function InfoPanel() {
           {interior && (
             <ul className="room-list">
               {interior.rooms
-                .filter((r) => r.floor === interiorFloor && (r.kind === "classroom" || r.kind === "lab"))
-                .slice(0, 12)
+                .filter(
+                  (r) =>
+                    r.floor === interiorFloor &&
+                    (r.kind === "classroom" || r.kind === "lab" || r.kind === "hall" || r.kind === "office"),
+                )
+                .sort((a, b) => a.code.localeCompare(b.code, "en"))
                 .map((r) => (
                   <li key={r.id}>
                     <button
@@ -95,7 +128,7 @@ export function InfoPanel() {
                         else setTargetRoom(r.id, []);
                       }}
                     >
-                      {r.nameFa}
+                      <span className="room-code">{r.code}</span> {r.nameFa}
                     </button>
                   </li>
                 ))}

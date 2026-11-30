@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="لوگوی دانشگاه آزاد اسلامی">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6fb5"/>
+      <stop offset="100%" stop-color="#163a6b"/>
+    </linearGradient>
+  </defs>
+  <!-- classic IAU emblem: central nib + lateral wings -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 18 L112 70 L100 205 L88 70 Z" fill="url(#g)"/>
+    <path d="M100 52 L128 58 L168 48 L148 72 L176 78 L132 92 L118 78 Z" fill="#4fa3d8"/>
+    <path d="M100 52 L72 58 L32 48 L52 72 L24 78 L68 92 L82 78 Z" fill="#4fa3d8"/>
+    <path d="M100 92 L138 108 L162 128 L130 118 L118 132 Z" fill="#6bb7e3"/>
+    <path d="M100 92 L62 108 L38 128 L70 118 L82 132 Z" fill="#6bb7e3"/>
+    <path d="M100 118 L132 148 L148 178 L118 152 L110 168 Z" fill="#8ec8ea"/>
+    <path d="M100 118 L68 148 L52 178 L82 152 L90 168 Z" fill="#8ec8ea"/>
+    <path d="M88 188 L100 208 L112 188 L100 170 Z" fill="#163a6b"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "minX": -411.06,
+  "maxX": 673.51,
+  "minZ": -272.74,
+  "maxZ": 571.89,
+  "minLat": 36.35352064822134,
+  "maxLat": 36.36110805389867,
+  "minLon": 59.51132875464061,
+  "maxLon": 59.52342679278453,
+  "src": "Esri World Imagery",
+  "note": "Aligned to campus local meter frame"
+}

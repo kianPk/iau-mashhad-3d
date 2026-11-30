@@ -8,12 +8,12 @@ import { InfoPanel } from "./InfoPanel";
 
 const CampusScene = dynamic(() => import("./CampusScene").then((m) => m.CampusScene), {
   ssr: false,
-  loading: () => <div className="campus-loading">در حال بارگذاری نقشه سه‌بعدی…</div>,
+  loading: () => <div className="campus-loading">در حال ساخت محوطه سه‌بعدی دانشگاه…</div>,
 });
 
 const InteriorScene = dynamic(() => import("./InteriorScene").then((m) => m.InteriorScene), {
   ssr: false,
-  loading: () => <div className="campus-loading">ورود به ساختمان…</div>,
+  loading: () => <div className="campus-loading">ورود به فضای داخلی ساختمان…</div>,
 });
 
 export function CampusApp() {
@@ -25,9 +25,15 @@ export function CampusApp() {
     <div className="campus-app">
       <header className="campus-top">
         <div className="brand">
-          <span className="brand-mark" aria-hidden />
+          <img
+            src="/brand/iau-logo.png"
+            alt="لوگوی دانشگاه آزاد اسلامی"
+            width={56}
+            height={56}
+            className="brand-logo"
+          />
           <div>
-            <h1>نقشه سه‌بعدی پردیس</h1>
+            <h1>پردیس سه‌بعدی</h1>
             <p>{campusMeta.nameFa}</p>
           </div>
         </div>
@@ -40,15 +46,9 @@ export function CampusApp() {
       </header>
 
       <main className="campus-main">
-        {mode === "exterior" || !selectedBuildingId ? <CampusScene /> : <InteriorScene />}
+        {mode === "interior" ? <InteriorScene /> : <CampusScene />}
         <InfoPanel />
       </main>
-
-      <footer className="campus-hint">
-        {mode === "exterior"
-          ? "بچرخانید، زوم کنید، روی ساختمان کلیک کنید یا کلاس را جستجو کنید."
-          : "طبقه را عوض کنید، روی کلاس بزنید تا مسیر آبی نمایش داده شود."}
-      </footer>
     </div>
   );
 }

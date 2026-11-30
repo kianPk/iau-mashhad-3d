@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
 import "./globals.css";
-
-const vazir = Vazirmatn({
-  subsets: ["arabic"],
-  variable: "--font-vazir",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "نقشه سه‌بعدی پردیس دانشگاه آزاد مشهد",
@@ -20,12 +13,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl">
-      <body className={`${vazir.variable} antialiased`}>{children}</body>
+      <body className="antialiased font-iransans">{children}</body>
     </html>
   );
 }

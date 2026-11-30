@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { searchCampus, type SearchHit } from "@/lib/search";
 import { getBuilding, getInterior } from "@/lib/campusData";
-import { polygonCentroid } from "@/lib/geo";
 import { doorNodeForRoom, findPath, nearestEntrance } from "@/lib/campusGraph";
 import { useCampusStore } from "@/store/campusStore";
 
@@ -20,9 +19,8 @@ export function SearchBar() {
 
   const applyHit = (hit: SearchHit) => {
     if (hit.type === "building") {
-      const c = polygonCentroid(hit.item.footprint);
+      // فقط انتخاب — ورود فقط با دکمه «ورود به داخل»
       selectBuilding(hit.item.id);
-      focusWorld([c[0], hit.item.height * 0.35, c[1]]);
       setQuery(hit.item.nameFa);
       setOpen(false);
       return;
@@ -55,7 +53,7 @@ export function SearchBar() {
   return (
     <div className="campus-search">
       <label className="sr-only" htmlFor="campus-q">
-        جستجوی کلاس یا ساختمان
+        جستجوی کلاس A–E یا ساختمان
       </label>
       <input
         id="campus-q"
@@ -65,7 +63,7 @@ export function SearchBar() {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        placeholder="جستجو: کلاس م۲۰۴، کتابخانه، مهندسی…"
+        placeholder="جستجو: کلاس A21، B11، E17، مهندسی…"
         autoComplete="off"
       />
       {open && hits.length > 0 && (
@@ -83,12 +81,18 @@ export function SearchBar() {
                 : hit.type === "poi"
                   ? hit.item.nameFa
                   : `${hit.item.code} — ${hit.item.nameFa}`;
+            const floorLabel = (buildingId: string, floor: number) => {
+              if (buildingId === "engineering") {
+                return floor === 0 ? "همکف" : floor === 1 ? "طبقه اول" : "طبقه دوم";
+              }
+              return `طبقه ${floor + 1}`;
+            };
             const sub =
               hit.type === "building"
                 ? "ساختمان"
                 : hit.type === "poi"
                   ? "محوطه"
-                  : `${getBuilding(hit.item.buildingId)?.nameFa || ""} · طبقه ${hit.item.floor + 1}`;
+                  : `${getBuilding(hit.item.buildingId)?.nameFa || ""} · ${floorLabel(hit.item.buildingId, hit.item.floor)}`;
             return (
               <li key={key}>
                 <button type="button" onClick={() => applyHit(hit)}>

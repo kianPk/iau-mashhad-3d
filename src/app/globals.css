@@ -2,6 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: IRANSans;
+  src: url("/fonts/IRANSansWeb_UltraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: IRANSans;
+  src: url("/fonts/IRANSansWeb_Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: IRANSans;
+  src: url("/fonts/IRANSansWeb.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: IRANSans;
+  src: url("/fonts/IRANSansWeb_Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: IRANSans;
+  src: url("/fonts/IRANSansWeb_Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ink: #152028;
   --muted: #5a6a72;
@@ -11,7 +47,7 @@
   --accent: #1f4d3a;
   --gold: #c9a227;
   --shadow: 0 18px 50px rgba(21, 32, 40, 0.16);
-  --font: var(--font-vazir), "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  --font: "IRANSans", Tahoma, sans-serif;
 }
 
 * {
@@ -21,14 +57,20 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
 }
 
-body {
+body,
+.font-iransans {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 a {
@@ -42,13 +84,13 @@ input {
 }
 
 .campus-app {
+  height: 100dvh;
+  max-height: 100dvh;
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  background:
-    radial-gradient(1200px 500px at 80% -10%, rgba(31, 77, 58, 0.12), transparent 60%),
-    radial-gradient(900px 400px at 10% 0%, rgba(201, 162, 39, 0.12), transparent 55%),
-    linear-gradient(180deg, #eef3f0 0%, #f4f1ea 45%, #ebe6db 100%);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: #1a242c;
 }
 
 .campus-top {
@@ -57,7 +99,10 @@ input {
   grid-template-columns: minmax(180px, 1.1fr) minmax(220px, 1.4fr) auto;
   gap: 16px;
   align-items: end;
-  padding: 16px 18px 12px;
+  padding: 12px 14px 10px;
+  background: linear-gradient(180deg, rgba(250, 248, 242, 0.96), rgba(250, 248, 242, 0.88));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(21, 32, 40, 0.08);
 }
 
 .brand {
@@ -75,18 +120,31 @@ input {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 10px 24px rgba(31, 77, 58, 0.25);
 }
 
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px;
+  box-shadow: 0 8px 20px rgba(21, 32, 40, 0.12);
+}
+
 .brand h1 {
   margin: 0;
-  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  font-family: var(--font);
 }
 
 .brand p {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  font-family: var(--font);
 }
 
 .campus-search,
@@ -97,13 +155,15 @@ input {
 .campus-search input,
 .search-input {
   width: 100%;
-  height: 48px;
+  height: 54px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 0 16px;
+  padding: 0 18px;
   background: rgba(255, 255, 255, 0.86);
   box-shadow: var(--shadow);
   outline: none;
+  font-family: var(--font);
+  font-size: 1.05rem;
 }
 
 .campus-search input:focus,
@@ -223,19 +283,20 @@ input {
 .campus-main {
   position: relative;
   min-height: 0;
-  margin: 0 14px;
-  border-radius: 22px;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  background: #dfe7e2;
+  border: 0;
+  box-shadow: none;
+  background: #8aa6b8;
 }
 
 .campus-canvas,
 .campus-loading {
   width: 100%;
-  height: min(74dvh, 820px);
-  min-height: 420px;
+  height: 100%;
+  min-height: 0;
 }
 
 .campus-loading {
@@ -245,27 +306,24 @@ input {
   background: linear-gradient(160deg, #e7eee9, #f2eee4);
 }
 
-.campus-hint {
-  padding: 12px 18px 18px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
 .info-panel {
   position: absolute;
-  inset-block: 14px;
-  inset-inline-start: 14px;
-  width: min(340px, calc(100% - 28px));
+  inset-block: 16px;
+  inset-inline-start: 16px;
+  width: min(360px, calc(100% - 32px));
   z-index: 15;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.42), rgba(245, 248, 252, 0.28));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 12px 40px rgba(18, 28, 40, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
   overflow: auto;
-  max-height: calc(100% - 28px);
+  max-height: calc(100% - 32px);
+  color: var(--ink);
 }
 
 .info-head {
@@ -295,8 +353,9 @@ input {
 
 .info-meta div {
   padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(31, 77, 58, 0.06);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .info-meta dt {
@@ -320,19 +379,22 @@ input {
 
 .primary-btn {
   width: 100%;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--accent);
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2a6b4f, #1f4d3a);
   color: #f7f3ea;
   font-weight: 700;
+  box-shadow: 0 8px 20px rgba(31, 77, 58, 0.28);
 }
 
 .ghost-btn {
   height: 42px;
   padding: 0 14px;
-  border-radius: 12px;
-  background: rgba(21, 32, 40, 0.06);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   color: var(--ink);
+  backdrop-filter: blur(8px);
 }
 
 .top-exit {
@@ -343,7 +405,8 @@ input {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: rgba(21, 32, 40, 0.06);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   font-size: 1.3rem;
   line-height: 1;
 }
@@ -363,13 +426,15 @@ input {
 .room-list button {
   border-radius: 999px;
   padding: 8px 12px;
-  background: rgba(21, 32, 40, 0.06);
+  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .floor-tabs button.is-on,
 .room-list button.is-on {
-  background: var(--ink);
+  background: rgba(21, 32, 40, 0.88);
   color: #f7f3ea;
+  border-color: transparent;
 }
 
 .room-list {
@@ -378,7 +443,7 @@ input {
   padding: 0;
   display: grid;
   gap: 6px;
-  max-height: 220px;
+  max-height: 280px;
   overflow: auto;
 }
 
@@ -387,14 +452,51 @@ input {
   text-align: right;
 }
 
+.room-list .room-code {
+  display: inline-block;
+  min-width: 2.6em;
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.campus-floor-badge {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #152028;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.campus-floor-badge.is-on {
+  background: rgba(31, 77, 58, 0.94);
+  color: #f7f3ea;
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(31, 77, 58, 0.35);
+}
+
+.info-glass-line {
+  height: 1px;
+  margin: 12px 0 4px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+}
+
 .target-card {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(201, 162, 39, 0.16);
-  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  backdrop-filter: blur(8px);
 }
 
 .campus-label,
@@ -410,6 +512,127 @@ input {
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.campus-label {
+  display: grid;
+  gap: 3px;
+  min-width: 140px;
+  max-width: 260px;
+  white-space: normal;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.97);
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+.campus-label strong {
+  font-size: 15px;
+}
+
+.campus-label span {
+  color: #5a6a72;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.campus-label.is-main {
+  border-color: rgba(31, 77, 58, 0.28);
+}
+
+.campus-label.is-on {
+  background: #c9a227;
+  color: #1a1a1a;
+}
+
+.campus-label.is-on span {
+  color: #3a3010;
+}
+
+.map-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 5;
+  max-width: min(460px, calc(100% - 28px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(250, 248, 242, 0.94);
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  color: #152028;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.maplibre-wrap {
+  position: relative;
+}
+
+.maplibre-root {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.map-building-label {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  max-width: 260px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.96);
+  color: #152028;
+  text-align: center;
+  font-family: "IRANSans", Tahoma, sans-serif;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  transform: translateY(-8px);
+}
+
+.map-building-label strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.map-building-label span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #5a6a72;
+}
+
+.map-popup .mapboxgl-popup-content,
+.map-popup .maplibregl-popup-content {
+  font-family: "IRANSans", Tahoma, sans-serif;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.map-popup-inner strong {
+  font-size: 15px;
+}
+
+.info-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.campus-search-list strong {
+  font-size: 1.05rem;
+}
+
+.campus-search-list span {
+  font-size: 0.9rem;
 }
 
 .room-label.is-active,
@@ -448,26 +671,56 @@ input {
 }
 
 @media (max-width: 900px) {
+  .campus-app {
+    height: 100dvh;
+    height: 100svh;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+
   .campus-top {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
+    padding: 10px 10px 8px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand h1 {
+    font-size: 1.2rem;
+  }
+
+  .campus-search input,
+  .search-input {
+    height: 48px;
+    font-size: 1rem;
   }
 
   .top-exit {
     width: 100%;
   }
 
+  .campus-main {
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    min-height: 0;
+  }
+
   .campus-canvas,
   .campus-loading {
-    height: min(62dvh, 640px);
-    min-height: 360px;
+    height: 100%;
+    min-height: 0;
   }
 
   .info-panel {
-    inset-block: auto 10px;
-    inset-inline: 10px;
+    inset-block: auto 8px;
+    inset-inline: 8px;
     width: auto;
-    max-height: 42%;
+    max-height: 38%;
+    padding: 12px;
   }
 
   .brand p {
@@ -475,5 +728,16 @@ input {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .info-panel {
+    max-height: 34%;
+    font-size: 0.95rem;
+  }
+
+  .room-list {
+    max-height: 120px;
   }
 }

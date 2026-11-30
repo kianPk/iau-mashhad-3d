@@ -41,7 +41,10 @@ export function searchCampus(query: string, limit = 12): SearchHit[] {
 
   for (const b of buildings) {
     const score = scoreText(q, [b.nameFa, b.nameEn, b.faculty || "", b.id, ...b.tags]);
-    if (score > 0) hits.push({ type: "building", item: b, score });
+    if (score > 0) {
+      const boost = (b.priority ?? 0) >= 40 ? 15 : 0;
+      hits.push({ type: "building", item: b, score: score + boost });
+    }
   }
 
   for (const r of allRooms) {

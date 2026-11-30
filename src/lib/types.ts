@@ -2,17 +2,7 @@ export type Vec2 = [number, number];
 
 export type RoomKind = "classroom" | "lab" | "office" | "service" | "hall" | "stairs" | "entrance";
 
-export type BuildingId =
-  | "engineering"
-  | "humanities"
-  | "architecture"
-  | "law"
-  | "science"
-  | "library"
-  | "admin"
-  | "sports"
-  | "mosque"
-  | "it-center";
+export type BuildingId = string;
 
 export type Building = {
   id: BuildingId;
@@ -27,6 +17,9 @@ export type Building = {
   entrance: Vec2;
   hasInterior: boolean;
   tags: string[];
+  osmId?: number;
+  area?: number;
+  priority?: number;
 };
 
 export type OutdoorPoi = {
@@ -76,4 +69,22 @@ export type CampusMeta = {
   nameEn: string;
   origin: { lat: number; lon: number };
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
+  source?: string;
+};
+
+export type SatelliteMeta = {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  src?: string;
+};
+
+export type RoadSegment = {
+  id: string | number;
+  highway: string;
+  /** outer = street outside campus; campus = pedestrian walkway inside */
+  zone?: "outer" | "campus";
+  width: number;
+  points: Vec2[];
 };

@@ -1,0 +1,28 @@
+{
+  "file": "daneshgah azad-final-rev 6- 11 aban 95.dwg",
+  "convertedTo": "content/campus/cad/dxf/iau-mashhad-campus.dxf",
+  "dxfVersion": "AC1032",
+  "kind": "topographic-survey-site-plan",
+  "dateHint": "11 آبان 95 (2016)",
+  "coordinateSystem": "UTM Zone 40N (approx)",
+  "campusSurveyWindow": {
+    "easting": [725493, 725981],
+    "northing": [4026402, 4026712],
+    "contents": "Survey control points (PT-ID/PT-NO/PT-CORD/PT-SYM) + 2 qanat symbols only"
+  },
+  "finding": "No building footprints, corridors, or classroom numbers exist at real campus coordinates. BLD/WAL/road layers are legend symbols drawn near N≈4024900, not georeferenced campus buildings.",
+  "canImproveFromThisFile": [
+    "Survey point elevations (not used for 3D rooms)",
+    "Legend geometry only (not accurate campus layout)"
+  ],
+  "cannotImproveFromThisFile": [
+    "Classroom lists",
+    "Floor plans",
+    "Corridor layout inside Engineering faculty",
+    "Accurate building footprints for the live campus model"
+  ],
+  "neededInstead": [
+    "Architectural floor DWG/DXF for دانشکده فنی و مهندسی (each floor)",
+    "Or PDF plans with room numbers if DWG unavailable"
+  ]
+}

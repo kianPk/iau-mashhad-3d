@@ -2,8 +2,10 @@
 
 import { create } from "zustand";
 import type { BuildingId, Vec2 } from "@/lib/types";
+import { getCampusPlayBounds } from "@/lib/campusBounds";
 
 export type ViewMode = "exterior" | "interior";
+export type CameraPreset = "focus" | "overview";
 
 type CampusState = {
   mode: ViewMode;
@@ -14,6 +16,7 @@ type CampusState = {
   pathPoints: Vec2[];
   cameraTarget: [number, number, number] | null;
   cameraFocusKey: number;
+  cameraPreset: CameraPreset;
   query: string;
   panelOpen: boolean;
 
@@ -37,6 +40,7 @@ export const useCampusStore = create<CampusState>((set) => ({
   pathPoints: [],
   cameraTarget: null,
   cameraFocusKey: 0,
+  cameraPreset: "focus",
   query: "",
   panelOpen: true,
 
@@ -51,18 +55,23 @@ export const useCampusStore = create<CampusState>((set) => ({
       targetRoomId: roomId,
       pathPoints: [],
       panelOpen: true,
+      cameraPreset: "focus",
       cameraFocusKey: Date.now(),
     }),
-  exitBuilding: () =>
+  exitBuilding: () => {
+    const b = getCampusPlayBounds(80);
     set({
       mode: "exterior",
       interiorFloor: 0,
       targetRoomId: null,
       pathPoints: [],
+      cameraPreset: "overview",
+      cameraTarget: [b.cx, 3, b.cz],
       cameraFocusKey: Date.now(),
-    }),
-  setFloor: (floor) => set({ interiorFloor: floor, pathPoints: [], targetRoomId: null }),
+    });
+  },
+  setFloor: (floor) => set({ interiorFloor: floor, pathPoints: [] }),
   setTargetRoom: (roomId, path) => set({ targetRoomId: roomId, pathPoints: path, panelOpen: true }),
-  focusWorld: (pos) => set({ cameraTarget: pos, cameraFocusKey: Date.now() }),
+  focusWorld: (pos) => set({ cameraTarget: pos, cameraFocusKey: Date.now(), cameraPreset: "focus" }),
   setPanelOpen: (open) => set({ panelOpen: open }),
 }));
