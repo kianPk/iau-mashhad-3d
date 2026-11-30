@@ -1,0 +1,873 @@
+{
+  "buildingId": "it-center",
+  "size": {
+    "w": 45,
+    "d": 35
+  },
+  "rooms": [
+    {
+      "id": "it-center-lobby",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "لابی مرکز فناوری اطلاعات",
+      "code": "LOBBY",
+      "kind": "entrance",
+      "rect": {
+        "x": 15.749999999999998,
+        "z": 13.8,
+        "w": 13.5,
+        "d": 5
+      },
+      "door": [
+        22.5,
+        16.8
+      ]
+    },
+    {
+      "id": "it-center-ف101",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "آزمایشگاه ف101",
+      "code": "ف101",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        6,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف102",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "سالن ف102",
+      "code": "ف102",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        6,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف103",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف103",
+      "code": "ف103",
+      "kind": "classroom",
+      "rect": {
+        "x": 10.2,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        13.2,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف104",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف104",
+      "code": "ف104",
+      "kind": "classroom",
+      "rect": {
+        "x": 10.2,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        13.2,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف105",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف105",
+      "code": "ف105",
+      "kind": "classroom",
+      "rect": {
+        "x": 17.4,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        20.4,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف106",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف106",
+      "code": "ف106",
+      "kind": "classroom",
+      "rect": {
+        "x": 17.4,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        20.4,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف107",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف107",
+      "code": "ف107",
+      "kind": "classroom",
+      "rect": {
+        "x": 24.6,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        27.6,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف108",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف108",
+      "code": "ف108",
+      "kind": "classroom",
+      "rect": {
+        "x": 24.6,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        27.6,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف109",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف109",
+      "code": "ف109",
+      "kind": "classroom",
+      "rect": {
+        "x": 31.799999999999997,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        34.8,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف110",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "کلاس ف110",
+      "code": "ف110",
+      "kind": "classroom",
+      "rect": {
+        "x": 31.799999999999997,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        34.8,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-svc-0",
+      "buildingId": "it-center",
+      "floor": 0,
+      "nameFa": "سرویس بهداشتی طبقه 1",
+      "code": "SVC-1",
+      "kind": "service",
+      "rect": {
+        "x": 38,
+        "z": 11.3,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        40.5,
+        16.8
+      ]
+    },
+    {
+      "id": "it-center-ف201",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "آزمایشگاه ف201",
+      "code": "ف201",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        6,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف202",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "سالن ف202",
+      "code": "ف202",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        6,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف203",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف203",
+      "code": "ف203",
+      "kind": "classroom",
+      "rect": {
+        "x": 10.2,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        13.2,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف204",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف204",
+      "code": "ف204",
+      "kind": "classroom",
+      "rect": {
+        "x": 10.2,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        13.2,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف205",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف205",
+      "code": "ف205",
+      "kind": "classroom",
+      "rect": {
+        "x": 17.4,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        20.4,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف206",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف206",
+      "code": "ف206",
+      "kind": "classroom",
+      "rect": {
+        "x": 17.4,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        20.4,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف207",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف207",
+      "code": "ف207",
+      "kind": "classroom",
+      "rect": {
+        "x": 24.6,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        27.6,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف208",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف208",
+      "code": "ف208",
+      "kind": "classroom",
+      "rect": {
+        "x": 24.6,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        27.6,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-ف209",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف209",
+      "code": "ف209",
+      "kind": "classroom",
+      "rect": {
+        "x": 31.799999999999997,
+        "z": 1.2,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        34.8,
+        15.3
+      ]
+    },
+    {
+      "id": "it-center-ف210",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "کلاس ف210",
+      "code": "ف210",
+      "kind": "classroom",
+      "rect": {
+        "x": 31.799999999999997,
+        "z": 19,
+        "w": 6,
+        "d": 10
+      },
+      "door": [
+        34.8,
+        18.3
+      ]
+    },
+    {
+      "id": "it-center-svc-1",
+      "buildingId": "it-center",
+      "floor": 1,
+      "nameFa": "سرویس بهداشتی طبقه 2",
+      "code": "SVC-2",
+      "kind": "service",
+      "rect": {
+        "x": 38,
+        "z": 11.3,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        40.5,
+        16.8
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "it-center-f0-ent",
+      "floor": 0,
+      "position": [
+        22.5,
+        16.8
+      ],
+      "kind": "entrance"
+    },
+    {
+      "id": "it-center-f0-c0",
+      "floor": 0,
+      "position": [
+        6,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f0-dN0",
+      "floor": 0,
+      "position": [
+        6,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف101"
+    },
+    {
+      "id": "it-center-f0-dS0",
+      "floor": 0,
+      "position": [
+        6,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف102"
+    },
+    {
+      "id": "it-center-f0-c1",
+      "floor": 0,
+      "position": [
+        13.2,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f0-dN1",
+      "floor": 0,
+      "position": [
+        13.2,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف103"
+    },
+    {
+      "id": "it-center-f0-dS1",
+      "floor": 0,
+      "position": [
+        13.2,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف104"
+    },
+    {
+      "id": "it-center-f0-c2",
+      "floor": 0,
+      "position": [
+        20.4,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f0-dN2",
+      "floor": 0,
+      "position": [
+        20.4,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف105"
+    },
+    {
+      "id": "it-center-f0-dS2",
+      "floor": 0,
+      "position": [
+        20.4,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف106"
+    },
+    {
+      "id": "it-center-f0-c3",
+      "floor": 0,
+      "position": [
+        27.6,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f0-dN3",
+      "floor": 0,
+      "position": [
+        27.6,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف107"
+    },
+    {
+      "id": "it-center-f0-dS3",
+      "floor": 0,
+      "position": [
+        27.6,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف108"
+    },
+    {
+      "id": "it-center-f0-c4",
+      "floor": 0,
+      "position": [
+        34.8,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f0-dN4",
+      "floor": 0,
+      "position": [
+        34.8,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف109"
+    },
+    {
+      "id": "it-center-f0-dS4",
+      "floor": 0,
+      "position": [
+        34.8,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف110"
+    },
+    {
+      "id": "it-center-f1-ent",
+      "floor": 1,
+      "position": [
+        22.5,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "it-center-f0-stairs",
+      "floor": 0,
+      "position": [
+        3.6,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "it-center-f1-stairs",
+      "floor": 1,
+      "position": [
+        3.6,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "it-center-f1-c0",
+      "floor": 1,
+      "position": [
+        6,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f1-dN0",
+      "floor": 1,
+      "position": [
+        6,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف201"
+    },
+    {
+      "id": "it-center-f1-dS0",
+      "floor": 1,
+      "position": [
+        6,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف202"
+    },
+    {
+      "id": "it-center-f1-c1",
+      "floor": 1,
+      "position": [
+        13.2,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f1-dN1",
+      "floor": 1,
+      "position": [
+        13.2,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف203"
+    },
+    {
+      "id": "it-center-f1-dS1",
+      "floor": 1,
+      "position": [
+        13.2,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف204"
+    },
+    {
+      "id": "it-center-f1-c2",
+      "floor": 1,
+      "position": [
+        20.4,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f1-dN2",
+      "floor": 1,
+      "position": [
+        20.4,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف205"
+    },
+    {
+      "id": "it-center-f1-dS2",
+      "floor": 1,
+      "position": [
+        20.4,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف206"
+    },
+    {
+      "id": "it-center-f1-c3",
+      "floor": 1,
+      "position": [
+        27.6,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f1-dN3",
+      "floor": 1,
+      "position": [
+        27.6,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف207"
+    },
+    {
+      "id": "it-center-f1-dS3",
+      "floor": 1,
+      "position": [
+        27.6,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف208"
+    },
+    {
+      "id": "it-center-f1-c4",
+      "floor": 1,
+      "position": [
+        34.8,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "it-center-f1-dN4",
+      "floor": 1,
+      "position": [
+        34.8,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف209"
+    },
+    {
+      "id": "it-center-f1-dS4",
+      "floor": 1,
+      "position": [
+        34.8,
+        18
+      ],
+      "kind": "door",
+      "roomId": "it-center-ف210"
+    }
+  ],
+  "edges": [
+    {
+      "from": "it-center-f0-ent",
+      "to": "it-center-f0-c0"
+    },
+    {
+      "from": "it-center-f0-c0",
+      "to": "it-center-f0-dN0"
+    },
+    {
+      "from": "it-center-f0-c0",
+      "to": "it-center-f0-dS0"
+    },
+    {
+      "from": "it-center-f0-c0",
+      "to": "it-center-f0-c1"
+    },
+    {
+      "from": "it-center-f0-c1",
+      "to": "it-center-f0-dN1"
+    },
+    {
+      "from": "it-center-f0-c1",
+      "to": "it-center-f0-dS1"
+    },
+    {
+      "from": "it-center-f0-c1",
+      "to": "it-center-f0-c2"
+    },
+    {
+      "from": "it-center-f0-c2",
+      "to": "it-center-f0-dN2"
+    },
+    {
+      "from": "it-center-f0-c2",
+      "to": "it-center-f0-dS2"
+    },
+    {
+      "from": "it-center-f0-c2",
+      "to": "it-center-f0-c3"
+    },
+    {
+      "from": "it-center-f0-c3",
+      "to": "it-center-f0-dN3"
+    },
+    {
+      "from": "it-center-f0-c3",
+      "to": "it-center-f0-dS3"
+    },
+    {
+      "from": "it-center-f0-c3",
+      "to": "it-center-f0-c4"
+    },
+    {
+      "from": "it-center-f0-c4",
+      "to": "it-center-f0-dN4"
+    },
+    {
+      "from": "it-center-f0-c4",
+      "to": "it-center-f0-dS4"
+    },
+    {
+      "from": "it-center-f1-ent",
+      "to": "it-center-f1-c0"
+    },
+    {
+      "from": "it-center-f1-c0",
+      "to": "it-center-f1-dN0"
+    },
+    {
+      "from": "it-center-f1-c0",
+      "to": "it-center-f1-dS0"
+    },
+    {
+      "from": "it-center-f1-c0",
+      "to": "it-center-f1-c1"
+    },
+    {
+      "from": "it-center-f1-c1",
+      "to": "it-center-f1-dN1"
+    },
+    {
+      "from": "it-center-f1-c1",
+      "to": "it-center-f1-dS1"
+    },
+    {
+      "from": "it-center-f1-c1",
+      "to": "it-center-f1-c2"
+    },
+    {
+      "from": "it-center-f1-c2",
+      "to": "it-center-f1-dN2"
+    },
+    {
+      "from": "it-center-f1-c2",
+      "to": "it-center-f1-dS2"
+    },
+    {
+      "from": "it-center-f1-c2",
+      "to": "it-center-f1-c3"
+    },
+    {
+      "from": "it-center-f1-c3",
+      "to": "it-center-f1-dN3"
+    },
+    {
+      "from": "it-center-f1-c3",
+      "to": "it-center-f1-dS3"
+    },
+    {
+      "from": "it-center-f1-c3",
+      "to": "it-center-f1-c4"
+    },
+    {
+      "from": "it-center-f1-c4",
+      "to": "it-center-f1-dN4"
+    },
+    {
+      "from": "it-center-f1-c4",
+      "to": "it-center-f1-dS4"
+    }
+  ]
+}

@@ -1,0 +1,1027 @@
+{
+  "buildingId": "sports",
+  "size": {
+    "w": 70,
+    "d": 70
+  },
+  "rooms": [
+    {
+      "id": "sports-lobby",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "لابی سالن ورزشی شهید جوانمرد قصاب",
+      "code": "LOBBY",
+      "kind": "entrance",
+      "rect": {
+        "x": 24.5,
+        "z": 30.6,
+        "w": 21,
+        "d": 5
+      },
+      "door": [
+        35,
+        33.6
+      ]
+    },
+    {
+      "id": "sports-و101",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "آزمایشگاه و101",
+      "code": "و101",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و102",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "سالن و102",
+      "code": "و102",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و103",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و103",
+      "code": "و103",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و104",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و104",
+      "code": "و104",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و105",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و105",
+      "code": "و105",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و106",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و106",
+      "code": "و106",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و107",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و107",
+      "code": "و107",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و108",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و108",
+      "code": "و108",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و109",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و109",
+      "code": "و109",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و110",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و110",
+      "code": "و110",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و111",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "آزمایشگاه و111",
+      "code": "و111",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و112",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "کلاس و112",
+      "code": "و112",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-svc-0",
+      "buildingId": "sports",
+      "floor": 0,
+      "nameFa": "سرویس بهداشتی طبقه 1",
+      "code": "SVC-1",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    },
+    {
+      "id": "sports-و201",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "آزمایشگاه و201",
+      "code": "و201",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و202",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "سالن و202",
+      "code": "و202",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و203",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و203",
+      "code": "و203",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و204",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و204",
+      "code": "و204",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و205",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و205",
+      "code": "و205",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و206",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و206",
+      "code": "و206",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و207",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و207",
+      "code": "و207",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و208",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و208",
+      "code": "و208",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و209",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و209",
+      "code": "و209",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و210",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و210",
+      "code": "و210",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-و211",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "آزمایشگاه و211",
+      "code": "و211",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "sports-و212",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "کلاس و212",
+      "code": "و212",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "sports-svc-1",
+      "buildingId": "sports",
+      "floor": 1,
+      "nameFa": "سرویس بهداشتی طبقه 2",
+      "code": "SVC-2",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sports-f0-ent",
+      "floor": 0,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "entrance"
+    },
+    {
+      "id": "sports-f0-c0",
+      "floor": 0,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN0",
+      "floor": 0,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و101"
+    },
+    {
+      "id": "sports-f0-dS0",
+      "floor": 0,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و102"
+    },
+    {
+      "id": "sports-f0-c1",
+      "floor": 0,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN1",
+      "floor": 0,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و103"
+    },
+    {
+      "id": "sports-f0-dS1",
+      "floor": 0,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و104"
+    },
+    {
+      "id": "sports-f0-c2",
+      "floor": 0,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN2",
+      "floor": 0,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و105"
+    },
+    {
+      "id": "sports-f0-dS2",
+      "floor": 0,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و106"
+    },
+    {
+      "id": "sports-f0-c3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و107"
+    },
+    {
+      "id": "sports-f0-dS3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و108"
+    },
+    {
+      "id": "sports-f0-c4",
+      "floor": 0,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN4",
+      "floor": 0,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و109"
+    },
+    {
+      "id": "sports-f0-dS4",
+      "floor": 0,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و110"
+    },
+    {
+      "id": "sports-f0-c5",
+      "floor": 0,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f0-dN5",
+      "floor": 0,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و111"
+    },
+    {
+      "id": "sports-f0-dS5",
+      "floor": 0,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و112"
+    },
+    {
+      "id": "sports-f1-ent",
+      "floor": 1,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "sports-f0-stairs",
+      "floor": 0,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "sports-f1-stairs",
+      "floor": 1,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "sports-f1-c0",
+      "floor": 1,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN0",
+      "floor": 1,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و201"
+    },
+    {
+      "id": "sports-f1-dS0",
+      "floor": 1,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و202"
+    },
+    {
+      "id": "sports-f1-c1",
+      "floor": 1,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN1",
+      "floor": 1,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و203"
+    },
+    {
+      "id": "sports-f1-dS1",
+      "floor": 1,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و204"
+    },
+    {
+      "id": "sports-f1-c2",
+      "floor": 1,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN2",
+      "floor": 1,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و205"
+    },
+    {
+      "id": "sports-f1-dS2",
+      "floor": 1,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و206"
+    },
+    {
+      "id": "sports-f1-c3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و207"
+    },
+    {
+      "id": "sports-f1-dS3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و208"
+    },
+    {
+      "id": "sports-f1-c4",
+      "floor": 1,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN4",
+      "floor": 1,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و209"
+    },
+    {
+      "id": "sports-f1-dS4",
+      "floor": 1,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و210"
+    },
+    {
+      "id": "sports-f1-c5",
+      "floor": 1,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "sports-f1-dN5",
+      "floor": 1,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "sports-و211"
+    },
+    {
+      "id": "sports-f1-dS5",
+      "floor": 1,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "sports-و212"
+    }
+  ],
+  "edges": [
+    {
+      "from": "sports-f0-ent",
+      "to": "sports-f0-c0"
+    },
+    {
+      "from": "sports-f0-c0",
+      "to": "sports-f0-dN0"
+    },
+    {
+      "from": "sports-f0-c0",
+      "to": "sports-f0-dS0"
+    },
+    {
+      "from": "sports-f0-c0",
+      "to": "sports-f0-c1"
+    },
+    {
+      "from": "sports-f0-c1",
+      "to": "sports-f0-dN1"
+    },
+    {
+      "from": "sports-f0-c1",
+      "to": "sports-f0-dS1"
+    },
+    {
+      "from": "sports-f0-c1",
+      "to": "sports-f0-c2"
+    },
+    {
+      "from": "sports-f0-c2",
+      "to": "sports-f0-dN2"
+    },
+    {
+      "from": "sports-f0-c2",
+      "to": "sports-f0-dS2"
+    },
+    {
+      "from": "sports-f0-c2",
+      "to": "sports-f0-c3"
+    },
+    {
+      "from": "sports-f0-c3",
+      "to": "sports-f0-dN3"
+    },
+    {
+      "from": "sports-f0-c3",
+      "to": "sports-f0-dS3"
+    },
+    {
+      "from": "sports-f0-c3",
+      "to": "sports-f0-c4"
+    },
+    {
+      "from": "sports-f0-c4",
+      "to": "sports-f0-dN4"
+    },
+    {
+      "from": "sports-f0-c4",
+      "to": "sports-f0-dS4"
+    },
+    {
+      "from": "sports-f0-c4",
+      "to": "sports-f0-c5"
+    },
+    {
+      "from": "sports-f0-c5",
+      "to": "sports-f0-dN5"
+    },
+    {
+      "from": "sports-f0-c5",
+      "to": "sports-f0-dS5"
+    },
+    {
+      "from": "sports-f1-ent",
+      "to": "sports-f1-c0"
+    },
+    {
+      "from": "sports-f1-c0",
+      "to": "sports-f1-dN0"
+    },
+    {
+      "from": "sports-f1-c0",
+      "to": "sports-f1-dS0"
+    },
+    {
+      "from": "sports-f1-c0",
+      "to": "sports-f1-c1"
+    },
+    {
+      "from": "sports-f1-c1",
+      "to": "sports-f1-dN1"
+    },
+    {
+      "from": "sports-f1-c1",
+      "to": "sports-f1-dS1"
+    },
+    {
+      "from": "sports-f1-c1",
+      "to": "sports-f1-c2"
+    },
+    {
+      "from": "sports-f1-c2",
+      "to": "sports-f1-dN2"
+    },
+    {
+      "from": "sports-f1-c2",
+      "to": "sports-f1-dS2"
+    },
+    {
+      "from": "sports-f1-c2",
+      "to": "sports-f1-c3"
+    },
+    {
+      "from": "sports-f1-c3",
+      "to": "sports-f1-dN3"
+    },
+    {
+      "from": "sports-f1-c3",
+      "to": "sports-f1-dS3"
+    },
+    {
+      "from": "sports-f1-c3",
+      "to": "sports-f1-c4"
+    },
+    {
+      "from": "sports-f1-c4",
+      "to": "sports-f1-dN4"
+    },
+    {
+      "from": "sports-f1-c4",
+      "to": "sports-f1-dS4"
+    },
+    {
+      "from": "sports-f1-c4",
+      "to": "sports-f1-c5"
+    },
+    {
+      "from": "sports-f1-c5",
+      "to": "sports-f1-dN5"
+    },
+    {
+      "from": "sports-f1-c5",
+      "to": "sports-f1-dS5"
+    }
+  ]
+}

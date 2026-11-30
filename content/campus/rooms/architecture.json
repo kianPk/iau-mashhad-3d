@@ -1,0 +1,2023 @@
+{
+  "buildingId": "architecture",
+  "size": {
+    "w": 70,
+    "d": 70
+  },
+  "rooms": [
+    {
+      "id": "architecture-lobby",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "لابی دانشکده معماری و هنر",
+      "code": "LOBBY",
+      "kind": "entrance",
+      "rect": {
+        "x": 24.5,
+        "z": 30.6,
+        "w": 21,
+        "d": 5
+      },
+      "door": [
+        35,
+        33.6
+      ]
+    },
+    {
+      "id": "architecture-ع101",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "آزمایشگاه ع101",
+      "code": "ع101",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع102",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "سالن ع102",
+      "code": "ع102",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع103",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع103",
+      "code": "ع103",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع104",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع104",
+      "code": "ع104",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع105",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع105",
+      "code": "ع105",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع106",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع106",
+      "code": "ع106",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع107",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع107",
+      "code": "ع107",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع108",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع108",
+      "code": "ع108",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع109",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع109",
+      "code": "ع109",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع110",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع110",
+      "code": "ع110",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع111",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "آزمایشگاه ع111",
+      "code": "ع111",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع112",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "کلاس ع112",
+      "code": "ع112",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-svc-0",
+      "buildingId": "architecture",
+      "floor": 0,
+      "nameFa": "سرویس بهداشتی طبقه 1",
+      "code": "SVC-1",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    },
+    {
+      "id": "architecture-ع201",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "آزمایشگاه ع201",
+      "code": "ع201",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع202",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "سالن ع202",
+      "code": "ع202",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع203",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع203",
+      "code": "ع203",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع204",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع204",
+      "code": "ع204",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع205",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع205",
+      "code": "ع205",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع206",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع206",
+      "code": "ع206",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع207",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع207",
+      "code": "ع207",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع208",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع208",
+      "code": "ع208",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع209",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع209",
+      "code": "ع209",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع210",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع210",
+      "code": "ع210",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع211",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "آزمایشگاه ع211",
+      "code": "ع211",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع212",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "کلاس ع212",
+      "code": "ع212",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-svc-1",
+      "buildingId": "architecture",
+      "floor": 1,
+      "nameFa": "سرویس بهداشتی طبقه 2",
+      "code": "SVC-2",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    },
+    {
+      "id": "architecture-ع301",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "آزمایشگاه ع301",
+      "code": "ع301",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع302",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "سالن ع302",
+      "code": "ع302",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع303",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع303",
+      "code": "ع303",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع304",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع304",
+      "code": "ع304",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع305",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع305",
+      "code": "ع305",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع306",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع306",
+      "code": "ع306",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع307",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع307",
+      "code": "ع307",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع308",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع308",
+      "code": "ع308",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع309",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع309",
+      "code": "ع309",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع310",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع310",
+      "code": "ع310",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع311",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "آزمایشگاه ع311",
+      "code": "ع311",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع312",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "کلاس ع312",
+      "code": "ع312",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-svc-2",
+      "buildingId": "architecture",
+      "floor": 2,
+      "nameFa": "سرویس بهداشتی طبقه 3",
+      "code": "SVC-3",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    },
+    {
+      "id": "architecture-ع401",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "آزمایشگاه ع401",
+      "code": "ع401",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع402",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "سالن ع402",
+      "code": "ع402",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        7.375,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع403",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع403",
+      "code": "ع403",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع404",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع404",
+      "code": "ع404",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.95,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        17.325,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع405",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع405",
+      "code": "ع405",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع406",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع406",
+      "code": "ع406",
+      "kind": "classroom",
+      "rect": {
+        "x": 22.9,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        27.275,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع407",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع407",
+      "code": "ع407",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع408",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع408",
+      "code": "ع408",
+      "kind": "classroom",
+      "rect": {
+        "x": 32.849999999999994,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        37.224999999999994,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع409",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع409",
+      "code": "ع409",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع410",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع410",
+      "code": "ع410",
+      "kind": "classroom",
+      "rect": {
+        "x": 42.8,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        47.175,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-ع411",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "آزمایشگاه ع411",
+      "code": "ع411",
+      "kind": "lab",
+      "rect": {
+        "x": 52.75,
+        "z": 1.2,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        32.1
+      ]
+    },
+    {
+      "id": "architecture-ع412",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "کلاس ع412",
+      "code": "ع412",
+      "kind": "classroom",
+      "rect": {
+        "x": 52.75,
+        "z": 35.800000000000004,
+        "w": 8.75,
+        "d": 10
+      },
+      "door": [
+        57.125,
+        35.1
+      ]
+    },
+    {
+      "id": "architecture-svc-3",
+      "buildingId": "architecture",
+      "floor": 3,
+      "nameFa": "سرویس بهداشتی طبقه 4",
+      "code": "SVC-4",
+      "kind": "service",
+      "rect": {
+        "x": 63,
+        "z": 28.1,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        65.5,
+        33.6
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "architecture-f0-ent",
+      "floor": 0,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "entrance"
+    },
+    {
+      "id": "architecture-f0-c0",
+      "floor": 0,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN0",
+      "floor": 0,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع101"
+    },
+    {
+      "id": "architecture-f0-dS0",
+      "floor": 0,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع102"
+    },
+    {
+      "id": "architecture-f0-c1",
+      "floor": 0,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN1",
+      "floor": 0,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع103"
+    },
+    {
+      "id": "architecture-f0-dS1",
+      "floor": 0,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع104"
+    },
+    {
+      "id": "architecture-f0-c2",
+      "floor": 0,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN2",
+      "floor": 0,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع105"
+    },
+    {
+      "id": "architecture-f0-dS2",
+      "floor": 0,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع106"
+    },
+    {
+      "id": "architecture-f0-c3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع107"
+    },
+    {
+      "id": "architecture-f0-dS3",
+      "floor": 0,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع108"
+    },
+    {
+      "id": "architecture-f0-c4",
+      "floor": 0,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN4",
+      "floor": 0,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع109"
+    },
+    {
+      "id": "architecture-f0-dS4",
+      "floor": 0,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع110"
+    },
+    {
+      "id": "architecture-f0-c5",
+      "floor": 0,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f0-dN5",
+      "floor": 0,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع111"
+    },
+    {
+      "id": "architecture-f0-dS5",
+      "floor": 0,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع112"
+    },
+    {
+      "id": "architecture-f1-ent",
+      "floor": 1,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f0-stairs",
+      "floor": 0,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f1-stairs",
+      "floor": 1,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f1-c0",
+      "floor": 1,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN0",
+      "floor": 1,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع201"
+    },
+    {
+      "id": "architecture-f1-dS0",
+      "floor": 1,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع202"
+    },
+    {
+      "id": "architecture-f1-c1",
+      "floor": 1,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN1",
+      "floor": 1,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع203"
+    },
+    {
+      "id": "architecture-f1-dS1",
+      "floor": 1,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع204"
+    },
+    {
+      "id": "architecture-f1-c2",
+      "floor": 1,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN2",
+      "floor": 1,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع205"
+    },
+    {
+      "id": "architecture-f1-dS2",
+      "floor": 1,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع206"
+    },
+    {
+      "id": "architecture-f1-c3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع207"
+    },
+    {
+      "id": "architecture-f1-dS3",
+      "floor": 1,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع208"
+    },
+    {
+      "id": "architecture-f1-c4",
+      "floor": 1,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN4",
+      "floor": 1,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع209"
+    },
+    {
+      "id": "architecture-f1-dS4",
+      "floor": 1,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع210"
+    },
+    {
+      "id": "architecture-f1-c5",
+      "floor": 1,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f1-dN5",
+      "floor": 1,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع211"
+    },
+    {
+      "id": "architecture-f1-dS5",
+      "floor": 1,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع212"
+    },
+    {
+      "id": "architecture-f2-ent",
+      "floor": 2,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f2-stairs",
+      "floor": 2,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f2-c0",
+      "floor": 2,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN0",
+      "floor": 2,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع301"
+    },
+    {
+      "id": "architecture-f2-dS0",
+      "floor": 2,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع302"
+    },
+    {
+      "id": "architecture-f2-c1",
+      "floor": 2,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN1",
+      "floor": 2,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع303"
+    },
+    {
+      "id": "architecture-f2-dS1",
+      "floor": 2,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع304"
+    },
+    {
+      "id": "architecture-f2-c2",
+      "floor": 2,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN2",
+      "floor": 2,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع305"
+    },
+    {
+      "id": "architecture-f2-dS2",
+      "floor": 2,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع306"
+    },
+    {
+      "id": "architecture-f2-c3",
+      "floor": 2,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN3",
+      "floor": 2,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع307"
+    },
+    {
+      "id": "architecture-f2-dS3",
+      "floor": 2,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع308"
+    },
+    {
+      "id": "architecture-f2-c4",
+      "floor": 2,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN4",
+      "floor": 2,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع309"
+    },
+    {
+      "id": "architecture-f2-dS4",
+      "floor": 2,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع310"
+    },
+    {
+      "id": "architecture-f2-c5",
+      "floor": 2,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f2-dN5",
+      "floor": 2,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع311"
+    },
+    {
+      "id": "architecture-f2-dS5",
+      "floor": 2,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع312"
+    },
+    {
+      "id": "architecture-f3-ent",
+      "floor": 3,
+      "position": [
+        35,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f3-stairs",
+      "floor": 3,
+      "position": [
+        5.6000000000000005,
+        33.6
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "architecture-f3-c0",
+      "floor": 3,
+      "position": [
+        7.375,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN0",
+      "floor": 3,
+      "position": [
+        7.375,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع401"
+    },
+    {
+      "id": "architecture-f3-dS0",
+      "floor": 3,
+      "position": [
+        7.375,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع402"
+    },
+    {
+      "id": "architecture-f3-c1",
+      "floor": 3,
+      "position": [
+        17.325,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN1",
+      "floor": 3,
+      "position": [
+        17.325,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع403"
+    },
+    {
+      "id": "architecture-f3-dS1",
+      "floor": 3,
+      "position": [
+        17.325,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع404"
+    },
+    {
+      "id": "architecture-f3-c2",
+      "floor": 3,
+      "position": [
+        27.275,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN2",
+      "floor": 3,
+      "position": [
+        27.275,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع405"
+    },
+    {
+      "id": "architecture-f3-dS2",
+      "floor": 3,
+      "position": [
+        27.275,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع406"
+    },
+    {
+      "id": "architecture-f3-c3",
+      "floor": 3,
+      "position": [
+        37.224999999999994,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN3",
+      "floor": 3,
+      "position": [
+        37.224999999999994,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع407"
+    },
+    {
+      "id": "architecture-f3-dS3",
+      "floor": 3,
+      "position": [
+        37.224999999999994,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع408"
+    },
+    {
+      "id": "architecture-f3-c4",
+      "floor": 3,
+      "position": [
+        47.175,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN4",
+      "floor": 3,
+      "position": [
+        47.175,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع409"
+    },
+    {
+      "id": "architecture-f3-dS4",
+      "floor": 3,
+      "position": [
+        47.175,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع410"
+    },
+    {
+      "id": "architecture-f3-c5",
+      "floor": 3,
+      "position": [
+        57.125,
+        33.6
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "architecture-f3-dN5",
+      "floor": 3,
+      "position": [
+        57.125,
+        32.4
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع411"
+    },
+    {
+      "id": "architecture-f3-dS5",
+      "floor": 3,
+      "position": [
+        57.125,
+        34.800000000000004
+      ],
+      "kind": "door",
+      "roomId": "architecture-ع412"
+    }
+  ],
+  "edges": [
+    {
+      "from": "architecture-f0-ent",
+      "to": "architecture-f0-c0"
+    },
+    {
+      "from": "architecture-f0-c0",
+      "to": "architecture-f0-dN0"
+    },
+    {
+      "from": "architecture-f0-c0",
+      "to": "architecture-f0-dS0"
+    },
+    {
+      "from": "architecture-f0-c0",
+      "to": "architecture-f0-c1"
+    },
+    {
+      "from": "architecture-f0-c1",
+      "to": "architecture-f0-dN1"
+    },
+    {
+      "from": "architecture-f0-c1",
+      "to": "architecture-f0-dS1"
+    },
+    {
+      "from": "architecture-f0-c1",
+      "to": "architecture-f0-c2"
+    },
+    {
+      "from": "architecture-f0-c2",
+      "to": "architecture-f0-dN2"
+    },
+    {
+      "from": "architecture-f0-c2",
+      "to": "architecture-f0-dS2"
+    },
+    {
+      "from": "architecture-f0-c2",
+      "to": "architecture-f0-c3"
+    },
+    {
+      "from": "architecture-f0-c3",
+      "to": "architecture-f0-dN3"
+    },
+    {
+      "from": "architecture-f0-c3",
+      "to": "architecture-f0-dS3"
+    },
+    {
+      "from": "architecture-f0-c3",
+      "to": "architecture-f0-c4"
+    },
+    {
+      "from": "architecture-f0-c4",
+      "to": "architecture-f0-dN4"
+    },
+    {
+      "from": "architecture-f0-c4",
+      "to": "architecture-f0-dS4"
+    },
+    {
+      "from": "architecture-f0-c4",
+      "to": "architecture-f0-c5"
+    },
+    {
+      "from": "architecture-f0-c5",
+      "to": "architecture-f0-dN5"
+    },
+    {
+      "from": "architecture-f0-c5",
+      "to": "architecture-f0-dS5"
+    },
+    {
+      "from": "architecture-f1-ent",
+      "to": "architecture-f1-c0"
+    },
+    {
+      "from": "architecture-f1-c0",
+      "to": "architecture-f1-dN0"
+    },
+    {
+      "from": "architecture-f1-c0",
+      "to": "architecture-f1-dS0"
+    },
+    {
+      "from": "architecture-f1-c0",
+      "to": "architecture-f1-c1"
+    },
+    {
+      "from": "architecture-f1-c1",
+      "to": "architecture-f1-dN1"
+    },
+    {
+      "from": "architecture-f1-c1",
+      "to": "architecture-f1-dS1"
+    },
+    {
+      "from": "architecture-f1-c1",
+      "to": "architecture-f1-c2"
+    },
+    {
+      "from": "architecture-f1-c2",
+      "to": "architecture-f1-dN2"
+    },
+    {
+      "from": "architecture-f1-c2",
+      "to": "architecture-f1-dS2"
+    },
+    {
+      "from": "architecture-f1-c2",
+      "to": "architecture-f1-c3"
+    },
+    {
+      "from": "architecture-f1-c3",
+      "to": "architecture-f1-dN3"
+    },
+    {
+      "from": "architecture-f1-c3",
+      "to": "architecture-f1-dS3"
+    },
+    {
+      "from": "architecture-f1-c3",
+      "to": "architecture-f1-c4"
+    },
+    {
+      "from": "architecture-f1-c4",
+      "to": "architecture-f1-dN4"
+    },
+    {
+      "from": "architecture-f1-c4",
+      "to": "architecture-f1-dS4"
+    },
+    {
+      "from": "architecture-f1-c4",
+      "to": "architecture-f1-c5"
+    },
+    {
+      "from": "architecture-f1-c5",
+      "to": "architecture-f1-dN5"
+    },
+    {
+      "from": "architecture-f1-c5",
+      "to": "architecture-f1-dS5"
+    },
+    {
+      "from": "architecture-f2-ent",
+      "to": "architecture-f2-c0"
+    },
+    {
+      "from": "architecture-f2-c0",
+      "to": "architecture-f2-dN0"
+    },
+    {
+      "from": "architecture-f2-c0",
+      "to": "architecture-f2-dS0"
+    },
+    {
+      "from": "architecture-f2-c0",
+      "to": "architecture-f2-c1"
+    },
+    {
+      "from": "architecture-f2-c1",
+      "to": "architecture-f2-dN1"
+    },
+    {
+      "from": "architecture-f2-c1",
+      "to": "architecture-f2-dS1"
+    },
+    {
+      "from": "architecture-f2-c1",
+      "to": "architecture-f2-c2"
+    },
+    {
+      "from": "architecture-f2-c2",
+      "to": "architecture-f2-dN2"
+    },
+    {
+      "from": "architecture-f2-c2",
+      "to": "architecture-f2-dS2"
+    },
+    {
+      "from": "architecture-f2-c2",
+      "to": "architecture-f2-c3"
+    },
+    {
+      "from": "architecture-f2-c3",
+      "to": "architecture-f2-dN3"
+    },
+    {
+      "from": "architecture-f2-c3",
+      "to": "architecture-f2-dS3"
+    },
+    {
+      "from": "architecture-f2-c3",
+      "to": "architecture-f2-c4"
+    },
+    {
+      "from": "architecture-f2-c4",
+      "to": "architecture-f2-dN4"
+    },
+    {
+      "from": "architecture-f2-c4",
+      "to": "architecture-f2-dS4"
+    },
+    {
+      "from": "architecture-f2-c4",
+      "to": "architecture-f2-c5"
+    },
+    {
+      "from": "architecture-f2-c5",
+      "to": "architecture-f2-dN5"
+    },
+    {
+      "from": "architecture-f2-c5",
+      "to": "architecture-f2-dS5"
+    },
+    {
+      "from": "architecture-f3-ent",
+      "to": "architecture-f3-c0"
+    },
+    {
+      "from": "architecture-f3-c0",
+      "to": "architecture-f3-dN0"
+    },
+    {
+      "from": "architecture-f3-c0",
+      "to": "architecture-f3-dS0"
+    },
+    {
+      "from": "architecture-f3-c0",
+      "to": "architecture-f3-c1"
+    },
+    {
+      "from": "architecture-f3-c1",
+      "to": "architecture-f3-dN1"
+    },
+    {
+      "from": "architecture-f3-c1",
+      "to": "architecture-f3-dS1"
+    },
+    {
+      "from": "architecture-f3-c1",
+      "to": "architecture-f3-c2"
+    },
+    {
+      "from": "architecture-f3-c2",
+      "to": "architecture-f3-dN2"
+    },
+    {
+      "from": "architecture-f3-c2",
+      "to": "architecture-f3-dS2"
+    },
+    {
+      "from": "architecture-f3-c2",
+      "to": "architecture-f3-c3"
+    },
+    {
+      "from": "architecture-f3-c3",
+      "to": "architecture-f3-dN3"
+    },
+    {
+      "from": "architecture-f3-c3",
+      "to": "architecture-f3-dS3"
+    },
+    {
+      "from": "architecture-f3-c3",
+      "to": "architecture-f3-c4"
+    },
+    {
+      "from": "architecture-f3-c4",
+      "to": "architecture-f3-dN4"
+    },
+    {
+      "from": "architecture-f3-c4",
+      "to": "architecture-f3-dS4"
+    },
+    {
+      "from": "architecture-f3-c4",
+      "to": "architecture-f3-c5"
+    },
+    {
+      "from": "architecture-f3-c5",
+      "to": "architecture-f3-dN5"
+    },
+    {
+      "from": "architecture-f3-c5",
+      "to": "architecture-f3-dS5"
+    }
+  ]
+}

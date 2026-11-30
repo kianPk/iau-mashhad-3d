@@ -1,0 +1,1027 @@
+{
+  "buildingId": "mosque",
+  "size": {
+    "w": 60,
+    "d": 45
+  },
+  "rooms": [
+    {
+      "id": "mosque-lobby",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "لابی مسجد دانشگاه",
+      "code": "LOBBY",
+      "kind": "entrance",
+      "rect": {
+        "x": 21,
+        "z": 18.599999999999998,
+        "w": 18,
+        "d": 5
+      },
+      "door": [
+        30,
+        21.599999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس101",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "آزمایشگاه مس101",
+      "code": "مس101",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        6.75,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس102",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "سالن مس102",
+      "code": "مس102",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        6.75,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس103",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس103",
+      "code": "مس103",
+      "kind": "classroom",
+      "rect": {
+        "x": 11.7,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        15.45,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس104",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس104",
+      "code": "مس104",
+      "kind": "classroom",
+      "rect": {
+        "x": 11.7,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        15.45,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس105",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس105",
+      "code": "مس105",
+      "kind": "classroom",
+      "rect": {
+        "x": 20.4,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        24.15,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس106",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس106",
+      "code": "مس106",
+      "kind": "classroom",
+      "rect": {
+        "x": 20.4,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        24.15,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس107",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس107",
+      "code": "مس107",
+      "kind": "classroom",
+      "rect": {
+        "x": 29.099999999999994,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        32.849999999999994,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس108",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس108",
+      "code": "مس108",
+      "kind": "classroom",
+      "rect": {
+        "x": 29.099999999999994,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        32.849999999999994,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس109",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس109",
+      "code": "مس109",
+      "kind": "classroom",
+      "rect": {
+        "x": 37.8,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        41.55,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس110",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس110",
+      "code": "مس110",
+      "kind": "classroom",
+      "rect": {
+        "x": 37.8,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        41.55,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس111",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "آزمایشگاه مس111",
+      "code": "مس111",
+      "kind": "lab",
+      "rect": {
+        "x": 46.5,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        50.25,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس112",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "کلاس مس112",
+      "code": "مس112",
+      "kind": "classroom",
+      "rect": {
+        "x": 46.5,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        50.25,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-svc-0",
+      "buildingId": "mosque",
+      "floor": 0,
+      "nameFa": "سرویس بهداشتی طبقه 1",
+      "code": "SVC-1",
+      "kind": "service",
+      "rect": {
+        "x": 53,
+        "z": 16.099999999999998,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        55.5,
+        21.599999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس201",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "آزمایشگاه مس201",
+      "code": "مس201",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        6.75,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس202",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "سالن مس202",
+      "code": "مس202",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        6.75,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس203",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس203",
+      "code": "مس203",
+      "kind": "classroom",
+      "rect": {
+        "x": 11.7,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        15.45,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس204",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس204",
+      "code": "مس204",
+      "kind": "classroom",
+      "rect": {
+        "x": 11.7,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        15.45,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس205",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس205",
+      "code": "مس205",
+      "kind": "classroom",
+      "rect": {
+        "x": 20.4,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        24.15,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس206",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس206",
+      "code": "مس206",
+      "kind": "classroom",
+      "rect": {
+        "x": 20.4,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        24.15,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس207",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس207",
+      "code": "مس207",
+      "kind": "classroom",
+      "rect": {
+        "x": 29.099999999999994,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        32.849999999999994,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس208",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس208",
+      "code": "مس208",
+      "kind": "classroom",
+      "rect": {
+        "x": 29.099999999999994,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        32.849999999999994,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس209",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس209",
+      "code": "مس209",
+      "kind": "classroom",
+      "rect": {
+        "x": 37.8,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        41.55,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس210",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس210",
+      "code": "مس210",
+      "kind": "classroom",
+      "rect": {
+        "x": 37.8,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        41.55,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس211",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "آزمایشگاه مس211",
+      "code": "مس211",
+      "kind": "lab",
+      "rect": {
+        "x": 46.5,
+        "z": 1.2,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        50.25,
+        20.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-مس212",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "کلاس مس212",
+      "code": "مس212",
+      "kind": "classroom",
+      "rect": {
+        "x": 46.5,
+        "z": 23.799999999999997,
+        "w": 7.5,
+        "d": 10
+      },
+      "door": [
+        50.25,
+        23.099999999999998
+      ]
+    },
+    {
+      "id": "mosque-svc-1",
+      "buildingId": "mosque",
+      "floor": 1,
+      "nameFa": "سرویس بهداشتی طبقه 2",
+      "code": "SVC-2",
+      "kind": "service",
+      "rect": {
+        "x": 53,
+        "z": 16.099999999999998,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        55.5,
+        21.599999999999998
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mosque-f0-ent",
+      "floor": 0,
+      "position": [
+        30,
+        21.599999999999998
+      ],
+      "kind": "entrance"
+    },
+    {
+      "id": "mosque-f0-c0",
+      "floor": 0,
+      "position": [
+        6.75,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN0",
+      "floor": 0,
+      "position": [
+        6.75,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس101"
+    },
+    {
+      "id": "mosque-f0-dS0",
+      "floor": 0,
+      "position": [
+        6.75,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس102"
+    },
+    {
+      "id": "mosque-f0-c1",
+      "floor": 0,
+      "position": [
+        15.45,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN1",
+      "floor": 0,
+      "position": [
+        15.45,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس103"
+    },
+    {
+      "id": "mosque-f0-dS1",
+      "floor": 0,
+      "position": [
+        15.45,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس104"
+    },
+    {
+      "id": "mosque-f0-c2",
+      "floor": 0,
+      "position": [
+        24.15,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN2",
+      "floor": 0,
+      "position": [
+        24.15,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس105"
+    },
+    {
+      "id": "mosque-f0-dS2",
+      "floor": 0,
+      "position": [
+        24.15,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس106"
+    },
+    {
+      "id": "mosque-f0-c3",
+      "floor": 0,
+      "position": [
+        32.849999999999994,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN3",
+      "floor": 0,
+      "position": [
+        32.849999999999994,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس107"
+    },
+    {
+      "id": "mosque-f0-dS3",
+      "floor": 0,
+      "position": [
+        32.849999999999994,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس108"
+    },
+    {
+      "id": "mosque-f0-c4",
+      "floor": 0,
+      "position": [
+        41.55,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN4",
+      "floor": 0,
+      "position": [
+        41.55,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس109"
+    },
+    {
+      "id": "mosque-f0-dS4",
+      "floor": 0,
+      "position": [
+        41.55,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس110"
+    },
+    {
+      "id": "mosque-f0-c5",
+      "floor": 0,
+      "position": [
+        50.25,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f0-dN5",
+      "floor": 0,
+      "position": [
+        50.25,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس111"
+    },
+    {
+      "id": "mosque-f0-dS5",
+      "floor": 0,
+      "position": [
+        50.25,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس112"
+    },
+    {
+      "id": "mosque-f1-ent",
+      "floor": 1,
+      "position": [
+        30,
+        21.599999999999998
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "mosque-f0-stairs",
+      "floor": 0,
+      "position": [
+        4.8,
+        21.599999999999998
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "mosque-f1-stairs",
+      "floor": 1,
+      "position": [
+        4.8,
+        21.599999999999998
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "mosque-f1-c0",
+      "floor": 1,
+      "position": [
+        6.75,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN0",
+      "floor": 1,
+      "position": [
+        6.75,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس201"
+    },
+    {
+      "id": "mosque-f1-dS0",
+      "floor": 1,
+      "position": [
+        6.75,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس202"
+    },
+    {
+      "id": "mosque-f1-c1",
+      "floor": 1,
+      "position": [
+        15.45,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN1",
+      "floor": 1,
+      "position": [
+        15.45,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس203"
+    },
+    {
+      "id": "mosque-f1-dS1",
+      "floor": 1,
+      "position": [
+        15.45,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس204"
+    },
+    {
+      "id": "mosque-f1-c2",
+      "floor": 1,
+      "position": [
+        24.15,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN2",
+      "floor": 1,
+      "position": [
+        24.15,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس205"
+    },
+    {
+      "id": "mosque-f1-dS2",
+      "floor": 1,
+      "position": [
+        24.15,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس206"
+    },
+    {
+      "id": "mosque-f1-c3",
+      "floor": 1,
+      "position": [
+        32.849999999999994,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN3",
+      "floor": 1,
+      "position": [
+        32.849999999999994,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس207"
+    },
+    {
+      "id": "mosque-f1-dS3",
+      "floor": 1,
+      "position": [
+        32.849999999999994,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس208"
+    },
+    {
+      "id": "mosque-f1-c4",
+      "floor": 1,
+      "position": [
+        41.55,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN4",
+      "floor": 1,
+      "position": [
+        41.55,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس209"
+    },
+    {
+      "id": "mosque-f1-dS4",
+      "floor": 1,
+      "position": [
+        41.55,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس210"
+    },
+    {
+      "id": "mosque-f1-c5",
+      "floor": 1,
+      "position": [
+        50.25,
+        21.599999999999998
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "mosque-f1-dN5",
+      "floor": 1,
+      "position": [
+        50.25,
+        20.4
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس211"
+    },
+    {
+      "id": "mosque-f1-dS5",
+      "floor": 1,
+      "position": [
+        50.25,
+        22.799999999999997
+      ],
+      "kind": "door",
+      "roomId": "mosque-مس212"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mosque-f0-ent",
+      "to": "mosque-f0-c0"
+    },
+    {
+      "from": "mosque-f0-c0",
+      "to": "mosque-f0-dN0"
+    },
+    {
+      "from": "mosque-f0-c0",
+      "to": "mosque-f0-dS0"
+    },
+    {
+      "from": "mosque-f0-c0",
+      "to": "mosque-f0-c1"
+    },
+    {
+      "from": "mosque-f0-c1",
+      "to": "mosque-f0-dN1"
+    },
+    {
+      "from": "mosque-f0-c1",
+      "to": "mosque-f0-dS1"
+    },
+    {
+      "from": "mosque-f0-c1",
+      "to": "mosque-f0-c2"
+    },
+    {
+      "from": "mosque-f0-c2",
+      "to": "mosque-f0-dN2"
+    },
+    {
+      "from": "mosque-f0-c2",
+      "to": "mosque-f0-dS2"
+    },
+    {
+      "from": "mosque-f0-c2",
+      "to": "mosque-f0-c3"
+    },
+    {
+      "from": "mosque-f0-c3",
+      "to": "mosque-f0-dN3"
+    },
+    {
+      "from": "mosque-f0-c3",
+      "to": "mosque-f0-dS3"
+    },
+    {
+      "from": "mosque-f0-c3",
+      "to": "mosque-f0-c4"
+    },
+    {
+      "from": "mosque-f0-c4",
+      "to": "mosque-f0-dN4"
+    },
+    {
+      "from": "mosque-f0-c4",
+      "to": "mosque-f0-dS4"
+    },
+    {
+      "from": "mosque-f0-c4",
+      "to": "mosque-f0-c5"
+    },
+    {
+      "from": "mosque-f0-c5",
+      "to": "mosque-f0-dN5"
+    },
+    {
+      "from": "mosque-f0-c5",
+      "to": "mosque-f0-dS5"
+    },
+    {
+      "from": "mosque-f1-ent",
+      "to": "mosque-f1-c0"
+    },
+    {
+      "from": "mosque-f1-c0",
+      "to": "mosque-f1-dN0"
+    },
+    {
+      "from": "mosque-f1-c0",
+      "to": "mosque-f1-dS0"
+    },
+    {
+      "from": "mosque-f1-c0",
+      "to": "mosque-f1-c1"
+    },
+    {
+      "from": "mosque-f1-c1",
+      "to": "mosque-f1-dN1"
+    },
+    {
+      "from": "mosque-f1-c1",
+      "to": "mosque-f1-dS1"
+    },
+    {
+      "from": "mosque-f1-c1",
+      "to": "mosque-f1-c2"
+    },
+    {
+      "from": "mosque-f1-c2",
+      "to": "mosque-f1-dN2"
+    },
+    {
+      "from": "mosque-f1-c2",
+      "to": "mosque-f1-dS2"
+    },
+    {
+      "from": "mosque-f1-c2",
+      "to": "mosque-f1-c3"
+    },
+    {
+      "from": "mosque-f1-c3",
+      "to": "mosque-f1-dN3"
+    },
+    {
+      "from": "mosque-f1-c3",
+      "to": "mosque-f1-dS3"
+    },
+    {
+      "from": "mosque-f1-c3",
+      "to": "mosque-f1-c4"
+    },
+    {
+      "from": "mosque-f1-c4",
+      "to": "mosque-f1-dN4"
+    },
+    {
+      "from": "mosque-f1-c4",
+      "to": "mosque-f1-dS4"
+    },
+    {
+      "from": "mosque-f1-c4",
+      "to": "mosque-f1-c5"
+    },
+    {
+      "from": "mosque-f1-c5",
+      "to": "mosque-f1-dN5"
+    },
+    {
+      "from": "mosque-f1-c5",
+      "to": "mosque-f1-dS5"
+    }
+  ]
+}

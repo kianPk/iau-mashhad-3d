@@ -1,0 +1,51 @@
+[
+  {
+    "id": "gate-main",
+    "nameFa": "ورودی اصلی (بلوار استاد یوسفی)",
+    "kind": "gate",
+    "position": [0, -160],
+    "tags": ["ورودی", "دروازه", "استاد یوسفی"]
+  },
+  {
+    "id": "gate-west",
+    "nameFa": "ورودی غربی",
+    "kind": "gate",
+    "position": [-220, 0],
+    "tags": ["ورودی"]
+  },
+  {
+    "id": "parking-west",
+    "nameFa": "پارکینگ دانشگاه",
+    "kind": "parking",
+    "position": [-210, -90],
+    "tags": ["پارکینگ", "خودرو"]
+  },
+  {
+    "id": "green-central",
+    "nameFa": "فضای سبز مرکزی",
+    "kind": "green",
+    "position": [-10, 15],
+    "tags": ["فضای سبز", "محوطه"]
+  },
+  {
+    "id": "bus-stop",
+    "nameFa": "ایستگاه سرویس",
+    "kind": "service",
+    "position": [40, -145],
+    "tags": ["سرویس", "اتوبوس"]
+  },
+  {
+    "id": "food-court",
+    "nameFa": "سلف سرویس / بوفه",
+    "kind": "service",
+    "position": [90, 10],
+    "tags": ["سلف", "غذا", "بوفه"]
+  },
+  {
+    "id": "flag-plaza",
+    "nameFa": "میدان پرچم",
+    "kind": "landmark",
+    "position": [0, -100],
+    "tags": ["میدان", "پرچم"]
+  }
+]

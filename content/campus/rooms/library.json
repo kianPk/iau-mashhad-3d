@@ -1,0 +1,1525 @@
+{
+  "buildingId": "library",
+  "size": {
+    "w": 65,
+    "d": 35
+  },
+  "rooms": [
+    {
+      "id": "library-lobby",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "لابی کتابخانه مرکزی",
+      "code": "LOBBY",
+      "kind": "entrance",
+      "rect": {
+        "x": 22.75,
+        "z": 13.8,
+        "w": 19.5,
+        "d": 5
+      },
+      "door": [
+        32.5,
+        16.8
+      ]
+    },
+    {
+      "id": "library-ک101",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "آزمایشگاه ک101",
+      "code": "ک101",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک102",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "سالن ک102",
+      "code": "ک102",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک103",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک103",
+      "code": "ک103",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک104",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک104",
+      "code": "ک104",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک105",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک105",
+      "code": "ک105",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک106",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک106",
+      "code": "ک106",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک107",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک107",
+      "code": "ک107",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک108",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک108",
+      "code": "ک108",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک109",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک109",
+      "code": "ک109",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک110",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک110",
+      "code": "ک110",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک111",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "آزمایشگاه ک111",
+      "code": "ک111",
+      "kind": "lab",
+      "rect": {
+        "x": 49.625,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک112",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "کلاس ک112",
+      "code": "ک112",
+      "kind": "classroom",
+      "rect": {
+        "x": 49.625,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-svc-0",
+      "buildingId": "library",
+      "floor": 0,
+      "nameFa": "سرویس بهداشتی طبقه 1",
+      "code": "SVC-1",
+      "kind": "service",
+      "rect": {
+        "x": 58,
+        "z": 11.3,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        60.5,
+        16.8
+      ]
+    },
+    {
+      "id": "library-ک201",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "آزمایشگاه ک201",
+      "code": "ک201",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک202",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "سالن ک202",
+      "code": "ک202",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک203",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک203",
+      "code": "ک203",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک204",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک204",
+      "code": "ک204",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک205",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک205",
+      "code": "ک205",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک206",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک206",
+      "code": "ک206",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک207",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک207",
+      "code": "ک207",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک208",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک208",
+      "code": "ک208",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک209",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک209",
+      "code": "ک209",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک210",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک210",
+      "code": "ک210",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک211",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "آزمایشگاه ک211",
+      "code": "ک211",
+      "kind": "lab",
+      "rect": {
+        "x": 49.625,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک212",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "کلاس ک212",
+      "code": "ک212",
+      "kind": "classroom",
+      "rect": {
+        "x": 49.625,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-svc-1",
+      "buildingId": "library",
+      "floor": 1,
+      "nameFa": "سرویس بهداشتی طبقه 2",
+      "code": "SVC-2",
+      "kind": "service",
+      "rect": {
+        "x": 58,
+        "z": 11.3,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        60.5,
+        16.8
+      ]
+    },
+    {
+      "id": "library-ک301",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "آزمایشگاه ک301",
+      "code": "ک301",
+      "kind": "lab",
+      "rect": {
+        "x": 3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک302",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "سالن ک302",
+      "code": "ک302",
+      "kind": "hall",
+      "rect": {
+        "x": 3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        7.0625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک303",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک303",
+      "code": "ک303",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک304",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک304",
+      "code": "ک304",
+      "kind": "classroom",
+      "rect": {
+        "x": 12.325,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        16.3875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک305",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک305",
+      "code": "ک305",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک306",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک306",
+      "code": "ک306",
+      "kind": "classroom",
+      "rect": {
+        "x": 21.65,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        25.7125,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک307",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک307",
+      "code": "ک307",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک308",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک308",
+      "code": "ک308",
+      "kind": "classroom",
+      "rect": {
+        "x": 30.974999999999994,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        35.037499999999994,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک309",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک309",
+      "code": "ک309",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک310",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک310",
+      "code": "ک310",
+      "kind": "classroom",
+      "rect": {
+        "x": 40.3,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        44.3625,
+        18.3
+      ]
+    },
+    {
+      "id": "library-ک311",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "آزمایشگاه ک311",
+      "code": "ک311",
+      "kind": "lab",
+      "rect": {
+        "x": 49.625,
+        "z": 1.2,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        15.3
+      ]
+    },
+    {
+      "id": "library-ک312",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "کلاس ک312",
+      "code": "ک312",
+      "kind": "classroom",
+      "rect": {
+        "x": 49.625,
+        "z": 19,
+        "w": 8.125,
+        "d": 10
+      },
+      "door": [
+        53.6875,
+        18.3
+      ]
+    },
+    {
+      "id": "library-svc-2",
+      "buildingId": "library",
+      "floor": 2,
+      "nameFa": "سرویس بهداشتی طبقه 3",
+      "code": "SVC-3",
+      "kind": "service",
+      "rect": {
+        "x": 58,
+        "z": 11.3,
+        "w": 5,
+        "d": 4
+      },
+      "door": [
+        60.5,
+        16.8
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "library-f0-ent",
+      "floor": 0,
+      "position": [
+        32.5,
+        16.8
+      ],
+      "kind": "entrance"
+    },
+    {
+      "id": "library-f0-c0",
+      "floor": 0,
+      "position": [
+        7.0625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN0",
+      "floor": 0,
+      "position": [
+        7.0625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک101"
+    },
+    {
+      "id": "library-f0-dS0",
+      "floor": 0,
+      "position": [
+        7.0625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک102"
+    },
+    {
+      "id": "library-f0-c1",
+      "floor": 0,
+      "position": [
+        16.3875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN1",
+      "floor": 0,
+      "position": [
+        16.3875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک103"
+    },
+    {
+      "id": "library-f0-dS1",
+      "floor": 0,
+      "position": [
+        16.3875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک104"
+    },
+    {
+      "id": "library-f0-c2",
+      "floor": 0,
+      "position": [
+        25.7125,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN2",
+      "floor": 0,
+      "position": [
+        25.7125,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک105"
+    },
+    {
+      "id": "library-f0-dS2",
+      "floor": 0,
+      "position": [
+        25.7125,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک106"
+    },
+    {
+      "id": "library-f0-c3",
+      "floor": 0,
+      "position": [
+        35.037499999999994,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN3",
+      "floor": 0,
+      "position": [
+        35.037499999999994,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک107"
+    },
+    {
+      "id": "library-f0-dS3",
+      "floor": 0,
+      "position": [
+        35.037499999999994,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک108"
+    },
+    {
+      "id": "library-f0-c4",
+      "floor": 0,
+      "position": [
+        44.3625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN4",
+      "floor": 0,
+      "position": [
+        44.3625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک109"
+    },
+    {
+      "id": "library-f0-dS4",
+      "floor": 0,
+      "position": [
+        44.3625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک110"
+    },
+    {
+      "id": "library-f0-c5",
+      "floor": 0,
+      "position": [
+        53.6875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f0-dN5",
+      "floor": 0,
+      "position": [
+        53.6875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک111"
+    },
+    {
+      "id": "library-f0-dS5",
+      "floor": 0,
+      "position": [
+        53.6875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک112"
+    },
+    {
+      "id": "library-f1-ent",
+      "floor": 1,
+      "position": [
+        32.5,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "library-f0-stairs",
+      "floor": 0,
+      "position": [
+        5.2,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "library-f1-stairs",
+      "floor": 1,
+      "position": [
+        5.2,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "library-f1-c0",
+      "floor": 1,
+      "position": [
+        7.0625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN0",
+      "floor": 1,
+      "position": [
+        7.0625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک201"
+    },
+    {
+      "id": "library-f1-dS0",
+      "floor": 1,
+      "position": [
+        7.0625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک202"
+    },
+    {
+      "id": "library-f1-c1",
+      "floor": 1,
+      "position": [
+        16.3875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN1",
+      "floor": 1,
+      "position": [
+        16.3875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک203"
+    },
+    {
+      "id": "library-f1-dS1",
+      "floor": 1,
+      "position": [
+        16.3875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک204"
+    },
+    {
+      "id": "library-f1-c2",
+      "floor": 1,
+      "position": [
+        25.7125,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN2",
+      "floor": 1,
+      "position": [
+        25.7125,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک205"
+    },
+    {
+      "id": "library-f1-dS2",
+      "floor": 1,
+      "position": [
+        25.7125,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک206"
+    },
+    {
+      "id": "library-f1-c3",
+      "floor": 1,
+      "position": [
+        35.037499999999994,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN3",
+      "floor": 1,
+      "position": [
+        35.037499999999994,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک207"
+    },
+    {
+      "id": "library-f1-dS3",
+      "floor": 1,
+      "position": [
+        35.037499999999994,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک208"
+    },
+    {
+      "id": "library-f1-c4",
+      "floor": 1,
+      "position": [
+        44.3625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN4",
+      "floor": 1,
+      "position": [
+        44.3625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک209"
+    },
+    {
+      "id": "library-f1-dS4",
+      "floor": 1,
+      "position": [
+        44.3625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک210"
+    },
+    {
+      "id": "library-f1-c5",
+      "floor": 1,
+      "position": [
+        53.6875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f1-dN5",
+      "floor": 1,
+      "position": [
+        53.6875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک211"
+    },
+    {
+      "id": "library-f1-dS5",
+      "floor": 1,
+      "position": [
+        53.6875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک212"
+    },
+    {
+      "id": "library-f2-ent",
+      "floor": 2,
+      "position": [
+        32.5,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "library-f2-stairs",
+      "floor": 2,
+      "position": [
+        5.2,
+        16.8
+      ],
+      "kind": "stairs"
+    },
+    {
+      "id": "library-f2-c0",
+      "floor": 2,
+      "position": [
+        7.0625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN0",
+      "floor": 2,
+      "position": [
+        7.0625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک301"
+    },
+    {
+      "id": "library-f2-dS0",
+      "floor": 2,
+      "position": [
+        7.0625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک302"
+    },
+    {
+      "id": "library-f2-c1",
+      "floor": 2,
+      "position": [
+        16.3875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN1",
+      "floor": 2,
+      "position": [
+        16.3875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک303"
+    },
+    {
+      "id": "library-f2-dS1",
+      "floor": 2,
+      "position": [
+        16.3875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک304"
+    },
+    {
+      "id": "library-f2-c2",
+      "floor": 2,
+      "position": [
+        25.7125,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN2",
+      "floor": 2,
+      "position": [
+        25.7125,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک305"
+    },
+    {
+      "id": "library-f2-dS2",
+      "floor": 2,
+      "position": [
+        25.7125,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک306"
+    },
+    {
+      "id": "library-f2-c3",
+      "floor": 2,
+      "position": [
+        35.037499999999994,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN3",
+      "floor": 2,
+      "position": [
+        35.037499999999994,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک307"
+    },
+    {
+      "id": "library-f2-dS3",
+      "floor": 2,
+      "position": [
+        35.037499999999994,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک308"
+    },
+    {
+      "id": "library-f2-c4",
+      "floor": 2,
+      "position": [
+        44.3625,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN4",
+      "floor": 2,
+      "position": [
+        44.3625,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک309"
+    },
+    {
+      "id": "library-f2-dS4",
+      "floor": 2,
+      "position": [
+        44.3625,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک310"
+    },
+    {
+      "id": "library-f2-c5",
+      "floor": 2,
+      "position": [
+        53.6875,
+        16.8
+      ],
+      "kind": "corridor"
+    },
+    {
+      "id": "library-f2-dN5",
+      "floor": 2,
+      "position": [
+        53.6875,
+        15.600000000000001
+      ],
+      "kind": "door",
+      "roomId": "library-ک311"
+    },
+    {
+      "id": "library-f2-dS5",
+      "floor": 2,
+      "position": [
+        53.6875,
+        18
+      ],
+      "kind": "door",
+      "roomId": "library-ک312"
+    }
+  ],
+  "edges": [
+    {
+      "from": "library-f0-ent",
+      "to": "library-f0-c0"
+    },
+    {
+      "from": "library-f0-c0",
+      "to": "library-f0-dN0"
+    },
+    {
+      "from": "library-f0-c0",
+      "to": "library-f0-dS0"
+    },
+    {
+      "from": "library-f0-c0",
+      "to": "library-f0-c1"
+    },
+    {
+      "from": "library-f0-c1",
+      "to": "library-f0-dN1"
+    },
+    {
+      "from": "library-f0-c1",
+      "to": "library-f0-dS1"
+    },
+    {
+      "from": "library-f0-c1",
+      "to": "library-f0-c2"
+    },
+    {
+      "from": "library-f0-c2",
+      "to": "library-f0-dN2"
+    },
+    {
+      "from": "library-f0-c2",
+      "to": "library-f0-dS2"
+    },
+    {
+      "from": "library-f0-c2",
+      "to": "library-f0-c3"
+    },
+    {
+      "from": "library-f0-c3",
+      "to": "library-f0-dN3"
+    },
+    {
+      "from": "library-f0-c3",
+      "to": "library-f0-dS3"
+    },
+    {
+      "from": "library-f0-c3",
+      "to": "library-f0-c4"
+    },
+    {
+      "from": "library-f0-c4",
+      "to": "library-f0-dN4"
+    },
+    {
+      "from": "library-f0-c4",
+      "to": "library-f0-dS4"
+    },
+    {
+      "from": "library-f0-c4",
+      "to": "library-f0-c5"
+    },
+    {
+      "from": "library-f0-c5",
+      "to": "library-f0-dN5"
+    },
+    {
+      "from": "library-f0-c5",
+      "to": "library-f0-dS5"
+    },
+    {
+      "from": "library-f1-ent",
+      "to": "library-f1-c0"
+    },
+    {
+      "from": "library-f1-c0",
+      "to": "library-f1-dN0"
+    },
+    {
+      "from": "library-f1-c0",
+      "to": "library-f1-dS0"
+    },
+    {
+      "from": "library-f1-c0",
+      "to": "library-f1-c1"
+    },
+    {
+      "from": "library-f1-c1",
+      "to": "library-f1-dN1"
+    },
+    {
+      "from": "library-f1-c1",
+      "to": "library-f1-dS1"
+    },
+    {
+      "from": "library-f1-c1",
+      "to": "library-f1-c2"
+    },
+    {
+      "from": "library-f1-c2",
+      "to": "library-f1-dN2"
+    },
+    {
+      "from": "library-f1-c2",
+      "to": "library-f1-dS2"
+    },
+    {
+      "from": "library-f1-c2",
+      "to": "library-f1-c3"
+    },
+    {
+      "from": "library-f1-c3",
+      "to": "library-f1-dN3"
+    },
+    {
+      "from": "library-f1-c3",
+      "to": "library-f1-dS3"
+    },
+    {
+      "from": "library-f1-c3",
+      "to": "library-f1-c4"
+    },
+    {
+      "from": "library-f1-c4",
+      "to": "library-f1-dN4"
+    },
+    {
+      "from": "library-f1-c4",
+      "to": "library-f1-dS4"
+    },
+    {
+      "from": "library-f1-c4",
+      "to": "library-f1-c5"
+    },
+    {
+      "from": "library-f1-c5",
+      "to": "library-f1-dN5"
+    },
+    {
+      "from": "library-f1-c5",
+      "to": "library-f1-dS5"
+    },
+    {
+      "from": "library-f2-ent",
+      "to": "library-f2-c0"
+    },
+    {
+      "from": "library-f2-c0",
+      "to": "library-f2-dN0"
+    },
+    {
+      "from": "library-f2-c0",
+      "to": "library-f2-dS0"
+    },
+    {
+      "from": "library-f2-c0",
+      "to": "library-f2-c1"
+    },
+    {
+      "from": "library-f2-c1",
+      "to": "library-f2-dN1"
+    },
+    {
+      "from": "library-f2-c1",
+      "to": "library-f2-dS1"
+    },
+    {
+      "from": "library-f2-c1",
+      "to": "library-f2-c2"
+    },
+    {
+      "from": "library-f2-c2",
+      "to": "library-f2-dN2"
+    },
+    {
+      "from": "library-f2-c2",
+      "to": "library-f2-dS2"
+    },
+    {
+      "from": "library-f2-c2",
+      "to": "library-f2-c3"
+    },
+    {
+      "from": "library-f2-c3",
+      "to": "library-f2-dN3"
+    },
+    {
+      "from": "library-f2-c3",
+      "to": "library-f2-dS3"
+    },
+    {
+      "from": "library-f2-c3",
+      "to": "library-f2-c4"
+    },
+    {
+      "from": "library-f2-c4",
+      "to": "library-f2-dN4"
+    },
+    {
+      "from": "library-f2-c4",
+      "to": "library-f2-dS4"
+    },
+    {
+      "from": "library-f2-c4",
+      "to": "library-f2-c5"
+    },
+    {
+      "from": "library-f2-c5",
+      "to": "library-f2-dN5"
+    },
+    {
+      "from": "library-f2-c5",
+      "to": "library-f2-dS5"
+    }
+  ]
+}

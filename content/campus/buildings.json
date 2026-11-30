@@ -1,0 +1,177 @@
+[
+  {
+    "id": "engineering",
+    "nameFa": "دانشکده فنی و مهندسی",
+    "nameEn": "Faculty of Engineering",
+    "faculty": "فنی و مهندسی",
+    "floors": 5,
+    "height": 22,
+    "color": "#3d6b8c",
+    "footprint": [
+      [-95, -70],
+      [-20, -70],
+      [-20, -10],
+      [-95, -10]
+    ],
+    "entrance": [-57, -10],
+    "hasInterior": true,
+    "tags": ["مهندسی", "فنی", "کلاس", "آزمایشگاه", "engineering"]
+  },
+  {
+    "id": "humanities",
+    "nameFa": "مجتمع علوم انسانی",
+    "nameEn": "Humanities Complex",
+    "faculty": "علوم انسانی",
+    "floors": 4,
+    "height": 18,
+    "color": "#6b5b8c",
+    "footprint": [
+      [10, -80],
+      [110, -80],
+      [110, -20],
+      [10, -20]
+    ],
+    "entrance": [60, -20],
+    "hasInterior": true,
+    "tags": ["علوم انسانی", "مدیریت", "حسابداری", "الهیات", "تربیت بدنی"]
+  },
+  {
+    "id": "architecture",
+    "nameFa": "دانشکده معماری و هنر",
+    "nameEn": "Faculty of Architecture & Art",
+    "faculty": "معماری و هنر",
+    "floors": 4,
+    "height": 17,
+    "color": "#8c6b4a",
+    "footprint": [
+      [-160, 20],
+      [-90, 20],
+      [-90, 90],
+      [-160, 90]
+    ],
+    "entrance": [-90, 55],
+    "hasInterior": true,
+    "tags": ["معماری", "هنر", "آتلیه", "architecture"]
+  },
+  {
+    "id": "law",
+    "nameFa": "دانشکده حقوق، علوم سیاسی و زبان‌های خارجی",
+    "nameEn": "Faculty of Law, Political Science & Languages",
+    "faculty": "حقوق و زبان",
+    "floors": 4,
+    "height": 17,
+    "color": "#4a6b5b",
+    "footprint": [
+      [30, 30],
+      [120, 30],
+      [120, 95],
+      [30, 95]
+    ],
+    "entrance": [75, 30],
+    "hasInterior": true,
+    "tags": ["حقوق", "علوم سیاسی", "زبان", "law"]
+  },
+  {
+    "id": "science",
+    "nameFa": "دانشکده علوم پایه",
+    "nameEn": "Faculty of Basic Sciences",
+    "faculty": "علوم پایه",
+    "floors": 4,
+    "height": 18,
+    "color": "#2f6b6b",
+    "footprint": [
+      [-70, 40],
+      [10, 40],
+      [10, 110],
+      [-70, 110]
+    ],
+    "entrance": [-30, 40],
+    "hasInterior": true,
+    "tags": ["علوم پایه", "شیمی", "فیزیک", "زیست", "science"]
+  },
+  {
+    "id": "library",
+    "nameFa": "کتابخانه مرکزی",
+    "nameEn": "Central Library",
+    "floors": 3,
+    "height": 14,
+    "color": "#5a4a3a",
+    "footprint": [
+      [-40, -5],
+      [25, -5],
+      [25, 30],
+      [-40, 30]
+    ],
+    "entrance": [-7, -5],
+    "hasInterior": true,
+    "tags": ["کتابخانه", "مطالعه", "library"]
+  },
+  {
+    "id": "admin",
+    "nameFa": "ساختمان اداری مرکزی",
+    "nameEn": "Central Administration",
+    "floors": 3,
+    "height": 13,
+    "color": "#4a5560",
+    "footprint": [
+      [-180, -60],
+      [-120, -60],
+      [-120, -15],
+      [-180, -15]
+    ],
+    "entrance": [-150, -15],
+    "hasInterior": true,
+    "tags": ["اداری", "آموزش", "ثبت‌نام", "admin"]
+  },
+  {
+    "id": "it-center",
+    "nameFa": "مرکز فناوری اطلاعات",
+    "nameEn": "IT Center",
+    "floors": 2,
+    "height": 10,
+    "color": "#3a5568",
+    "footprint": [
+      [130, -50],
+      [175, -50],
+      [175, -15],
+      [130, -15]
+    ],
+    "entrance": [152, -15],
+    "hasInterior": true,
+    "tags": ["فناوری", "IT", "سایت کامپیوتر"]
+  },
+  {
+    "id": "sports",
+    "nameFa": "سالن ورزشی شهید جوانمرد قصاب",
+    "nameEn": "Sports Hall",
+    "floors": 2,
+    "height": 12,
+    "color": "#6b3a3a",
+    "footprint": [
+      [140, 40],
+      [210, 40],
+      [210, 110],
+      [140, 110]
+    ],
+    "entrance": [140, 75],
+    "hasInterior": true,
+    "tags": ["ورزش", "سالن", "تربیت بدنی", "sports"]
+  },
+  {
+    "id": "mosque",
+    "nameFa": "مسجد دانشگاه",
+    "nameEn": "Campus Mosque",
+    "floors": 2,
+    "height": 11,
+    "color": "#3a6b4a",
+    "footprint": [
+      [-30, 130],
+      [30, 130],
+      [30, 175],
+      [-30, 175]
+    ],
+    "entrance": [0, 130],
+    "hasInterior": true,
+    "tags": ["مسجد", "نمازخانه", "mosque"]
+  }
+]
