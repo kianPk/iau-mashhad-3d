@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import dynamic from "next/dynamic";
-import { campusMeta } from "@/lib/campusData";
 import { asset } from "@/lib/basePath";
 import { useCampusStore } from "@/store/campusStore";
 import { SearchBar } from "./SearchBar";
@@ -60,8 +59,7 @@ export function CampusApp() {
             className="brand-logo"
           />
           <div>
-            <h1>پردیس سه‌بعدی</h1>
-            <p>{campusMeta.nameFa}</p>
+            <h1>دانشگاه آزاد اسلامی</h1>
           </div>
         </div>
         <SearchBar />

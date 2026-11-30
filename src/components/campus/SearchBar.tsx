@@ -53,7 +53,7 @@ export function SearchBar() {
   return (
     <div className="campus-search">
       <label className="sr-only" htmlFor="campus-q">
-        جستجوی کلاس A–E یا ساختمان
+        جستجو
       </label>
       <input
         id="campus-q"
@@ -63,7 +63,7 @@ export function SearchBar() {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        placeholder="جستجو: کلاس A21، B11، E17، مهندسی…"
+        placeholder="جستجو…"
         autoComplete="off"
       />
       {open && hits.length > 0 && (
