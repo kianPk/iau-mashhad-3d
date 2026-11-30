@@ -11,9 +11,10 @@ import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
 import { ParkingLot, parkingExclusionPads } from "./ParkingLot";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
+import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
 
-function ParkTrees() {
+function ParkTrees({ low }: { low: boolean }) {
   const b = getCampusPlayBounds(55);
   const trees = useMemo(() => {
     const list: [number, number, number, "round" | "cypress" | "bush"][] = [];
@@ -25,7 +26,8 @@ function ParkTrees() {
       s = (s * 16807) % 2147483647;
       return (s & 0xffff) / 0xffff;
     };
-    for (let i = 0; i < 120; i++) {
+    const count = low ? 36 : 120;
+    for (let i = 0; i < count; i++) {
       const x = b.minX + 22 + rnd() * (b.w - 44);
       const z = b.minZ + 22 + rnd() * (b.d - 44);
       if (Math.hypot(x - b.cx, z - b.cz) < 32) continue;
@@ -33,12 +35,16 @@ function ParkTrees() {
       const kind = rnd() > 0.72 ? "cypress" : rnd() > 0.55 ? "bush" : "round";
       list.push([x, z, 0.75 + rnd() * 0.85, kind]);
     }
-    // formal hedge row near center
-    for (let i = 0; i < 18; i++) {
-      list.push([b.cx - 40 + i * 4.6, b.cz + 28, 0.9 + (i % 3) * 0.05, "bush"]);
+    if (!low) {
+      for (let i = 0; i < 18; i++) {
+        list.push([b.cx - 40 + i * 4.6, b.cz + 28, 0.9 + (i % 3) * 0.05, "bush"]);
+      }
     }
     return list;
-  }, [b.cx, b.cz, b.d, b.minX, b.minZ, b.w]);
+  }, [b.cx, b.cz, b.d, b.minX, b.minZ, b.w, low]);
+
+  const cast = !low;
+  const segs = low ? 8 : 12;
 
   return (
     <group>
@@ -46,13 +52,9 @@ function ParkTrees() {
         if (kind === "bush") {
           return (
             <group key={i} position={[x, 0.05, z]} scale={scale * 0.85}>
-              <mesh position={[0, 0.7, 0]} castShadow>
-                <sphereGeometry args={[0.95, 12, 10]} />
+              <mesh position={[0, 0.7, 0]} castShadow={cast}>
+                <sphereGeometry args={[0.95, segs, Math.max(6, segs - 2)]} />
                 <meshStandardMaterial color="#2d6b38" roughness={0.85} />
-              </mesh>
-              <mesh position={[0.35, 0.85, 0.2]} castShadow>
-                <sphereGeometry args={[0.55, 10, 8]} />
-                <meshStandardMaterial color="#3a8244" roughness={0.85} />
               </mesh>
             </group>
           );
@@ -60,38 +62,26 @@ function ParkTrees() {
         if (kind === "cypress") {
           return (
             <group key={i} position={[x, 0.05, z]} scale={scale}>
-              <mesh position={[0, 1.5, 0]} castShadow>
-                <cylinderGeometry args={[0.16, 0.26, 3.0, 8]} />
+              <mesh position={[0, 1.5, 0]} castShadow={cast}>
+                <cylinderGeometry args={[0.16, 0.26, 3.0, 6]} />
                 <meshStandardMaterial color="#3d2a1e" roughness={0.92} />
               </mesh>
-              <mesh position={[0, 4.2, 0]} castShadow>
-                <coneGeometry args={[0.95, 4.6, 12]} />
+              <mesh position={[0, 4.2, 0]} castShadow={cast}>
+                <coneGeometry args={[0.95, 4.6, segs]} />
                 <meshStandardMaterial color="#1a4f2c" roughness={0.7} />
-              </mesh>
-              <mesh position={[0, 6.4, 0]} castShadow>
-                <coneGeometry args={[0.65, 2.4, 10]} />
-                <meshStandardMaterial color="#246338" roughness={0.7} />
               </mesh>
             </group>
           );
         }
         return (
           <group key={i} position={[x, 0.05, z]} scale={scale}>
-            <mesh position={[0, 1.35, 0]} castShadow>
-              <cylinderGeometry args={[0.2, 0.32, 2.7, 8]} />
+            <mesh position={[0, 1.35, 0]} castShadow={cast}>
+              <cylinderGeometry args={[0.2, 0.32, 2.7, 6]} />
               <meshStandardMaterial color="#4a3224" roughness={0.92} />
             </mesh>
-            <mesh position={[0, 3.6, 0]} castShadow>
-              <icosahedronGeometry args={[1.7, 1]} />
+            <mesh position={[0, 3.6, 0]} castShadow={cast}>
+              <icosahedronGeometry args={[1.7, low ? 0 : 1]} />
               <meshStandardMaterial color="#246b34" roughness={0.72} />
-            </mesh>
-            <mesh position={[0.55, 4.2, -0.25]} castShadow>
-              <icosahedronGeometry args={[1.15, 1]} />
-              <meshStandardMaterial color="#348a42" roughness={0.7} />
-            </mesh>
-            <mesh position={[-0.45, 4.0, 0.35]} castShadow>
-              <icosahedronGeometry args={[1.0, 1]} />
-              <meshStandardMaterial color="#1f5c30" roughness={0.74} />
             </mesh>
           </group>
         );
@@ -149,23 +139,23 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
   );
 }
 
-function SceneContent() {
+function SceneContent({ low }: { low: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
   const b = getCampusPlayBounds(80);
 
   return (
     <>
       <color attach="background" args={["#7ea0b8"]} />
-      <fog attach="fog" args={["#8eabc0", 220, 620]} />
+      <fog attach="fog" args={["#8eabc0", low ? 160 : 220, low ? 480 : 620]} />
 
-      <ambientLight intensity={0.38} />
-      <hemisphereLight args={["#e8f3ff", "#5f7348", 0.72]} />
+      <ambientLight intensity={low ? 0.55 : 0.38} />
+      <hemisphereLight args={["#e8f3ff", "#5f7348", low ? 0.85 : 0.72]} />
       <directionalLight
-        castShadow
+        castShadow={!low}
         position={[140, 190, 80]}
-        intensity={2.05}
+        intensity={low ? 1.55 : 2.05}
         color="#fff4e0"
-        shadow-mapSize={[3072, 3072]}
+        shadow-mapSize={low ? [512, 512] : [2048, 2048]}
         shadow-camera-far={700}
         shadow-camera-left={-280}
         shadow-camera-right={280}
@@ -174,24 +164,26 @@ function SceneContent() {
         shadow-bias={-0.0002}
         shadow-normalBias={0.035}
       />
-      <directionalLight position={[-90, 60, -70]} intensity={0.35} color="#a8c4e0" />
+      {!low && <directionalLight position={[-90, 60, -70]} intensity={0.35} color="#a8c4e0" />}
 
       <Sky sunPosition={[120, 40, 50]} turbidity={3.2} rayleigh={0.65} mieCoefficient={0.004} mieDirectionalG={0.85} />
-      <Clouds material={THREE.MeshLambertMaterial}>
-        <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.4} speed={0.12} bounds={[90, 14, 45]} segments={24} volume={32} color="#ffffff" />
-        <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.32} speed={0.08} bounds={[80, 12, 40]} segments={20} volume={26} color="#eef3ff" />
-      </Clouds>
+      {!low && (
+        <Clouds material={THREE.MeshLambertMaterial}>
+          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.4} speed={0.12} bounds={[90, 14, 45]} segments={24} volume={32} color="#ffffff" />
+          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.32} speed={0.08} bounds={[80, 12, 40]} segments={20} volume={26} color="#eef3ff" />
+        </Clouds>
+      )}
 
       <Suspense fallback={null}>
-        <Environment preset="city" environmentIntensity={0.7} />
+        {!low && <Environment preset="city" environmentIntensity={0.7} />}
         <CampusGround />
       </Suspense>
       <Suspense fallback={null}>
         <Roads />
       </Suspense>
-      <StreetLife />
+      {!low && <StreetLife />}
       <ParkingLot />
-      <ParkTrees />
+      <ParkTrees low={low} />
       <CampusGate cx={b.cx} maxZ={b.maxZ} />
       <CameraRig />
       <Suspense fallback={null}>
@@ -205,28 +197,31 @@ function SceneContent() {
 
 export function CampusScene() {
   const b = getCampusPlayBounds(80);
+  const low = useMemo(() => detectGfxQuality() === "low", []);
 
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows
-        dpr={[1, 2]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 0.5, far: 1800 }}
+        shadows={!low}
+        dpr={low ? [1, 1.25] : [1, 1.75]}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: low ? 2 : 1, far: low ? 900 : 1800 }}
         gl={{
-          antialias: true,
+          antialias: !low,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
+          logarithmicDepthBuffer: low,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.22;
-          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          gl.toneMappingExposure = low ? 1.1 : 1.22;
+          gl.shadowMap.enabled = !low;
+          if (!low) gl.shadowMap.type = THREE.PCFSoftShadowMap;
           gl.setClearColor("#7ea0b8", 1);
           scene.background = new THREE.Color("#7ea0b8");
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >
-        <SceneContent />
+        <SceneContent low={low} />
       </Canvas>
     </div>
   );

@@ -1,31 +1,21 @@
 "use client";
 
 import { useMemo } from "react";
+import { detectGfxQuality } from "@/lib/gfxQuality";
 
 const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#6a4c8c", "#2c2c2c"];
 
-function ParkedCar({ color }: { color: string }) {
+function ParkedCar({ color, cast }: { color: string; cast: boolean }) {
   return (
     <group>
-      <mesh position={[0, 0.42, 0]} castShadow>
+      <mesh position={[0, 0.42, 0]} castShadow={cast}>
         <boxGeometry args={[1.8, 0.5, 4.0]} />
         <meshStandardMaterial color={color} metalness={0.4} roughness={0.38} />
       </mesh>
-      <mesh position={[0, 0.88, -0.1]} castShadow>
+      <mesh position={[0, 0.88, -0.1]} castShadow={cast}>
         <boxGeometry args={[1.6, 0.48, 2.05]} />
         <meshStandardMaterial color="#9ec4de" metalness={0.2} roughness={0.22} transparent opacity={0.82} />
       </mesh>
-      {[
-        [-0.72, 0.26, 1.15],
-        [0.72, 0.26, 1.15],
-        [-0.72, 0.26, -1.15],
-        [0.72, 0.26, -1.15],
-      ].map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.26, 0.26, 0.2, 8]} />
-          <meshStandardMaterial color="#1a1a1a" roughness={0.75} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -90,10 +80,13 @@ export function parkingExclusionPads() {
   }));
 }
 
-function LotMesh({ lot }: { lot: LotSpec }) {
+function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
   const stallW = 2.55;
   const stallD = 5.1;
   const aisle = 6.0;
+  const rows = low ? Math.min(3, lot.rows) : lot.rows;
+  const cols = low ? Math.min(10, lot.cols) : lot.cols;
+  const fill = low ? lot.fill * 0.45 : lot.fill;
 
   const { lines, cars, lamps } = useMemo(() => {
     let s = lot.seed;
@@ -102,8 +95,8 @@ function LotMesh({ lot }: { lot: LotSpec }) {
       return (s & 0xffff) / 0xffff;
     };
 
-    const totalDepth = lot.rows * stallD + (lot.rows - 1) * aisle;
-    const totalWidth = lot.cols * stallW;
+    const totalDepth = rows * stallD + (rows - 1) * aisle;
+    const totalWidth = cols * stallW;
     const ox = -totalWidth / 2;
     const oz = -totalDepth / 2;
 
@@ -111,9 +104,9 @@ function LotMesh({ lot }: { lot: LotSpec }) {
     const carList: { x: number; z: number; rot: number; color: string }[] = [];
     const lampList: [number, number][] = [];
 
-    for (let r = 0; r < lot.rows; r++) {
+    for (let r = 0; r < rows; r++) {
       const z0 = oz + r * (stallD + aisle);
-      for (let c = 0; c < lot.cols; c++) {
+      for (let c = 0; c < cols; c++) {
         if (
           lot.gateClear &&
           r >= lot.gateClear.row0 &&
@@ -124,13 +117,12 @@ function LotMesh({ lot }: { lot: LotSpec }) {
           continue;
         }
         const x0 = ox + c * stallW;
-        linePts.push([x0 + 0.08, z0 + 0.12, stallW - 0.16, 0.08]);
-        linePts.push([x0 + 0.08, z0 + stallD - 0.2, stallW - 0.16, 0.08]);
-        linePts.push([x0 + 0.08, z0 + 0.12, 0.08, stallD - 0.24]);
-        if (c === lot.cols - 1) {
-          linePts.push([x0 + stallW - 0.16, z0 + 0.12, 0.08, stallD - 0.24]);
+        if (!low) {
+          linePts.push([x0 + 0.08, z0 + 0.12, stallW - 0.16, 0.08]);
+          linePts.push([x0 + 0.08, z0 + stallD - 0.2, stallW - 0.16, 0.08]);
+          linePts.push([x0 + 0.08, z0 + 0.12, 0.08, stallD - 0.24]);
         }
-        if (rnd() < lot.fill) {
+        if (rnd() < fill) {
           carList.push({
             x: x0 + stallW / 2 + (rnd() - 0.5) * 0.12,
             z: z0 + stallD / 2 + (rnd() - 0.5) * 0.15,
@@ -139,68 +131,53 @@ function LotMesh({ lot }: { lot: LotSpec }) {
           });
         }
       }
-      if (r < lot.rows - 1) {
-        const az = z0 + stallD + aisle / 2;
-        for (let m = 0; m < 8; m++) {
-          linePts.push([ox + (m + 0.5) * (totalWidth / 8) - 0.55, az - 0.12, 1.1, 0.16]);
-        }
+    }
+
+    if (!low) {
+      for (let i = 0; i < 6; i++) {
+        lampList.push([ox - 2.2, oz + 5 + i * ((totalDepth - 10) / 5)]);
+        lampList.push([ox + totalWidth + 2.2, oz + 5 + i * ((totalDepth - 10) / 5)]);
       }
     }
 
-    for (let i = 0; i < 8; i++) {
-      lampList.push([ox - 2.2, oz + 5 + i * ((totalDepth - 10) / 7)]);
-      lampList.push([ox + totalWidth + 2.2, oz + 5 + i * ((totalDepth - 10) / 7)]);
-    }
-
     return { lines: linePts, cars: carList, lamps: lampList };
-  }, [lot]);
+  }, [lot, rows, cols, fill, low]);
 
   return (
     <group position={[lot.cx, 0, lot.cz]}>
-      <mesh position={[0, 0.04, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[lot.w, lot.d]} />
-        <meshStandardMaterial color="#3a3d42" roughness={0.92} metalness={0.05} />
+        <meshStandardMaterial
+          color="#3a3d42"
+          roughness={0.92}
+          metalness={0.05}
+          polygonOffset
+          polygonOffsetFactor={-4}
+          polygonOffsetUnits={-4}
+        />
       </mesh>
-      <mesh position={[0, 0.12, -lot.d / 2 + 0.28]}>
-        <boxGeometry args={[lot.w, 0.22, 0.55]} />
-        <meshStandardMaterial color="#6a6e74" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 0.12, lot.d / 2 - 0.28]}>
-        <boxGeometry args={[lot.w, 0.22, 0.55]} />
-        <meshStandardMaterial color="#6a6e74" roughness={0.85} />
-      </mesh>
-      <mesh position={[-lot.w / 2 + 0.28, 0.12, 0]}>
-        <boxGeometry args={[0.55, 0.22, lot.d]} />
-        <meshStandardMaterial color="#6a6e74" roughness={0.85} />
-      </mesh>
-      <mesh position={[lot.w / 2 - 0.28, 0.12, 0]}>
-        <boxGeometry args={[0.55, 0.22, lot.d]} />
-        <meshStandardMaterial color="#6a6e74" roughness={0.85} />
-      </mesh>
-
-      {/* street access from Yousefi / Adib (south edge) */}
-      <mesh position={[0, 0.05, lot.d / 2 + 6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[0, 0.05, lot.d / 2 + 6]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[16, 14]} />
         <meshStandardMaterial color="#3a3d42" roughness={0.92} />
       </mesh>
 
       {lines.map(([x, z, w, d], i) => (
-        <mesh key={i} position={[x + w / 2, 0.055, z + d / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh key={i} position={[x + w / 2, 0.16, z + d / 2]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[w, d]} />
           <meshStandardMaterial color="#e8e4d8" roughness={0.95} />
         </mesh>
       ))}
 
       {cars.map((c, i) => (
-        <group key={i} position={[c.x, 0.05, c.z]} rotation={[0, c.rot, 0]}>
-          <ParkedCar color={c.color} />
+        <group key={i} position={[c.x, 0.14, c.z]} rotation={[0, c.rot, 0]}>
+          <ParkedCar color={c.color} cast={!low} />
         </group>
       ))}
 
       {lamps.map(([x, z], i) => (
         <group key={`lamp-${i}`} position={[x, 0, z]}>
-          <mesh position={[0, 2.5, 0]} castShadow>
-            <cylinderGeometry args={[0.08, 0.1, 5.0, 8]} />
+          <mesh position={[0, 2.5, 0]} castShadow={!low}>
+            <cylinderGeometry args={[0.08, 0.1, 5.0, 6]} />
             <meshStandardMaterial color="#4a4e55" roughness={0.6} metalness={0.4} />
           </mesh>
           <mesh position={[0, 5.1, 0]}>
@@ -280,10 +257,12 @@ function ParkingCampusGate() {
 }
 
 export function ParkingLot() {
+  const low = useMemo(() => detectGfxQuality() === "low", []);
+  const lots = low ? LOTS.slice(0, 1) : LOTS;
   return (
     <group>
-      {LOTS.map((lot) => (
-        <LotMesh key={lot.id} lot={lot} />
+      {lots.map((lot) => (
+        <LotMesh key={lot.id} lot={lot} low={low} />
       ))}
       <ParkingCampusGate />
     </group>
