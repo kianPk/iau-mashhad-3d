@@ -55,7 +55,7 @@ export function CampusMap() {
           },
           buildings: {
             type: "geojson",
-            data: "/campus/buildings.geojson",
+            data: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/campus/buildings.geojson`,
           },
         },
         layers: [

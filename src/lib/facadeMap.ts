@@ -3,6 +3,7 @@
  */
 export const FACADE_PHOTOS: Record<string, string> = {};
 
-export function facadePhotoFor(_buildingId: string): string | null {
+export function facadePhotoFor(buildingId: string): string | null {
+  void buildingId;
   return null;
 }

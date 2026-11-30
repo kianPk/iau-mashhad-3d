@@ -5,10 +5,11 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { satelliteMeta } from "@/lib/campusData";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
+import { asset } from "@/lib/basePath";
 
 /** Real Esri imagery aligned to campus local meters — clipped to campus play area. */
 export function SatelliteGround() {
-  const texture = useTexture("/campus/satellite.jpg");
+  const texture = useTexture(asset("/campus/satellite.jpg"));
   const b = getCampusPlayBounds(80);
 
   useLayoutEffect(() => {

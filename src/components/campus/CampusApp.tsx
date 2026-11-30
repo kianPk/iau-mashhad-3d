@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { campusMeta } from "@/lib/campusData";
+import { asset } from "@/lib/basePath";
 import { useCampusStore } from "@/store/campusStore";
 import { SearchBar } from "./SearchBar";
 import { InfoPanel } from "./InfoPanel";
@@ -18,7 +19,6 @@ const InteriorScene = dynamic(() => import("./InteriorScene").then((m) => m.Inte
 
 export function CampusApp() {
   const mode = useCampusStore((s) => s.mode);
-  const selectedBuildingId = useCampusStore((s) => s.selectedBuildingId);
   const exitBuilding = useCampusStore((s) => s.exitBuilding);
 
   return (
@@ -26,7 +26,7 @@ export function CampusApp() {
       <header className="campus-top">
         <div className="brand">
           <img
-            src="/brand/iau-logo.png"
+            src={asset("/brand/iau-logo.png")}
             alt="لوگوی دانشگاه آزاد اسلامی"
             width={56}
             height={56}
