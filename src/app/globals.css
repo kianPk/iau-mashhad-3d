@@ -74,7 +74,7 @@ input {
 .campus-top {
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.3fr) auto auto;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.3fr) auto;
   gap: 12px;
   align-items: end;
   padding: 12px 14px 10px;
@@ -83,39 +83,51 @@ input {
   border-bottom: 1px solid rgba(21, 32, 40, 0.08);
 }
 
-.locate-wrap {
+.locate-fab-wrap {
+  position: absolute;
+  z-index: 30;
+  inset-inline-end: 16px;
+  inset-block-end: calc(18px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  align-items: stretch;
-  min-width: 140px;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
 }
 
-.locate-btn {
-  height: 48px;
-  padding: 0 14px;
-  border: 1px solid rgba(47, 125, 255, 0.35);
-  border-radius: 14px;
+.locate-fab {
+  pointer-events: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
   background: #2f7dff;
   color: #fff;
-  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(20, 60, 140, 0.4);
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.locate-btn:disabled {
-  opacity: 0.7;
-  cursor: wait;
+.locate-fab.is-on {
+  background: #1f4d3a;
+  box-shadow: 0 10px 28px rgba(31, 77, 58, 0.4);
 }
 
-.locate-err {
+.locate-fab.is-busy {
+  opacity: 0.75;
+}
+
+.locate-toast {
+  pointer-events: none;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(20, 28, 36, 0.88);
+  color: #f4f1ea;
   font-size: 12px;
-  color: #b42318;
-}
-
-.locate-ok {
-  font-size: 12px;
-  color: #1f4d3a;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
 .route-hint {
@@ -480,38 +492,30 @@ input {
 }
 
 .campus-floor-badge {
-  padding: 10px 18px;
-  border-radius: 14px;
-  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: #152028;
   background: rgba(255, 255, 255, 0.95);
   border: 2px solid rgba(21, 32, 40, 0.18);
   white-space: nowrap;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
 }
 
 .campus-floor-badge.is-on {
   background: #1f4d3a;
   color: #f7f3ea;
   border-color: #c9a227;
-  box-shadow: 0 12px 30px rgba(31, 77, 58, 0.45);
+  box-shadow: 0 10px 26px rgba(31, 77, 58, 0.45);
 }
 
 .campus-floor-badge .floor-num {
   display: block;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 900;
-  line-height: 1.1;
-}
-
-.campus-floor-badge .floor-sub {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.85;
-  margin-top: 2px;
+  line-height: 1.15;
 }
 
 .info-glass-line {
@@ -714,9 +718,14 @@ input {
     padding: 8px 10px 8px;
   }
 
-  .locate-btn {
-    width: 100%;
-    height: 44px;
+  .locate-fab-wrap {
+    inset-inline-end: 12px;
+    inset-block-end: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .locate-fab {
+    width: 48px;
+    height: 48px;
   }
 
   .brand-logo {
