@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import { detectGfxQuality } from "@/lib/gfxQuality";
+import { StreetCar } from "./StreetLife";
 
 const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#6a4c8c", "#2c2c2c"];
 
@@ -16,6 +19,66 @@ function ParkedCar({ color, cast }: { color: string; cast: boolean }) {
         <boxGeometry args={[1.6, 0.48, 2.05]} />
         <meshStandardMaterial color="#9ec4de" metalness={0.2} roughness={0.22} transparent opacity={0.82} />
       </mesh>
+    </group>
+  );
+}
+
+/** Slow cars circulating in parking aisles. */
+function CirculatingLotCar({
+  cx,
+  cz,
+  halfW,
+  halfD,
+  speed,
+  offset,
+  color,
+}: {
+  cx: number;
+  cz: number;
+  halfW: number;
+  halfD: number;
+  speed: number;
+  offset: number;
+  color: string;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const t = useRef(offset);
+  // rectangle loop perimeter
+  const peri = 2 * (halfW * 2 + halfD * 2);
+
+  useFrame((_, dt) => {
+    if (!ref.current) return;
+    t.current = (t.current + speed * Math.min(dt, 0.05)) % peri;
+    const d = t.current;
+    const w = halfW * 2;
+    const h = halfD * 2;
+    let x = 0;
+    let z = 0;
+    let rot = 0;
+    if (d < w) {
+      x = -halfW + d;
+      z = -halfD;
+      rot = Math.PI / 2;
+    } else if (d < w + h) {
+      x = halfW;
+      z = -halfD + (d - w);
+      rot = 0;
+    } else if (d < w + h + w) {
+      x = halfW - (d - w - h);
+      z = halfD;
+      rot = -Math.PI / 2;
+    } else {
+      x = -halfW;
+      z = halfD - (d - w - h - w);
+      rot = Math.PI;
+    }
+    ref.current.position.set(cx + x, 0.16, cz + z);
+    ref.current.rotation.y = rot;
+  });
+
+  return (
+    <group ref={ref} position={[cx, 0.16, cz]}>
+      <StreetCar color={color} />
     </group>
   );
 }
@@ -259,10 +322,44 @@ function ParkingCampusGate() {
 export function ParkingLot() {
   const low = useMemo(() => detectGfxQuality() === "low", []);
   const lots = low ? LOTS.slice(0, 1) : LOTS;
+  const movers = useMemo(() => {
+    let s = 77;
+    const rnd = () => {
+      s = (s * 16807) % 2147483647;
+      return (s & 0xffff) / 0xffff;
+    };
+    const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
+    for (const lot of lots) {
+      const n = low ? 2 : 5;
+      for (let i = 0; i < n; i++) {
+        list.push({
+          lot,
+          speed: 4.5 + rnd() * 3.5,
+          offset: rnd() * 400,
+          color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
+          scale: 0.72 + rnd() * 0.12,
+        });
+      }
+    }
+    return list;
+  }, [lots, low]);
+
   return (
     <group>
       {lots.map((lot) => (
         <LotMesh key={lot.id} lot={lot} low={low} />
+      ))}
+      {movers.map((m, i) => (
+        <CirculatingLotCar
+          key={`circ-${i}`}
+          cx={m.lot.cx}
+          cz={m.lot.cz}
+          halfW={m.lot.w * m.scale * 0.5}
+          halfD={m.lot.d * m.scale * 0.5}
+          speed={m.speed}
+          offset={m.offset}
+          color={m.color}
+        />
       ))}
       <ParkingCampusGate />
     </group>

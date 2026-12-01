@@ -1,52 +1,132 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import roadsJson from "../../../content/campus/roads.json";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import type { RoadSegment } from "@/lib/types";
 
-const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d"];
+const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#c9a227", "#4a6fa5"];
 
-function Car({ color }: { color: string }) {
+export function StreetCar({ color }: { color: string }) {
   return (
     <group>
-      <mesh position={[0, 0.45, 0]} castShadow>
-        <boxGeometry args={[1.85, 0.55, 4.2]} />
-        <meshStandardMaterial color={color} metalness={0.45} roughness={0.35} />
+      <mesh position={[0, 0.42, 0]} castShadow>
+        <boxGeometry args={[1.85, 0.5, 4.15]} />
+        <meshStandardMaterial color={color} metalness={0.5} roughness={0.32} />
       </mesh>
-      <mesh position={[0, 0.95, -0.15]} castShadow>
-        <boxGeometry args={[1.65, 0.55, 2.2]} />
-        <meshStandardMaterial color="#9ec4de" metalness={0.2} roughness={0.2} transparent opacity={0.85} />
+      <mesh position={[0, 0.9, -0.12]} castShadow>
+        <boxGeometry args={[1.65, 0.5, 2.15]} />
+        <meshStandardMaterial color="#9ec4de" metalness={0.25} roughness={0.18} transparent opacity={0.88} />
       </mesh>
       {[
-        [-0.75, 0.28, 1.25],
-        [0.75, 0.28, 1.25],
-        [-0.75, 0.28, -1.25],
-        [0.75, 0.28, -1.25],
+        [-0.78, 0.26, 1.3],
+        [0.78, 0.26, 1.3],
+        [-0.78, 0.26, -1.3],
+        [0.78, 0.26, -1.3],
       ].map(([x, y, z], i) => (
         <mesh key={i} position={[x, y, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[0.28, 0.28, 0.22, 10]} />
           <meshStandardMaterial color="#1a1a1a" roughness={0.7} />
         </mesh>
       ))}
-      <mesh position={[0.55, 0.55, 2.05]}>
+      <mesh position={[0.55, 0.52, 2.05]}>
         <boxGeometry args={[0.35, 0.12, 0.08]} />
-        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.7} />
       </mesh>
-      <mesh position={[-0.55, 0.55, 2.05]}>
+      <mesh position={[-0.55, 0.52, 2.05]}>
         <boxGeometry args={[0.35, 0.12, 0.08]} />
-        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.7} />
+      </mesh>
+      <mesh position={[0.55, 0.55, -2.05]}>
+        <boxGeometry args={[0.3, 0.1, 0.06]} />
+        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={0.35} />
+      </mesh>
+      <mesh position={[-0.55, 0.55, -2.05]}>
+        <boxGeometry args={[0.3, 0.1, 0.06]} />
+        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={0.35} />
       </mesh>
     </group>
   );
 }
 
-/** Parked / circulating cars along main campus roads. */
+type PolyPath = {
+  pts: [number, number][];
+  cum: number[];
+  total: number;
+  lane: number;
+};
+
+function buildPath(pts: [number, number][], lane: number): PolyPath | null {
+  if (pts.length < 2) return null;
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    cum.push(total);
+  }
+  if (total < 8) return null;
+  return { pts, cum, total, lane };
+}
+
+function samplePath(path: PolyPath, dist: number): { x: number; z: number; rot: number } {
+  let d = ((dist % path.total) + path.total) % path.total;
+  let i = 0;
+  while (i < path.cum.length - 2 && path.cum[i + 1] < d) i++;
+  const a = path.pts[i];
+  const b = path.pts[i + 1];
+  const seg = path.cum[i + 1] - path.cum[i] || 1;
+  const t = (d - path.cum[i]) / seg;
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const nl = Math.hypot(dx, dz) || 1;
+  const nx = -dz / nl;
+  const nz = dx / nl;
+  return {
+    x: a[0] + dx * t + nx * path.lane,
+    z: a[1] + dz * t + nz * path.lane,
+    rot: Math.atan2(dx, dz),
+  };
+}
+
+function MovingCar({
+  path,
+  speed,
+  offset,
+  color,
+}: {
+  path: PolyPath;
+  speed: number;
+  offset: number;
+  color: string;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const dist = useRef(offset);
+
+  useFrame((_, dt) => {
+    if (!ref.current) return;
+    dist.current += speed * Math.min(dt, 0.05);
+    const p = samplePath(path, dist.current);
+    ref.current.position.set(p.x, 0.08, p.z);
+    ref.current.rotation.y = p.rot;
+  });
+
+  const start = samplePath(path, offset);
+  return (
+    <group ref={ref} position={[start.x, 0.08, start.z]} rotation={[0, start.rot, 0]}>
+      <StreetCar color={color} />
+    </group>
+  );
+}
+
+/** Moving traffic on outer streets + lamps. */
 export function StreetLife() {
   const bounds = getCampusPlayBounds(90);
-  const cars = useMemo(() => {
+
+  const movers = useMemo(() => {
     const roads = roadsJson as RoadSegment[];
-    const list: { pos: [number, number]; rot: number; color: string }[] = [];
+    const list: { path: PolyPath; speed: number; offset: number; color: string }[] = [];
     let s = 41;
     const rnd = () => {
       s = (s * 16807) % 2147483647;
@@ -54,39 +134,26 @@ export function StreetLife() {
     };
 
     for (const road of roads) {
-      const zone = (road as { zone?: string }).zone;
-      // cars only on outer streets — not on campus walkways
-      if (zone === "campus" || road.highway === "footway" || road.highway === "curb" || road.highway === "path") continue;
+      const zone = road.zone;
+      if (zone === "campus" || road.highway === "footway" || road.highway === "path" || road.highway === "curb") continue;
       const pts = road.points as [number, number][];
-      if (pts.length < 2) continue;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
-        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (len < 12) continue;
-        const count = Math.min(3, Math.floor(len / 28));
+      const forward = buildPath(pts, road.width * 0.22);
+      const reverse = buildPath([...pts].reverse(), road.width * 0.22);
+      const count = road.highway === "secondary" ? 4 : 3;
+      for (const base of [forward, reverse]) {
+        if (!base) continue;
         for (let k = 0; k < count; k++) {
-          const t = 0.18 + (k + rnd() * 0.35) / Math.max(count, 1);
-          const x = a[0] + (b[0] - a[0]) * t;
-          const z = a[1] + (b[1] - a[1]) * t;
-          // keep cars near campus edge / outer ring
-          if (x < bounds.minX - 40 || x > bounds.maxX + 40 || z < bounds.minZ - 40 || z > bounds.maxZ + 40) continue;
-          const side = (rnd() > 0.5 ? 1 : -1) * (road.width * 0.28);
-          const dx = b[0] - a[0];
-          const dz = b[1] - a[1];
-          const nl = Math.hypot(dx, dz) || 1;
-          const nx = (-dz / nl) * side;
-          const nz = (dx / nl) * side;
           list.push({
-            pos: [x + nx, z + nz],
-            rot: Math.atan2(dx, dz) + (rnd() > 0.85 ? Math.PI : 0),
+            path: base,
+            speed: 9 + rnd() * 7,
+            offset: (base.total * (k + rnd() * 0.4)) / count,
             color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
           });
         }
       }
     }
-    return list.slice(0, 36);
-  }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ]);
+    return list.slice(0, 48);
+  }, []);
 
   const lamps = useMemo(() => {
     const roads = roadsJson as RoadSegment[];
@@ -94,15 +161,15 @@ export function StreetLife() {
     for (const road of roads) {
       if (road.width < 6) continue;
       const pts = road.points as [number, number][];
-      for (let i = 0; i < pts.length - 1; i += 2) {
+      for (let i = 0; i < pts.length - 1; i += 1) {
         const a = pts[i];
         const b = pts[i + 1];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (len < 18) continue;
+        if (len < 16) continue;
         const t = 0.5;
         const x = a[0] + (b[0] - a[0]) * t;
         const z = a[1] + (b[1] - a[1]) * t;
-        if (x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ) continue;
+        if (x < bounds.minX - 30 || x > bounds.maxX + 30 || z < bounds.minZ - 30 || z > bounds.maxZ + 30) continue;
         const dx = b[0] - a[0];
         const dz = b[1] - a[1];
         const nl = Math.hypot(dx, dz) || 1;
@@ -113,15 +180,13 @@ export function StreetLife() {
         });
       }
     }
-    return list.slice(0, 28);
+    return list.slice(0, 40);
   }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ]);
 
   return (
     <group>
-      {cars.map((c, i) => (
-        <group key={`car-${i}`} position={[c.pos[0], 0.08, c.pos[1]]} rotation={[0, c.rot, 0]}>
-          <Car color={c.color} />
-        </group>
+      {movers.map((m, i) => (
+        <MovingCar key={`mc-${i}`} path={m.path} speed={m.speed} offset={m.offset} color={m.color} />
       ))}
       {lamps.map((l, i) => (
         <group key={`lamp-${i}`} position={[l.pos[0], 0, l.pos[1]]} rotation={[0, l.rot, 0]}>
@@ -135,7 +200,7 @@ export function StreetLife() {
           </mesh>
           <mesh position={[0, 4.82, 0.35]}>
             <sphereGeometry args={[0.16, 10, 8]} />
-            <meshStandardMaterial color="#fff2c8" emissive="#ffd978" emissiveIntensity={0.85} />
+            <meshStandardMaterial color="#fff2c8" emissive="#ffd978" emissiveIntensity={0.9} />
           </mesh>
         </group>
       ))}
