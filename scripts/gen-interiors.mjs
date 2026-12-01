@@ -1,6 +1,7 @@
 /**
  * Engineering interiors from official floor-guide boards (همکف / اول / دوم).
- * H-plan: C north, A/B west, D/E east, lobby south.
+ * H / butterfly plan: C north spine, A/B west double-loaded wings,
+ * D/E east double-loaded wings, lobby south (همکف).
  * Codes: A01… / A10… / A20… (letter + two digits).
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "fs";
@@ -51,6 +52,7 @@ function range(a, b) {
 const NAMED = {
   A01: { name: "انتشارات اداری", kind: "office" },
   A02: { name: "انتشارات / تکثیر", kind: "service" },
+  A03: { name: "کلاس A03", kind: "classroom" },
   B01: { name: "آموزش دانشکده", kind: "office" },
   B02: { name: "اداره کل امور مالی", kind: "office" },
   B03: { name: "امور دانشجویی", kind: "office" },
@@ -60,13 +62,20 @@ const NAMED = {
   D03: { name: "انجمن‌های علمی / اساتید مدعو", kind: "office" },
   E01: { name: "دفتر گروه مهندسی برق", kind: "office" },
   E02: { name: "اتاق اساتید مهندسی برق", kind: "office" },
+  E03: { name: "اتاق اساتید مهندسی برق", kind: "office" },
+  C01: { name: "کلاس C01", kind: "classroom" },
   A10: { name: "دفتر گروه مواد و متالورژی", kind: "office" },
   A11: { name: "اتاق اساتید متالورژی", kind: "office" },
   A12: { name: "اتاق اساتید مهندسی نفت", kind: "office" },
   A13: { name: "امور کتابخانه", kind: "office" },
   B10: { name: "دفتر گروه مهندسی پزشکی", kind: "office" },
+  B11: { name: "اتاق اساتید مهندسی پزشکی", kind: "office" },
   C10: { name: "دفتر گروه مهندسی کامپیوتر", kind: "office" },
+  C11: { name: "اتاق اساتید کامپیوتر", kind: "office" },
+  D10: { name: "اتاق اساتید کامپیوتر", kind: "office" },
+  D11: { name: "اتاق اساتید کشاورزی", kind: "office" },
   E10: { name: "کتابخانه دانشکده مهندسی", kind: "hall" },
+  E11: { name: "اتاق اساتید کامپیوتر", kind: "office" },
   C20: { name: "دفتر گروه نفت و معدن", kind: "office" },
   C21: { name: "دفتر گروه مهندسی کشاورزی", kind: "office" },
   D20: { name: "اتاق اساتید عمران", kind: "office" },
@@ -88,39 +97,54 @@ const ADMIN_F2 = [
 
 function defaultKind(floor, code) {
   if (NAMED[code]?.kind) return NAMED[code].kind;
-  if (floor === 0 && /^[CD]/.test(code)) return code.startsWith("D") ? "office" : "classroom";
   if (floor === 0 && /^[BE]/.test(code)) return "office";
-  if (floor >= 1) return "classroom";
+  if (floor === 0 && /^D/.test(code)) return "office";
+  if (floor === 0 && /^A/.test(code) && Number(code.slice(1)) <= 2) return "office";
+  if (floor >= 1 && /^[ABCDE]/.test(code)) {
+    // department offices + faculty rooms mix; majority classrooms on floor 1–2 boards
+    const n = Number(code.slice(1));
+    if (n % 5 === 0) return "office";
+    return "classroom";
+  }
   return "classroom";
 }
 
 function genEngineering() {
-  const roomW = 5.5;
-  const roomD = 6.5;
-  const corrW = 3.6;
-  const margin = 2.4;
+  const roomW = 6.4;
+  const roomD = 7.2;
+  const corrW = 3.4;
+  const gap = 0.35;
+  const margin = 2.8;
 
-  const westCount = Math.max(...FLOOR_WINGS.map((f) => f.A.length + f.B.length));
-  const eastCount = Math.max(...FLOOR_WINGS.map((f) => f.D.length + f.E.length));
-  const wingLen = Math.max(westCount, eastCount) * (roomD + 0.3);
+  const maxWest = Math.max(...FLOOR_WINGS.map((f) => Math.ceil(f.A.length / 2) + Math.ceil(f.B.length / 2)));
+  const maxEast = Math.max(...FLOOR_WINGS.map((f) => Math.ceil(f.D.length / 2) + Math.ceil(f.E.length / 2)));
+  const wingLen = Math.max(maxWest, maxEast) * (roomD + gap) + 4;
 
-  const lobbyW = 20;
-  const lobbyD = 11;
-  const hubW = 13;
-  const hubD = 9;
+  const lobbyW = 22;
+  const lobbyD = 12;
+  const hubW = 14;
+  const hubD = 10;
 
-  const westCorrX = margin + roomW + corrW / 2;
-  const eastCorrX = westCorrX + corrW / 2 + hubW + corrW / 2 + corrW / 2;
-  const hubX = (westCorrX + eastCorrX) / 2;
-  const wingZ0 = margin + 2;
-  const midZ = wingZ0 + wingLen * 0.45;
+  // West: outer rooms | corr | inner rooms | courtyard | (hub)
+  const westOuterX = margin;
+  const westCorrX = westOuterX + roomW + corrW / 2;
+  const westInnerX = westCorrX + corrW / 2;
+  // East mirror
+  const eastInnerX = westInnerX + roomW + hubW;
+  const eastCorrX = eastInnerX + roomW + corrW / 2;
+  const eastOuterX = eastCorrX + corrW / 2;
+
+  const hubX = (westInnerX + roomW + eastInnerX) / 2;
+  const wingZ0 = margin + 2.5;
+  const midZ = wingZ0 + wingLen * 0.48;
   const cRoomD = roomD;
-  const cCorrZ = midZ - hubD / 2 - corrW - cRoomD / 2;
-  const cZ0 = cCorrZ - corrW / 2 - cRoomD;
-  const lobbyZ0 = midZ + hubD / 2 + 1.5;
-  const w = eastCorrX + corrW / 2 + roomW + margin;
+  const cCorrZ = midZ - hubD / 2 - corrW - 0.5;
+  const cZ0 = cCorrZ - corrW / 2 - cRoomD; // north of C corridor
+  const cZ1 = cCorrZ + corrW / 2; // south of C corridor (toward hub)
+  const lobbyZ0 = midZ + hubD / 2 + 2;
+  const w = eastOuterX + roomW + margin;
   const d = lobbyZ0 + lobbyD + margin;
-  const cWingLen = Math.max(...FLOOR_WINGS.map((f) => f.C.length)) * (roomW + 0.3);
+  const cWingLen = Math.max(...FLOOR_WINGS.map((f) => Math.ceil(f.C.length / 2))) * (roomW + gap) * 2;
   const cX0 = hubX - cWingLen / 2;
 
   const rooms = [];
@@ -128,74 +152,91 @@ function genEngineering() {
   const edges = [];
   const stairsByFloor = [];
 
-  const addEdge = (a, b) => edges.push({ from: a, to: b });
+  const addEdge = (a, b) => {
+    if (a && b) edges.push({ from: a, to: b });
+  };
   const addNode = (n) => {
     nodes.push(n);
     return n.id;
   };
 
-  function placeAlongZ(floor, wing, nums, corrX, zStart, side) {
-    // side -1 = rooms west of corridor, +1 = east
-    const ids = [];
-    nums.forEach((num, i) => {
-      const code = `${wing}${String(num).padStart(2, "0")}`;
-      const kind = defaultKind(floor, code);
-      const nameFa = NAMED[code]?.name || (kind === "classroom" ? `کلاس ${code}` : `اتاق ${code}`);
-      const rz = zStart + i * (roomD + 0.3);
-      const rx = side < 0 ? corrX - corrW / 2 - roomW : corrX + corrW / 2;
-      const doorX = side < 0 ? rx + roomW : rx;
-      const doorZ = rz + roomD / 2;
-      const id = `${BID}-${code}`;
-      rooms.push({
-        id,
-        buildingId: BID,
-        floor,
-        nameFa,
-        code,
-        kind,
-        rect: { x: rx, z: rz, w: roomW, d: roomD },
-        door: [doorX, doorZ],
-      });
-      const cid = `${BID}-f${floor}-${wing}-c${i}`;
-      const did = `${BID}-f${floor}-d-${code}`;
-      addNode({ id: cid, floor, position: [corrX, doorZ], kind: "corridor" });
-      addNode({ id: did, floor, position: [doorX, doorZ], kind: "door", roomId: id });
-      addEdge(cid, did);
-      ids.push(cid);
-      if (i > 0) addEdge(ids[i - 1], cid);
+  function pushRoom(floor, wing, num, rx, rz, doorX, doorZ) {
+    const code = `${wing}${String(num).padStart(2, "0")}`;
+    const kind = defaultKind(floor, code);
+    const nameFa = NAMED[code]?.name || (kind === "classroom" ? `کلاس ${code}` : `اتاق ${code}`);
+    const id = `${BID}-${code}`;
+    rooms.push({
+      id,
+      buildingId: BID,
+      floor,
+      nameFa,
+      code,
+      kind,
+      rect: { x: rx, z: rz, w: roomW, d: roomD },
+      door: [doorX, doorZ],
     });
-    return ids;
+    return { id, code, doorX, doorZ, rx, rz };
   }
 
-  function placeAlongX(floor, wing, nums, xStart, roomZ, corrZ) {
-    const ids = [];
-    nums.forEach((num, i) => {
-      const code = `${wing}${String(num).padStart(2, "0")}`;
-      const kind = defaultKind(floor, code);
-      const nameFa = NAMED[code]?.name || (kind === "classroom" ? `کلاس ${code}` : `اتاق ${code}`);
-      const rx = xStart + i * (roomW + 0.3);
-      const doorX = rx + roomW / 2;
-      const doorZ = roomZ + roomD;
-      const id = `${BID}-${code}`;
-      rooms.push({
-        id,
-        buildingId: BID,
-        floor,
-        nameFa,
-        code,
-        kind,
-        rect: { x: rx, z: roomZ, w: roomW, d: roomD },
-        door: [doorX, doorZ],
+  /** Double-loaded Z wing: outer + inner rooms along corridor. */
+  function placeWingZ(floor, wing, nums, corrX, outerX, innerX, zStart, joinId) {
+    const half = Math.ceil(nums.length / 2);
+    const outer = nums.slice(0, half);
+    const inner = nums.slice(half);
+    const corrIds = [];
+
+    const placeCol = (list, rx, side) => {
+      list.forEach((num, i) => {
+        const rz = zStart + i * (roomD + gap);
+        const doorX = side < 0 ? rx + roomW : rx;
+        const doorZ = rz + roomD / 2;
+        const r = pushRoom(floor, wing, num, rx, rz, doorX, doorZ);
+        const cid = `${BID}-f${floor}-${wing}-c${side}-${i}`;
+        const did = `${BID}-f${floor}-d-${r.code}`;
+        addNode({ id: cid, floor, position: [corrX, doorZ], kind: "corridor" });
+        addNode({ id: did, floor, position: [doorX, doorZ], kind: "door", roomId: r.id });
+        addEdge(cid, did);
+        corrIds.push(cid);
+        if (corrIds.length > 1) addEdge(corrIds[corrIds.length - 2], cid);
       });
-      const cid = `${BID}-f${floor}-${wing}-c${i}`;
-      const did = `${BID}-f${floor}-d-${code}`;
-      addNode({ id: cid, floor, position: [doorX, corrZ], kind: "corridor" });
-      addNode({ id: did, floor, position: [doorX, doorZ], kind: "door", roomId: id });
-      addEdge(cid, did);
-      ids.push(cid);
-      if (i > 0) addEdge(ids[i - 1], cid);
-    });
-    return ids;
+    };
+
+    placeCol(outer, outerX, outerX < corrX ? -1 : +1);
+    placeCol(inner, innerX, innerX < corrX ? -1 : +1);
+
+    if (corrIds[0]) addEdge(joinId, corrIds[0]);
+    if (corrIds[Math.floor(corrIds.length / 2)]) addEdge(joinId, corrIds[Math.floor(corrIds.length / 2)]);
+    return corrIds;
+  }
+
+  /** Double-loaded X wing (C spine): north + south of corridor. */
+  function placeWingX(floor, wing, nums, corrZ, northZ, southZ, xStart, joinId) {
+    const half = Math.ceil(nums.length / 2);
+    const north = nums.slice(0, half);
+    const south = nums.slice(half);
+    const corrIds = [];
+
+    const placeRow = (list, rz, doorTowardSouth) => {
+      list.forEach((num, i) => {
+        const rx = xStart + i * (roomW + gap);
+        const doorX = rx + roomW / 2;
+        const doorZ = doorTowardSouth ? rz + roomD : rz;
+        const r = pushRoom(floor, wing, num, rx, rz, doorX, doorZ);
+        const cid = `${BID}-f${floor}-${wing}-cx${i}-${doorTowardSouth ? "n" : "s"}`;
+        const did = `${BID}-f${floor}-d-${r.code}`;
+        addNode({ id: cid, floor, position: [doorX, corrZ], kind: "corridor" });
+        addNode({ id: did, floor, position: [doorX, doorZ], kind: "door", roomId: r.id });
+        addEdge(cid, did);
+        corrIds.push(cid);
+        if (corrIds.length > 1) addEdge(corrIds[corrIds.length - 2], cid);
+      });
+    };
+
+    placeRow(north, northZ, true);
+    placeRow(south, southZ, false);
+    if (corrIds[0]) addEdge(joinId, corrIds[0]);
+    if (corrIds[Math.floor(corrIds.length / 2)]) addEdge(joinId, corrIds[Math.floor(corrIds.length / 2)]);
+    return corrIds;
   }
 
   for (let floor = 0; floor < 3; floor++) {
@@ -205,7 +246,7 @@ function genEngineering() {
     if (floor === 0) {
       const entS = `${BID}-f0-ent-south`;
       const entN = `${BID}-f0-ent-yousefi`;
-      addNode({ id: entS, floor: 0, position: [hubX, lobbyZ0 + lobbyD * 0.6], kind: "entrance" });
+      addNode({ id: entS, floor: 0, position: [hubX, lobbyZ0 + lobbyD * 0.55], kind: "entrance" });
       addNode({ id: entN, floor: 0, position: [hubX, cCorrZ + 1], kind: "entrance" });
       addEdge(entS, hubId);
       addEdge(entN, hubId);
@@ -221,19 +262,33 @@ function genEngineering() {
       });
     }
 
+    // twin stairs cores (boards show stairs near C)
     const stairsId = `${BID}-stairs-${floor}`;
+    const stairsId2 = `${BID}-stairs-b-${floor}`;
     stairsByFloor[floor] = stairsId;
-    addNode({ id: stairsId, floor, position: [hubX + 5, midZ - 2.5], kind: "stairs" });
+    addNode({ id: stairsId, floor, position: [hubX - 4.5, midZ - 2.2], kind: "stairs" });
+    addNode({ id: stairsId2, floor, position: [hubX + 4.5, midZ - 2.2], kind: "stairs" });
     addEdge(hubId, stairsId);
+    addEdge(hubId, stairsId2);
     rooms.push({
       id: `${BID}-stairs-room-${floor}`,
       buildingId: BID,
       floor,
-      nameFa: "راه‌پله و آسانسور",
+      nameFa: "راه‌پله و آسانسور غربی",
       code: `ST-${floor}`,
       kind: "stairs",
-      rect: { x: hubX + 3.2, z: midZ - 4.5, w: 3.6, d: 4 },
-      door: [hubX + 5, midZ - 2.5],
+      rect: { x: hubX - 6.2, z: midZ - 4.4, w: 3.4, d: 4.2 },
+      door: [hubX - 4.5, midZ - 2.2],
+    });
+    rooms.push({
+      id: `${BID}-stairs-room-b-${floor}`,
+      buildingId: BID,
+      floor,
+      nameFa: "راه‌پله و آسانسور شرقی",
+      code: `STB-${floor}`,
+      kind: "stairs",
+      rect: { x: hubX + 2.8, z: midZ - 4.4, w: 3.4, d: 4.2 },
+      door: [hubX + 4.5, midZ - 2.2],
     });
     rooms.push({
       id: `${BID}-wc-${floor}-a`,
@@ -242,8 +297,8 @@ function genEngineering() {
       nameFa: "سرویس بهداشتی",
       code: `WC-${floor}A`,
       kind: "service",
-      rect: { x: hubX - 7, z: midZ - 4.2, w: 3, d: 3 },
-      door: [hubX - 5.5, midZ - 2.5],
+      rect: { x: hubX - 1.5, z: midZ + 2.2, w: 3, d: 2.8 },
+      door: [hubX, midZ + 2.2],
     });
 
     if (floor === 1) {
@@ -254,8 +309,8 @@ function genEngineering() {
         nameFa: "سالن اجتماعات شهید عباس‌پور",
         code: "عباس‌پور",
         kind: "hall",
-        rect: { x: hubX - 6.5, z: midZ - 4, w: 6, d: 7.5 },
-        door: [hubX - 3.5, midZ],
+        rect: { x: hubX - 7, z: midZ - 1.5, w: 6.5, d: 8 },
+        door: [hubX - 3.75, midZ],
       });
       rooms.push({
         id: `${BID}-amphitheater`,
@@ -264,8 +319,31 @@ function genEngineering() {
         nameFa: "آمفی‌تئاتر دانشکده مهندسی",
         code: "آمفی",
         kind: "hall",
-        rect: { x: hubX + 0.5, z: midZ - 4, w: 6, d: 7.5 },
-        door: [hubX + 3.5, midZ],
+        rect: { x: hubX + 0.5, z: midZ - 1.5, w: 6.5, d: 8 },
+        door: [hubX + 3.75, midZ],
+      });
+    }
+
+    if (floor === 2) {
+      rooms.push({
+        id: `${BID}-hall-west`,
+        buildingId: BID,
+        floor: 2,
+        nameFa: "سالن اجتماعات بال غربی",
+        code: "سالن‌غ",
+        kind: "hall",
+        rect: { x: westInnerX, z: midZ - 3.5, w: 5.5, d: 6 },
+        door: [westInnerX + 2.75, midZ],
+      });
+      rooms.push({
+        id: `${BID}-hall-east`,
+        buildingId: BID,
+        floor: 2,
+        nameFa: "سالن اجتماعات بال شرقی",
+        code: "سالن‌ش",
+        kind: "hall",
+        rect: { x: eastInnerX, z: midZ - 3.5, w: 5.5, d: 6 },
+        door: [eastInnerX + 2.75, midZ],
       });
     }
 
@@ -275,39 +353,48 @@ function genEngineering() {
     addEdge(hubId, eastJoin);
 
     const fw = FLOOR_WINGS[floor];
-    // A south-west, B north-west
-    const aN = placeAlongZ(floor, "A", fw.A, westCorrX, wingZ0, -1);
-    const bStart = wingZ0 + fw.A.length * (roomD + 0.3) + 1.0;
-    const bN = placeAlongZ(floor, "B", fw.B, westCorrX, bStart, -1);
-    if (aN[0]) addEdge(westJoin, aN[Math.min(2, aN.length - 1)]);
-    if (aN[0]) addEdge(westJoin, aN[0]);
-    if (bN[0]) addEdge(westJoin, bN[0]);
-    if (aN.length && bN.length) addEdge(aN[aN.length - 1], bN[0]);
+    const aLen = Math.ceil(fw.A.length / 2);
+    const aEnd = wingZ0 + aLen * (roomD + gap) + 1.2;
+    placeWingZ(floor, "A", fw.A, westCorrX, westOuterX, westInnerX, wingZ0, westJoin);
+    placeWingZ(floor, "B", fw.B, westCorrX, westOuterX, westInnerX, aEnd, westJoin);
 
-    // E south-east, D north-east
-    const eN = placeAlongZ(floor, "E", fw.E, eastCorrX, wingZ0, +1);
-    const dStart = wingZ0 + fw.E.length * (roomD + 0.3) + 1.0;
-    const dN = placeAlongZ(floor, "D", fw.D, eastCorrX, dStart, +1);
-    if (eN[0]) addEdge(eastJoin, eN[0]);
-    if (dN[0]) addEdge(eastJoin, dN[0]);
-    if (eN.length && dN.length) addEdge(eN[eN.length - 1], dN[0]);
+    const eLen = Math.ceil(fw.E.length / 2);
+    const eEnd = wingZ0 + eLen * (roomD + gap) + 1.2;
+    placeWingZ(floor, "E", fw.E, eastCorrX, eastOuterX, eastInnerX, wingZ0, eastJoin);
+    placeWingZ(floor, "D", fw.D, eastCorrX, eastOuterX, eastInnerX, eEnd, eastJoin);
 
-    // C north
     const cJoin = addNode({ id: `${BID}-f${floor}-cjoin`, floor, position: [hubX, cCorrZ], kind: "corridor" });
     addEdge(hubId, cJoin);
-    const cN = placeAlongX(floor, "C", fw.C, cX0, cZ0, cCorrZ);
-    if (cN.length) {
-      addEdge(cJoin, cN[Math.floor(cN.length / 2)]);
-      addEdge(cJoin, cN[0]);
-      addEdge(cJoin, cN[cN.length - 1]);
-    }
+    placeWingX(floor, "C", fw.C, cCorrZ, cZ0, cZ1, cX0, cJoin);
+
+    // WC at ends of C (boards)
+    rooms.push({
+      id: `${BID}-wc-${floor}-c-l`,
+      buildingId: BID,
+      floor,
+      nameFa: "سرویس بهداشتی بال C",
+      code: `WC-${floor}CL`,
+      kind: "service",
+      rect: { x: cX0 - 3.2, z: cZ0 + 1, w: 2.8, d: 2.6 },
+      door: [cX0 - 1.8, cCorrZ],
+    });
+    rooms.push({
+      id: `${BID}-wc-${floor}-c-r`,
+      buildingId: BID,
+      floor,
+      nameFa: "سرویس بهداشتی بال C",
+      code: `WC-${floor}CR`,
+      kind: "service",
+      rect: { x: cX0 + Math.ceil(fw.C.length / 2) * (roomW + gap) + 0.4, z: cZ0 + 1, w: 2.8, d: 2.6 },
+      door: [cX0 + Math.ceil(fw.C.length / 2) * (roomW + gap) + 1.8, cCorrZ],
+    });
 
     if (floor === 2) {
       ADMIN_F2.forEach((a, i) => {
         const col = i % 4;
         const row = Math.floor(i / 4);
-        const rx = cX0 + col * (roomW + 0.35);
-        const rz = cZ0 - (row + 1) * (roomD + 0.5);
+        const rx = cX0 + col * (roomW + 0.4);
+        const rz = cZ0 - (row + 1) * (roomD + 0.6);
         const id = `${BID}-admin-${i}`;
         rooms.push({
           id,
@@ -342,12 +429,7 @@ for (const b of buildings) {
   writeFileSync(join(outDir, `${b.id}.json`), JSON.stringify(data, null, 2) + "\n");
   index.push(b.id);
   bundle[b.id] = data;
-  const codes = data.rooms.filter((r) => /^[A-E]\d{2}$/.test(r.code)).map((r) => r.code);
-  console.log("rooms", data.rooms.length, "codes", codes.length, "size", data.size);
-  console.log(
-    "key",
-    ["A01", "B01", "C01", "A10", "B11", "E17", "A21", "C20", "E29"].filter((c) => codes.includes(c)).join(", "),
-  );
 }
 writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 2) + "\n");
 writeFileSync(join(root, "content/campus/interiors-bundle.json"), JSON.stringify(bundle) + "\n");
+console.log("interiors", index.join(", "), "rooms", bundle.engineering?.rooms?.length);
