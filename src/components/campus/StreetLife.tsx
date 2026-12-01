@@ -71,7 +71,7 @@ function buildPath(pts: [number, number][], lane: number): PolyPath | null {
 }
 
 function samplePath(path: PolyPath, dist: number): { x: number; z: number; rot: number } {
-  let d = ((dist % path.total) + path.total) % path.total;
+  const d = ((dist % path.total) + path.total) % path.total;
   let i = 0;
   while (i < path.cum.length - 2 && path.cum[i + 1] < d) i++;
   const a = path.pts[i];
