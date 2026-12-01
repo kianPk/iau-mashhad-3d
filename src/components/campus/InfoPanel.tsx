@@ -54,21 +54,38 @@ export function InfoPanel() {
           className="primary-btn"
           onClick={() => {
             try {
-              enterBuilding(building.id);
+              const room = targetRoomId ? allRooms.find((r) => r.id === targetRoomId) : null;
+              enterBuilding(building.id, room?.id ?? null, room?.floor ?? 0);
+              if (room && interior) {
+                const door = doorNodeForRoom(interior, room.id);
+                const start =
+                  room.floor === 0
+                    ? nearestEntrance(interior, 0)
+                    : interior.nodes.find((n) => n.floor === room.floor && n.kind === "stairs") ||
+                      nearestEntrance(interior, room.floor);
+                if (door && start) {
+                  setTargetRoom(room.id, findPath(interior, room.floor, start.id, door.id));
+                }
+              }
             } catch (e) {
               console.error("enterBuilding failed", e);
             }
           }}
         >
-          ورود به داخل ساختمان
+          {target ? `ورود و مسیر تا ${target.code}` : "ورود به داخل ساختمان"}
         </button>
+      )}
+      {mode === "exterior" && target && (
+        <p className="info-note route-hint">
+          مسیر آبی تا ورودی ساختمان را دنبال کنید، بعد وارد شوید تا مسیر داخل تا کلاس رسم شود.
+        </p>
       )}
       {mode === "exterior" && !building.hasInterior && (
         <p className="info-note">این حجم از OSM است؛ نقشهٔ داخلی هنوز برایش فعال نیست.</p>
       )}
       <p className="info-note">
         {building.id === "engineering"
-          ? "کلاس‌ها با کد یال A–E (مثل A21، B11، E17) بر اساس اطلاعیه‌های دانشکده‌اند؛ جای دقیق اتاق تا پلان رسمی تقریبی است."
+          ? "نقشهٔ طبقات بر اساس تابلوی راهنمای همکف / اول / دوم (یال‌های A–E) ساخته شده است."
           : "نقشهٔ داخلی فقط برای دانشکده فنی و مهندسی فعال است."}
       </p>
 

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { searchCampus, type SearchHit } from "@/lib/search";
 import { getBuilding, getInterior } from "@/lib/campusData";
 import { doorNodeForRoom, findPath, nearestEntrance } from "@/lib/campusGraph";
+import { buildingEntrance, findOutdoorPath } from "@/lib/outdoorNav";
 import { useCampusStore } from "@/store/campusStore";
 
 export function SearchBar() {
@@ -13,39 +14,73 @@ export function SearchBar() {
   const enterBuilding = useCampusStore((s) => s.enterBuilding);
   const focusWorld = useCampusStore((s) => s.focusWorld);
   const setTargetRoom = useCampusStore((s) => s.setTargetRoom);
+  const setOutdoorPath = useCampusStore((s) => s.setOutdoorPath);
+  const userLocal = useCampusStore((s) => s.userLocal);
+  const mode = useCampusStore((s) => s.mode);
   const [open, setOpen] = useState(false);
 
   const hits = useMemo(() => searchCampus(query, 10), [query]);
 
   const applyHit = (hit: SearchHit) => {
     if (hit.type === "building") {
-      // فقط انتخاب — ورود فقط با دکمه «ورود به داخل»
       selectBuilding(hit.item.id);
+      const ent = buildingEntrance(hit.item.id);
+      if (userLocal && ent) {
+        setOutdoorPath(findOutdoorPath(userLocal, ent));
+        focusWorld([ent[0], 4, ent[1]]);
+      } else if (ent) {
+        setOutdoorPath([]);
+        focusWorld([ent[0], 4, ent[1]]);
+      }
       setQuery(hit.item.nameFa);
       setOpen(false);
       return;
     }
     if (hit.type === "poi") {
       selectBuilding(null);
-      focusWorld([hit.item.position[0], 4, hit.item.position[1]]);
+      const dest: [number, number] = [hit.item.position[0], hit.item.position[1]];
+      if (userLocal) setOutdoorPath(findOutdoorPath(userLocal, dest));
+      else setOutdoorPath([]);
+      focusWorld([dest[0], 4, dest[1]]);
       setQuery(hit.item.nameFa);
       setOpen(false);
       return;
     }
 
     const room = hit.item;
-    const building = getBuilding(room.buildingId);
     const interior = getInterior(room.buildingId);
-    if (!building || !interior) return;
-
-    enterBuilding(room.buildingId, room.id, room.floor);
+    if (!interior) return;
     const door = doorNodeForRoom(interior, room.id);
-    const start = nearestEntrance(interior, room.floor);
+    const ent = buildingEntrance(room.buildingId);
+
+    // From campus with GPS: draw walk-to-door, keep exterior until user enters
+    if (mode === "exterior") {
+      selectBuilding(room.buildingId);
+      setTargetRoom(room.id, []);
+      if (userLocal && ent) {
+        setOutdoorPath(findOutdoorPath(userLocal, ent));
+        focusWorld([ent[0], 5, ent[1]]);
+      } else if (ent) {
+        setOutdoorPath([]);
+        focusWorld([ent[0], 5, ent[1]]);
+      }
+      setQuery(`${room.code} — ${room.nameFa}`);
+      setOpen(false);
+      return;
+    }
+
+    // Already inside
+    enterBuilding(room.buildingId, room.id, room.floor);
+    const start =
+      room.floor === 0
+        ? nearestEntrance(interior, 0)
+        : interior.nodes.find((n) => n.floor === room.floor && n.kind === "stairs") ||
+          nearestEntrance(interior, room.floor);
     if (door && start) {
-      const path = findPath(interior, room.floor, start.id, door.id);
-      setTargetRoom(room.id, path);
+      setTargetRoom(room.id, findPath(interior, room.floor, start.id, door.id));
       focusWorld([door.position[0], 2, door.position[1]]);
     }
+    setOutdoorPath([]);
     setQuery(`${room.code} — ${room.nameFa}`);
     setOpen(false);
   };

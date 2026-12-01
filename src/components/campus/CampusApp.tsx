@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { asset } from "@/lib/basePath";
 import { useCampusStore } from "@/store/campusStore";
 import { SearchBar } from "./SearchBar";
+import { LocateControl } from "./LocateControl";
 import { InfoPanel } from "./InfoPanel";
 
 const CampusScene = dynamic(() => import("./CampusScene").then((m) => m.CampusScene), {
@@ -63,6 +64,7 @@ export function CampusApp() {
           </div>
         </div>
         <SearchBar />
+        <LocateControl />
         {mode === "interior" && (
           <button type="button" className="ghost-btn top-exit" onClick={exitBuilding}>
             محوطه دانشگاه

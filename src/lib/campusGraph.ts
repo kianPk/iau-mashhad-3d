@@ -6,20 +6,18 @@ function dist(a: Vec2, b: Vec2) {
   return Math.hypot(dx, dz);
 }
 
-/** Shortest path on floor graph (Dijkstra). Returns local interior positions. */
-export function findPath(
-  interior: BuildingInterior,
-  floor: number,
+function dijkstra(
+  nodes: NavNode[],
+  edges: { from: string; to: string }[],
   fromNodeId: string,
   toNodeId: string,
-): Vec2[] {
-  const nodes = interior.nodes.filter((n) => n.floor === floor);
+): NavNode[] {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   if (!byId.has(fromNodeId) || !byId.has(toNodeId)) return [];
 
   const adj = new Map<string, string[]>();
   for (const n of nodes) adj.set(n.id, []);
-  for (const e of interior.edges) {
+  for (const e of edges) {
     if (!byId.has(e.from) || !byId.has(e.to)) continue;
     adj.get(e.from)!.push(e.to);
     adj.get(e.to)!.push(e.from);
@@ -46,11 +44,13 @@ export function findPath(
     remaining.delete(u);
     if (u === toNodeId) break;
     const uNode = byId.get(u)!;
-    const neighbors = adj.get(u) || [];
-    for (let i = 0; i < neighbors.length; i++) {
-      const v = neighbors[i];
+    for (const v of adj.get(u) || []) {
       if (!remaining.has(v)) continue;
-      const alt = best + dist(uNode.position, byId.get(v)!.position);
+      // stairs between floors: fixed cost
+      const vNode = byId.get(v)!;
+      const step =
+        uNode.floor !== vNode.floor ? 8 + dist(uNode.position, vNode.position) : dist(uNode.position, vNode.position);
+      const alt = best + step;
       if (alt < (distMap.get(v) ?? Infinity)) {
         distMap.set(v, alt);
         prev.set(v, u);
@@ -66,12 +66,33 @@ export function findPath(
     cur = prev.get(cur) ?? null;
   }
   chain.reverse();
-  return chain.map((id) => byId.get(id)!.position);
+  return chain.map((id) => byId.get(id)!);
+}
+
+/** Shortest path on a single floor. Returns local interior [x,z]. */
+export function findPath(
+  interior: BuildingInterior,
+  floor: number,
+  fromNodeId: string,
+  toNodeId: string,
+): Vec2[] {
+  const nodes = interior.nodes.filter((n) => n.floor === floor);
+  return dijkstra(nodes, interior.edges, fromNodeId, toNodeId).map((n) => n.position);
+}
+
+/** Cross-floor path via stairs. Returns nodes (with floor) for 3D polyline. */
+export function findPathMultiFloor(
+  interior: BuildingInterior,
+  fromNodeId: string,
+  toNodeId: string,
+): NavNode[] {
+  return dijkstra(interior.nodes, interior.edges, fromNodeId, toNodeId);
 }
 
 export function nearestEntrance(interior: BuildingInterior, floor: number): NavNode | undefined {
   return (
     interior.nodes.find((n) => n.floor === floor && n.kind === "entrance") ||
+    interior.nodes.find((n) => n.floor === 0 && n.kind === "entrance") ||
     interior.nodes.find((n) => n.floor === floor && n.kind === "stairs") ||
     interior.nodes.find((n) => n.floor === floor && n.kind === "corridor")
   );

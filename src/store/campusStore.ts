@@ -14,6 +14,11 @@ type CampusState = {
   interiorFloor: number;
   targetRoomId: string | null;
   pathPoints: Vec2[];
+  /** Outdoor walk path in campus meters. */
+  outdoorPath: Vec2[];
+  /** Live GPS position in campus local meters, or null. */
+  userLocal: Vec2 | null;
+  locateError: string | null;
   cameraTarget: [number, number, number] | null;
   cameraFocusKey: number;
   cameraPreset: CameraPreset;
@@ -27,6 +32,8 @@ type CampusState = {
   exitBuilding: () => void;
   setFloor: (floor: number) => void;
   setTargetRoom: (roomId: string | null, path: Vec2[]) => void;
+  setOutdoorPath: (path: Vec2[]) => void;
+  setUserLocal: (pos: Vec2 | null, error?: string | null) => void;
   focusWorld: (pos: [number, number, number]) => void;
   setPanelOpen: (open: boolean) => void;
 };
@@ -38,6 +45,9 @@ export const useCampusStore = create<CampusState>((set) => ({
   interiorFloor: 0,
   targetRoomId: null,
   pathPoints: [],
+  outdoorPath: [],
+  userLocal: null,
+  locateError: null,
   cameraTarget: null,
   cameraFocusKey: 0,
   cameraPreset: "focus",
@@ -54,6 +64,7 @@ export const useCampusStore = create<CampusState>((set) => ({
       interiorFloor: floor,
       targetRoomId: roomId,
       pathPoints: [],
+      outdoorPath: [], // indoor takes over
       panelOpen: true,
       cameraPreset: "focus",
       cameraFocusKey: Date.now(),
@@ -72,6 +83,8 @@ export const useCampusStore = create<CampusState>((set) => ({
   },
   setFloor: (floor) => set({ interiorFloor: floor, pathPoints: [] }),
   setTargetRoom: (roomId, path) => set({ targetRoomId: roomId, pathPoints: path, panelOpen: true }),
+  setOutdoorPath: (path) => set({ outdoorPath: path }),
+  setUserLocal: (pos, error = null) => set({ userLocal: pos, locateError: error }),
   focusWorld: (pos) => set({ cameraTarget: pos, cameraFocusKey: Date.now(), cameraPreset: "focus" }),
   setPanelOpen: (open) => set({ panelOpen: open }),
 }));

@@ -1,4 +1,14 @@
 import type { Vec2 } from "./types";
+import metaJson from "../../content/campus/meta.json";
+
+/** Lat/lon → campus local meters (x=east, z=south). */
+export function llToLocal(lat: number, lon: number, origin = metaJson.origin): Vec2 {
+  const mLat = 110540;
+  const mLon = 111320 * Math.cos((origin.lat * Math.PI) / 180);
+  const x = (lon - origin.lon) * mLon;
+  const z = -(lat - origin.lat) * mLat;
+  return [x, z];
+}
 
 /** Footprint centroid in local meters. */
 export function polygonCentroid(points: Vec2[]): Vec2 {

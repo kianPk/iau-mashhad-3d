@@ -74,13 +74,53 @@ input {
 .campus-top {
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(180px, 1.1fr) minmax(220px, 1.4fr) auto;
-  gap: 16px;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.3fr) auto auto;
+  gap: 12px;
   align-items: end;
   padding: 12px 14px 10px;
   background: linear-gradient(180deg, rgba(250, 248, 242, 0.96), rgba(250, 248, 242, 0.88));
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(21, 32, 40, 0.08);
+}
+
+.locate-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  min-width: 140px;
+}
+
+.locate-btn {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(47, 125, 255, 0.35);
+  border-radius: 14px;
+  background: #2f7dff;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.locate-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.locate-err {
+  font-size: 12px;
+  color: #b42318;
+}
+
+.locate-ok {
+  font-size: 12px;
+  color: #1f4d3a;
+}
+
+.route-hint {
+  color: #1a4fb8 !important;
+  font-weight: 600;
 }
 
 .brand {
@@ -672,6 +712,11 @@ input {
     grid-template-columns: 1fr;
     gap: 8px;
     padding: 8px 10px 8px;
+  }
+
+  .locate-btn {
+    width: 100%;
+    height: 44px;
   }
 
   .brand-logo {
