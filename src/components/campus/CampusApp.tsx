@@ -64,7 +64,6 @@ export function CampusApp() {
           </div>
         </div>
         <SearchBar />
-        <LocateControl />
         {mode === "interior" && (
           <button type="button" className="ghost-btn top-exit" onClick={exitBuilding}>
             محوطه دانشگاه
@@ -75,6 +74,7 @@ export function CampusApp() {
       <main className="campus-main">
         {mode === "interior" ? <InteriorScene /> : <CampusScene />}
         <InfoPanel />
+        {mode === "exterior" && <LocateControl />}
       </main>
     </div>
   );

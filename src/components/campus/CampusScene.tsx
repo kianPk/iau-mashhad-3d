@@ -67,7 +67,7 @@ function ParkTrees({ low }: { low: boolean }) {
       s = (s * 16807) % 2147483647;
       return (s & 0xffff) / 0xffff;
     };
-    const count = low ? 36 : 120;
+    const count = low ? 48 : 160;
     for (let i = 0; i < count; i++) {
       const x = b.minX + 22 + rnd() * (b.w - 44);
       const z = b.minZ + 22 + rnd() * (b.d - 44);
@@ -84,8 +84,8 @@ function ParkTrees({ low }: { low: boolean }) {
     return list;
   }, [b.cx, b.cz, b.d, b.minX, b.minZ, b.w, low]);
 
-  const cast = !low;
-  const segs = low ? 8 : 12;
+  const cast = true;
+  const segs = low ? 8 : 14;
 
   return (
     <group>
@@ -189,25 +189,25 @@ function SceneContent({ low }: { low: boolean }) {
       <color attach="background" args={["#7ea0b8"]} />
       <fog attach="fog" args={["#8eabc0", low ? 160 : 220, low ? 480 : 620]} />
 
-      <ambientLight intensity={low ? 0.55 : 0.38} />
-      <hemisphereLight args={["#e8f3ff", "#5f7348", low ? 0.85 : 0.72]} />
+      <ambientLight intensity={low ? 0.5 : 0.32} />
+      <hemisphereLight args={["#e8f3ff", "#5f7348", low ? 0.8 : 0.78]} />
       <directionalLight
-        castShadow={!low}
+        castShadow
         position={[140, 190, 80]}
-        intensity={low ? 1.55 : 2.05}
+        intensity={low ? 1.7 : 2.2}
         color="#fff4e0"
-        shadow-mapSize={low ? [512, 512] : [2048, 2048]}
-        shadow-camera-far={700}
-        shadow-camera-left={-280}
-        shadow-camera-right={280}
-        shadow-camera-top={280}
-        shadow-camera-bottom={-280}
-        shadow-bias={-0.0002}
-        shadow-normalBias={0.035}
+        shadow-mapSize={low ? [1024, 1024] : [4096, 4096]}
+        shadow-camera-far={800}
+        shadow-camera-left={-300}
+        shadow-camera-right={300}
+        shadow-camera-top={300}
+        shadow-camera-bottom={-300}
+        shadow-bias={-0.00018}
+        shadow-normalBias={0.03}
       />
-      {!low && <directionalLight position={[-90, 60, -70]} intensity={0.35} color="#a8c4e0" />}
+      <directionalLight position={[-90, 60, -70]} intensity={low ? 0.25 : 0.42} color="#a8c4e0" />
 
-      <Sky sunPosition={[120, 40, 50]} turbidity={3.2} rayleigh={0.65} mieCoefficient={0.004} mieDirectionalG={0.85} />
+      <Sky sunPosition={[120, 40, 50]} turbidity={2.8} rayleigh={0.7} mieCoefficient={0.004} mieDirectionalG={0.85} />
       {!low && (
         <Clouds material={THREE.MeshLambertMaterial}>
           <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.4} speed={0.12} bounds={[90, 14, 45]} segments={24} volume={32} color="#ffffff" />
@@ -216,13 +216,13 @@ function SceneContent({ low }: { low: boolean }) {
       )}
 
       <Suspense fallback={null}>
-        {!low && <Environment preset="city" environmentIntensity={0.7} />}
+        <Environment preset="city" environmentIntensity={low ? 0.45 : 0.85} />
         <CampusGround />
       </Suspense>
       <Suspense fallback={null}>
         <Roads />
       </Suspense>
-      {!low && <StreetLife />}
+      <StreetLife />
       <ParkingLot />
       <ParkTrees low={low} />
       <CampusGate cx={b.cx} maxZ={b.maxZ} />
@@ -245,20 +245,19 @@ export function CampusScene() {
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows={!low}
-        dpr={low ? [1, 1.25] : [1, 1.75]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: low ? 2 : 1, far: low ? 900 : 1800 }}
+        shadows
+        dpr={low ? [1, 1.5] : [1, 2]}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 2000 }}
         gl={{
-          antialias: !low,
+          antialias: true,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          logarithmicDepthBuffer: low,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = low ? 1.1 : 1.22;
-          gl.shadowMap.enabled = !low;
-          if (!low) gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          gl.toneMappingExposure = 1.28;
+          gl.shadowMap.enabled = true;
+          gl.shadowMap.type = THREE.PCFSoftShadowMap;
           gl.setClearColor("#7ea0b8", 1);
           scene.background = new THREE.Color("#7ea0b8");
         }}
