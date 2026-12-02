@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import type { BuildingId, Vec2 } from "@/lib/types";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
+import { getDayNightState } from "@/lib/dayNight";
 
 export type ViewMode = "exterior" | "interior";
 export type CameraPreset = "focus" | "overview";
@@ -24,8 +25,11 @@ type CampusState = {
   cameraPreset: CameraPreset;
   query: string;
   panelOpen: boolean;
+  /** 0 = midday, 1 = deep night — driven by real Tehran clock */
+  nightFactor: number;
 
   setQuery: (q: string) => void;
+  setNightFactor: (n: number) => void;
   hoverBuilding: (id: BuildingId | null) => void;
   selectBuilding: (id: BuildingId | null) => void;
   enterBuilding: (id: BuildingId, roomId?: string | null, floor?: number) => void;
@@ -53,8 +57,10 @@ export const useCampusStore = create<CampusState>((set) => ({
   cameraPreset: "focus",
   query: "",
   panelOpen: true,
+  nightFactor: typeof window === "undefined" ? 0 : getDayNightState().night,
 
   setQuery: (q) => set({ query: q }),
+  setNightFactor: (n) => set({ nightFactor: Math.max(0, Math.min(1, n)) }),
   hoverBuilding: (id) => set({ hoveredBuildingId: id }),
   selectBuilding: (id) => set({ selectedBuildingId: id, panelOpen: !!id }),
   enterBuilding: (id, roomId = null, floor = 0) =>

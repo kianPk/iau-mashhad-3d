@@ -6,10 +6,15 @@ import * as THREE from "three";
 import roadsJson from "../../../content/campus/roads.json";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import type { RoadSegment } from "@/lib/types";
+import { useCampusStore } from "@/store/campusStore";
+import { useFacadeKit } from "./facadeMaterials";
 
 const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#c9a227", "#4a6fa5"];
 
 export function StreetCar({ color }: { color: string }) {
+  const nightFactor = useCampusStore((s) => s.nightFactor);
+  const head = 0.25 + nightFactor * 1.4;
+  const tail = 0.15 + nightFactor * 0.7;
   return (
     <group>
       <mesh position={[0, 0.42, 0]} castShadow>
@@ -33,19 +38,19 @@ export function StreetCar({ color }: { color: string }) {
       ))}
       <mesh position={[0.55, 0.52, 2.05]}>
         <boxGeometry args={[0.35, 0.12, 0.08]} />
-        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.7} />
+        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={head} />
       </mesh>
       <mesh position={[-0.55, 0.52, 2.05]}>
         <boxGeometry args={[0.35, 0.12, 0.08]} />
-        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={0.7} />
+        <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={head} />
       </mesh>
       <mesh position={[0.55, 0.55, -2.05]}>
         <boxGeometry args={[0.3, 0.1, 0.06]} />
-        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={0.35} />
+        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={tail} />
       </mesh>
       <mesh position={[-0.55, 0.55, -2.05]}>
         <boxGeometry args={[0.3, 0.1, 0.06]} />
-        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={0.35} />
+        <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={tail} />
       </mesh>
     </group>
   );
@@ -120,6 +125,50 @@ function MovingCar({
   );
 }
 
+function StreetLamp({
+  pos,
+  rot,
+  castLight,
+}: {
+  pos: [number, number];
+  rot: number;
+  castLight: boolean;
+}) {
+  const kit = useFacadeKit();
+  const nightFactor = useCampusStore((s) => s.nightFactor);
+  const glow = 0.15 + nightFactor * 2.6;
+  return (
+    <group position={[pos[0], 0, pos[1]]} rotation={[0, rot, 0]}>
+      <mesh position={[0, 2.4, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.12, 4.8, 8]} />
+        <meshStandardMaterial color="#4a4f56" metalness={0.55} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 4.95, 0.35]} castShadow>
+        <boxGeometry args={[0.35, 0.2, 0.7]} />
+        <meshStandardMaterial map={kit.lamp} color="#2f3338" metalness={0.4} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 4.82, 0.35]}>
+        <sphereGeometry args={[0.16, 10, 8]} />
+        <meshStandardMaterial
+          color="#fff2c8"
+          emissive="#ffd978"
+          emissiveIntensity={glow}
+          toneMapped={false}
+        />
+      </mesh>
+      {castLight && nightFactor > 0.35 && (
+        <pointLight
+          position={[0, 4.7, 0.4]}
+          intensity={nightFactor * 3.8}
+          distance={32}
+          decay={2}
+          color="#ffd89a"
+        />
+      )}
+    </group>
+  );
+}
+
 /** Moving traffic on outer streets + lamps. */
 export function StreetLife() {
   const bounds = getCampusPlayBounds(90);
@@ -189,20 +238,7 @@ export function StreetLife() {
         <MovingCar key={`mc-${i}`} path={m.path} speed={m.speed} offset={m.offset} color={m.color} />
       ))}
       {lamps.map((l, i) => (
-        <group key={`lamp-${i}`} position={[l.pos[0], 0, l.pos[1]]} rotation={[0, l.rot, 0]}>
-          <mesh position={[0, 2.4, 0]} castShadow>
-            <cylinderGeometry args={[0.08, 0.12, 4.8, 8]} />
-            <meshStandardMaterial color="#4a4f56" metalness={0.55} roughness={0.4} />
-          </mesh>
-          <mesh position={[0, 4.95, 0.35]} castShadow>
-            <boxGeometry args={[0.35, 0.2, 0.7]} />
-            <meshStandardMaterial color="#2f3338" metalness={0.4} roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 4.82, 0.35]}>
-            <sphereGeometry args={[0.16, 10, 8]} />
-            <meshStandardMaterial color="#fff2c8" emissive="#ffd978" emissiveIntensity={0.9} />
-          </mesh>
-        </group>
+        <StreetLamp key={`lamp-${i}`} pos={l.pos} rot={l.rot} castLight={i % 3 === 0} />
       ))}
     </group>
   );

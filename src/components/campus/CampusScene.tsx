@@ -2,15 +2,17 @@
 
 import { Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, Sky, Cloud, Clouds } from "@react-three/drei";
+import { Environment, Cloud, Clouds } from "@react-three/drei";
 import * as THREE from "three";
 import { BuildingMesh } from "./BuildingMesh";
 import { CameraRig } from "./CameraRig";
 import { CampusGround } from "./CampusGround";
+import { DayNightController } from "./DayNightController";
 import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
 import { ParkingLot } from "./ParkingLot";
 import { NatureTrees } from "./NatureTrees";
+import { plasterProps, useFacadeKit } from "./facadeMaterials";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
@@ -59,25 +61,28 @@ function OutdoorPathLine() {
 function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
   // main university gate at south edge of play area
   const z = maxZ - 18;
+  const kit = useFacadeKit();
+  const nightFactor = useCampusStore((s) => s.nightFactor);
+  const wall = plasterProps(kit, "#c4b49a", nightFactor);
   return (
     <group position={[cx, 0, z]}>
       {/* side walls / fence stubs */}
       <mesh position={[-14, 1.6, 0]} castShadow>
         <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
+        <meshStandardMaterial {...wall} />
       </mesh>
       <mesh position={[14, 1.6, 0]} castShadow>
         <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
+        <meshStandardMaterial {...wall} />
       </mesh>
       {/* pillars */}
       <mesh position={[-7.5, 4.0, 0]} castShadow>
         <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
+        <meshStandardMaterial {...wall} />
       </mesh>
       <mesh position={[7.5, 4.0, 0]} castShadow>
         <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
+        <meshStandardMaterial {...wall} />
       </mesh>
       {/* lintel + sign */}
       <mesh position={[0, 7.6, 0]} castShadow>
@@ -108,53 +113,40 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
 function SceneContent({ low }: { low: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
   const b = getCampusPlayBounds(80);
+  const nightFactor = useCampusStore((s) => s.nightFactor);
+  const envIntensity = low
+    ? 0.35 + (1 - nightFactor) * 0.25
+    : 0.28 + (1 - nightFactor) * 0.85;
+  const cloudOpacity = Math.max(0.08, 0.42 * (1 - nightFactor * 0.85));
 
   return (
     <>
-      <color attach="background" args={["#7ea8c0"]} />
-      <fog attach="fog" args={["#8eb0c4", low ? 180 : 260, low ? 520 : 780]} />
-
-      <ambientLight intensity={low ? 0.45 : 0.28} />
-      <hemisphereLight args={["#eef6ff", "#5f7348", low ? 0.85 : 0.9]} />
-      <directionalLight
-        castShadow
-        position={[150, 210, 90]}
-        intensity={low ? 1.75 : 2.45}
-        color="#fff2dc"
-        shadow-mapSize={low ? [1024, 1024] : [4096, 4096]}
-        shadow-camera-far={900}
-        shadow-camera-left={-320}
-        shadow-camera-right={320}
-        shadow-camera-top={320}
-        shadow-camera-bottom={-320}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.028}
-      />
-      <directionalLight position={[-100, 70, -80]} intensity={low ? 0.28 : 0.5} color="#a8c8e8" />
-      <directionalLight position={[40, 30, 120]} intensity={0.22} color="#ffe6c4" />
-
-      <Sky sunPosition={[130, 45, 55]} turbidity={2.4} rayleigh={0.75} mieCoefficient={0.0035} mieDirectionalG={0.88} />
-      {!low && (
+      <DayNightController low={low} />
+      {!low && nightFactor < 0.85 && (
         <Clouds material={THREE.MeshLambertMaterial}>
-          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.42} speed={0.12} bounds={[90, 14, 45]} segments={28} volume={34} color="#ffffff" />
-          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.34} speed={0.08} bounds={[80, 12, 40]} segments={24} volume={28} color="#eef3ff" />
-          <Cloud seed={3} position={[b.cx + 20, 110, b.cz - 90]} opacity={0.28} speed={0.06} bounds={[70, 10, 35]} segments={20} volume={22} color="#f7faff" />
+          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={cloudOpacity} speed={0.12} bounds={[90, 14, 45]} segments={28} volume={34} color="#ffffff" />
+          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={cloudOpacity * 0.8} speed={0.08} bounds={[80, 12, 40]} segments={24} volume={28} color="#eef3ff" />
+          <Cloud seed={3} position={[b.cx + 20, 110, b.cz - 90]} opacity={cloudOpacity * 0.65} speed={0.06} bounds={[70, 10, 35]} segments={20} volume={22} color="#f7faff" />
         </Clouds>
       )}
 
       <Suspense fallback={null}>
-        <Environment preset="park" environmentIntensity={low ? 0.5 : 1.05} />
+        <Environment preset={nightFactor > 0.55 ? "night" : "park"} environmentIntensity={envIntensity} />
         <CampusGround />
       </Suspense>
       <Suspense fallback={null}>
         <Roads />
       </Suspense>
-      <StreetLife />
+      <Suspense fallback={null}>
+        <StreetLife />
+      </Suspense>
       <ParkingLot />
       <Suspense fallback={null}>
         <NatureTrees low={low} />
       </Suspense>
-      <CampusGate cx={b.cx} maxZ={b.maxZ} />
+      <Suspense fallback={null}>
+        <CampusGate cx={b.cx} maxZ={b.maxZ} />
+      </Suspense>
       <UserMarker />
       <OutdoorPathLine />
       <CameraRig />

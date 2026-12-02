@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
+import { useCampusStore } from "@/store/campusStore";
+import { brickProps, plasterProps, useFacadeKit } from "./facadeMaterials";
 import { getAsphaltEnvTexture, getDirtPathTexture, getGrassTexture, getPlazaTexture } from "./envTextures";
 
 type ShopKind = "restaurant" | "cafe" | "shop" | "bakery";
@@ -29,13 +31,16 @@ function Storefront({
   kind: ShopKind;
   rotY: number;
 }) {
+  const kit = useFacadeKit();
+  const nightFactor = useCampusStore((s) => s.nightFactor);
   const p = SHOP_PALETTE[kind];
   const body = kind === "restaurant" ? "#e8e0d4" : kind === "cafe" ? "#d9d0c4" : "#d4cdc2";
+  const wall = plasterProps(kit, body, nightFactor);
   return (
     <group rotation={[0, rotY, 0]}>
       <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial color={body} roughness={0.82} />
+        <meshStandardMaterial {...wall} />
       </mesh>
       {/* flat roof + parapet */}
       <mesh position={[0, h + 0.12, 0]}>
@@ -50,7 +55,7 @@ function Storefront({
       {/* door */}
       <mesh position={[w * 0.18, 1.15, d / 2 + 0.06]}>
         <boxGeometry args={[1.1, 2.2, 0.1]} />
-        <meshStandardMaterial color="#4a3a2c" roughness={0.7} />
+        <meshStandardMaterial map={kit.doors} color="#ffffff" roughness={0.55} />
       </mesh>
       {/* awning */}
       <mesh position={[0, 2.95, d / 2 + 0.85]} rotation={[0.35, 0, 0]} castShadow>
@@ -93,6 +98,8 @@ function Storefront({
 
 /** Dense urban fabric + commercial strip around campus. */
 function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
+  const kit = useFacadeKit();
+  const nightFactor = useCampusStore((s) => s.nightFactor);
   const { blocks, lots, shops, sidewalks } = useMemo(() => {
     const blocks: { x: number; z: number; w: number; d: number; h: number; color: string }[] = [];
     const lots: { x: number; z: number; w: number; d: number }[] = [];
@@ -216,31 +223,43 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
         </group>
       ))}
 
-      {blocks.map((bl, i) => (
-        <group key={i} position={[bl.x, 0, bl.z]}>
-          <mesh position={[0, bl.h / 2, 0]} castShadow receiveShadow>
-            <boxGeometry args={[bl.w, bl.h, bl.d]} />
-            <meshStandardMaterial color={bl.color} roughness={0.84} />
-          </mesh>
-          <mesh position={[0, bl.h + 0.15, 0]}>
-            <boxGeometry args={[bl.w + 0.4, 0.3, bl.d + 0.4]} />
-            <meshStandardMaterial color="#8a8478" roughness={0.9} />
-          </mesh>
-          {/* balconies on front */}
-          {Array.from({ length: Math.max(1, Math.floor(bl.h / 4.2)) }).map((_, row) => (
-            <group key={row}>
-              <mesh position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
-                <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
-                <meshStandardMaterial color="#6aa8c8" transparent opacity={0.48} metalness={0.35} roughness={0.18} />
-              </mesh>
-              <mesh position={[0, 1.7 + row * 3.6, bl.d / 2 + 0.45]} castShadow>
-                <boxGeometry args={[bl.w * 0.55, 0.12, 0.8]} />
-                <meshStandardMaterial color="#cfc7ba" roughness={0.75} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      ))}
+      {blocks.map((bl, i) => {
+        const wall = brickProps(kit, bl.color, nightFactor);
+        const lit = nightFactor > 0.35;
+        return (
+          <group key={i} position={[bl.x, 0, bl.z]}>
+            <mesh position={[0, bl.h / 2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[bl.w, bl.h, bl.d]} />
+              <meshStandardMaterial {...wall} />
+            </mesh>
+            <mesh position={[0, bl.h + 0.15, 0]}>
+              <boxGeometry args={[bl.w + 0.4, 0.3, bl.d + 0.4]} />
+              <meshStandardMaterial map={kit.trimDiff} color="#8a8478" roughness={0.9} />
+            </mesh>
+            {/* balconies on front */}
+            {Array.from({ length: Math.max(1, Math.floor(bl.h / 4.2)) }).map((_, row) => (
+              <group key={row}>
+                <mesh position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
+                  <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
+                  <meshStandardMaterial
+                    color={lit ? "#ffd8a0" : "#6aa8c8"}
+                    transparent
+                    opacity={lit ? 0.72 : 0.48}
+                    metalness={0.35}
+                    roughness={0.18}
+                    emissive={lit ? "#ffc070" : "#000000"}
+                    emissiveIntensity={lit ? nightFactor * 0.9 : 0}
+                  />
+                </mesh>
+                <mesh position={[0, 1.7 + row * 3.6, bl.d / 2 + 0.45]} castShadow>
+                  <boxGeometry args={[bl.w * 0.55, 0.12, 0.8]} />
+                  <meshStandardMaterial color="#cfc7ba" roughness={0.75} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        );
+      })}
 
     </group>
   );
