@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+type IdleWindow = Window & {
+  requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+  cancelIdleCallback: (id: number) => void;
+};
 import type { Building } from "@/lib/types";
 import { BuildingMesh } from "./BuildingMesh";
 
@@ -19,21 +23,20 @@ export function ProgressiveBuildings({ buildings }: { buildings: Building[] }) {
       if (!alive) return;
       setCount((c) => Math.min(ordered.length, c + 1));
     };
-    let idleId = 0;
-    let timeoutId = 0;
-    if ("requestIdleCallback" in window) {
-      idleId = (
-        window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }
-      ).requestIdleCallback(step, { timeout: 80 });
-    } else {
-      timeoutId = window.setTimeout(step, 32);
+
+    const w = window as IdleWindow;
+    if (typeof w.requestIdleCallback === "function") {
+      const idleId = w.requestIdleCallback(step, { timeout: 80 });
+      return () => {
+        alive = false;
+        w.cancelIdleCallback(idleId);
+      };
     }
+
+    const timeoutId = window.setTimeout(step, 32);
     return () => {
       alive = false;
-      if (idleId && "cancelIdleCallback" in window) {
-        (window as Window & { cancelIdleCallback: (n: number) => void }).cancelIdleCallback(idleId);
-      }
-      if (timeoutId) window.clearTimeout(timeoutId);
+      window.clearTimeout(timeoutId);
     };
   }, [count, ordered.length]);
 
