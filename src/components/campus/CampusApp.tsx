@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { asset } from "@/lib/basePath";
 import { useCampusStore } from "@/store/campusStore";
@@ -23,11 +23,15 @@ function useMobileViewportHeight() {
   useEffect(() => {
     const root = document.documentElement;
     const sync = () => {
-      const h = window.visualViewport?.height ?? window.innerHeight;
-      root.style.setProperty("--app-height", `${Math.round(h)}px`);
-      // lock body scroll bounce that reveals gaps behind Safari bars
-      root.style.height = `${Math.round(h)}px`;
-      document.body.style.height = `${Math.round(h)}px`;
+      const vv = window.visualViewport;
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      const top = Math.round(vv?.offsetTop ?? 0);
+      root.style.setProperty("--app-height", `${h}px`);
+      root.style.setProperty("--app-top", `${top}px`);
+      root.style.height = `${h}px`;
+      document.body.style.height = `${h}px`;
+      // pull layout with the visual viewport when Safari collapses/expands chrome
+      document.body.style.transform = top ? `translateY(${top}px)` : "";
     };
     sync();
     window.visualViewport?.addEventListener("resize", sync);
@@ -43,13 +47,63 @@ function useMobileViewportHeight() {
   }, []);
 }
 
+function useStandalone() {
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(display-mode: standalone)");
+    const nav = window.navigator as Navigator & { standalone?: boolean };
+    const check = () => setStandalone(mq.matches || nav.standalone === true);
+    check();
+    mq.addEventListener?.("change", check);
+    return () => mq.removeEventListener?.("change", check);
+  }, []);
+  return standalone;
+}
+
+function FullscreenButton() {
+  const [on, setOn] = useState(false);
+  const standalone = useStandalone();
+
+  useEffect(() => {
+    const sync = () => setOn(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  if (standalone) return null;
+
+  const toggle = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement as HTMLElement & {
+          webkitRequestFullscreen?: () => void;
+        };
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else el.webkitRequestFullscreen?.();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // iOS Safari: no Fullscreen API — ask user to Add to Home Screen
+      window.alert("برای تمام‌صفحه در آیفون: Share → Add to Home Screen");
+    }
+  };
+
+  return (
+    <button type="button" className="fs-btn" onClick={toggle} aria-label="تمام صفحه" title="تمام صفحه">
+      {on ? "⤢" : "⛶"}
+    </button>
+  );
+}
+
 export function CampusApp() {
   useMobileViewportHeight();
+  const standalone = useStandalone();
   const mode = useCampusStore((s) => s.mode);
   const exitBuilding = useCampusStore((s) => s.exitBuilding);
 
   return (
-    <div className="campus-app">
+    <div className={`campus-app ${standalone ? "is-standalone" : ""}`}>
       <header className="campus-top">
         <div className="brand">
           <img
@@ -64,11 +118,14 @@ export function CampusApp() {
           </div>
         </div>
         <SearchBar />
-        {mode === "interior" && (
-          <button type="button" className="ghost-btn top-exit" onClick={exitBuilding}>
-            محوطه دانشگاه
-          </button>
-        )}
+        <div className="top-actions">
+          <FullscreenButton />
+          {mode === "interior" && (
+            <button type="button" className="ghost-btn top-exit" onClick={exitBuilding}>
+              محوطه دانشگاه
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="campus-main">

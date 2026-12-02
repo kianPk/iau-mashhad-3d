@@ -2,76 +2,17 @@
 
 import { useMemo } from "react";
 import * as THREE from "three";
+import { useTexture } from "@react-three/drei";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
-import { useCampusStore } from "@/store/campusStore";
-import { useFacadeKit } from "./facadeMaterials";
-import { getAsphaltEnvTexture, getDirtPathTexture, getGrassTexture, getPlazaTexture } from "./envTextures";
+import { asset } from "@/lib/basePath";
+import { getDirtPathTexture } from "./envTextures";
 import { RealShops } from "./RealShops";
 
-/** Dense urban fabric around campus — real named shops sit on the outer ring. */
+/** Roads + real named shops only — no fake residential blocks. */
 export function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
-  const kit = useFacadeKit();
-  const nightFactor = useCampusStore((s) => s.nightFactor);
-  const { blocks, lots } = useMemo(() => {
-    const blocks: {
-      x: number;
-      z: number;
-      w: number;
-      d: number;
-      h: number;
-      color: string;
-      kind: "brick" | "plaster" | "trim";
-    }[] = [];
-    const lots: { x: number; z: number; w: number; d: number }[] = [];
-    let s = 91;
-    const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s & 0xffff) / 0xffff;
-    };
-    const colors = ["#d8d0c4", "#cfc7ba", "#e2dcd0", "#b8b2a6", "#ddd6ca", "#c4bdb0", "#c9c2b4", "#ebe4d8"];
-    const wallKinds: Array<"brick" | "plaster" | "trim"> = ["brick", "plaster", "trim", "brick", "plaster"];
-
-    // mid/far residential — sparse ring for FPS, still reads as city
-    for (let ix = -3; ix <= 3; ix++) {
-      for (let iz = -3; iz <= 3; iz++) {
-        if (Math.abs(ix) < 2 && Math.abs(iz) < 2) continue;
-        if (rnd() < 0.22) continue;
-        const x = b.cx + ix * 110 + (rnd() - 0.5) * 16;
-        const z = b.cz + iz * 110 + (rnd() - 0.5) * 16;
-        if (x > b.minX - 18 && x < b.maxX + 18 && z > b.minZ - 18 && z < b.maxZ + 18) continue;
-        // keep clear of commercial strip (~24m outside wall)
-        const nearShop =
-          x > b.maxX + 8 && x < b.maxX + 42 && z > b.minZ - 5 && z < b.maxZ + 5
-            ? true
-            : x < b.minX - 8 && x > b.minX - 42 && z > b.minZ - 5 && z < b.maxZ + 5
-              ? true
-              : z > b.maxZ + 8 && z < b.maxZ + 42 && x > b.minX - 5 && x < b.maxX + 5
-                ? true
-                : z < b.minZ - 8 && z > b.minZ - 42 && x > b.minX - 5 && x < b.maxX + 5;
-        if (nearShop) continue;
-        const w = 24 + rnd() * 34;
-        const d = 18 + rnd() * 28;
-        const h = 9 + rnd() * 22;
-        blocks.push({
-          x,
-          z,
-          w,
-          d,
-          h,
-          color: colors[Math.floor(rnd() * colors.length)],
-          kind: wallKinds[Math.floor(rnd() * wallKinds.length)],
-        });
-        if (rnd() > 0.7) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
-      }
-    }
-
-    return { blocks, lots };
-  }, [b.cx, b.cz, b.maxX, b.maxZ, b.minX, b.minZ]);
-
   return (
     <group>
-      {/* arterial roads outside campus */}
       {[
         [b.cx, b.cz - Math.max(b.d, b.w) * 0.62, 900, 18],
         [b.cx, b.cz + Math.max(b.d, b.w) * 0.62, 900, 18],
@@ -84,7 +25,6 @@ export function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> 
         </mesh>
       ))}
 
-      {/* ring road hugging campus */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.14, b.maxZ + 14]} receiveShadow>
         <planeGeometry args={[b.w + 80, 14]} />
         <meshStandardMaterial color="#3e434a" roughness={0.93} />
@@ -102,89 +42,50 @@ export function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> 
         <meshStandardMaterial color="#3e434a" roughness={0.93} />
       </mesh>
 
-      {lots.map((lot, i) => (
-        <mesh key={`lot-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[lot.x, -0.2, lot.z]} receiveShadow>
-          <planeGeometry args={[lot.w, lot.d]} />
-          <meshStandardMaterial color="#4a4f56" roughness={0.95} />
-        </mesh>
-      ))}
-
-      {/* named storefronts from map listings (Emamiyeh / Yousefi / Shahed) */}
       <RealShops />
-
-      {blocks.map((bl, i) => {
-        const map =
-          bl.kind === "plaster" ? kit.plasterDiff : bl.kind === "trim" ? kit.trimDiff : kit.brickDiff;
-        const lit = nightFactor > 0.35;
-        const rows = Math.min(3, Math.max(1, Math.floor(bl.h / 4.5)));
-        return (
-          <group key={i} position={[bl.x, 0, bl.z]}>
-            <mesh position={[0, bl.h / 2, 0]} receiveShadow>
-              <boxGeometry args={[bl.w, bl.h, bl.d]} />
-              <meshStandardMaterial
-                map={map}
-                color={bl.color}
-                roughness={0.86}
-                metalness={0.02}
-                emissive={lit ? "#ffc878" : "#000000"}
-                emissiveIntensity={lit ? nightFactor * 0.06 : 0}
-              />
-            </mesh>
-            <mesh position={[0, bl.h + 0.15, 0]}>
-              <boxGeometry args={[bl.w + 0.4, 0.3, bl.d + 0.4]} />
-              <meshStandardMaterial color="#8a8478" roughness={0.9} />
-            </mesh>
-            {Array.from({ length: rows }).map((_, row) => (
-              <mesh key={row} position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
-                <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
-                <meshStandardMaterial
-                  color={lit ? "#ffd8a0" : "#6aa8c8"}
-                  transparent
-                  opacity={lit ? 0.7 : 0.45}
-                  roughness={0.2}
-                  emissive={lit ? "#ffc070" : "#000000"}
-                  emissiveIntensity={lit ? nightFactor * 0.85 : 0}
-                />
-              </mesh>
-            ))}
-          </group>
-        );
-      })}
     </group>
   );
+}
+
+function prepMap(tex: THREE.Texture, repeatX: number, repeatY: number, anisotropy: number) {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function CampusGround() {
   const low = useMemo(() => detectGfxQuality() === "low", []);
   const b = getCampusPlayBounds(85);
-  const grass = useMemo(() => {
-    const t = getGrassTexture().clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(b.w / 18, b.d / 18);
-    t.anisotropy = low ? 4 : 16;
-    return t;
-  }, [b.d, b.w, low]);
-  const plaza = useMemo(() => {
-    const t = getPlazaTexture().clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(8, 8);
-    t.anisotropy = low ? 4 : 12;
-    return t;
-  }, [low]);
+  const aniso = low ? 4 : 16;
+
+  const [grassMap, plazaMap, asphaltMap] = useTexture([
+    asset("/campus/textures/grass.jpg"),
+    asset("/campus/textures/plaza.jpg"),
+    asset("/campus/textures/asphalt.jpg"),
+  ]);
+
+  const grass = useMemo(
+    () => prepMap(grassMap.clone(), b.w / 12, b.d / 12, aniso),
+    [grassMap, b.w, b.d, aniso],
+  );
+  const plaza = useMemo(() => prepMap(plazaMap.clone(), 10, 10, aniso), [plazaMap, aniso]);
+  const asphalt = useMemo(() => prepMap(asphaltMap.clone(), 36, 36, aniso), [asphaltMap, aniso]);
   const path = useMemo(() => {
     const t = getDirtPathTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(4, 16);
+    t.repeat.set(5, 18);
     t.anisotropy = low ? 2 : 8;
     return t;
   }, [low]);
-  const asphalt = useMemo(() => {
-    const t = getAsphaltEnvTexture().clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(28, 28);
-    t.anisotropy = low ? 4 : 12;
-    return t;
-  }, [low]);
+
+  // secondary grass tint patches (varied lawn)
+  const grassAlt = useMemo(() => {
+    const t = grassMap.clone();
+    return prepMap(t, b.w / 9, b.d / 9, aniso);
+  }, [grassMap, b.w, b.d, aniso]);
 
   const paths = useMemo(
     () =>
@@ -202,31 +103,57 @@ export function CampusGround() {
 
   return (
     <group>
-      {/* far city ground — asphalt / dusty urban, NOT endless grass */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.35, b.cz]} receiveShadow={shadow}>
         <planeGeometry args={[b.w + 900, b.d + 900]} />
-        <meshStandardMaterial map={asphalt} color="#5a5f66" roughness={0.95} />
+        <meshStandardMaterial map={asphalt} color="#6a7078" roughness={0.96} />
       </mesh>
 
-      {/* ring of darker street around campus */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.12, b.cz]} receiveShadow={shadow}>
         <ringGeometry args={[Math.max(b.w, b.d) * 0.52, Math.max(b.w, b.d) * 0.72, 64]} />
-        <meshStandardMaterial color="#3e434a" roughness={0.92} />
+        <meshStandardMaterial map={asphalt} color="#4a4f56" roughness={0.93} />
       </mesh>
 
-      {/* campus green core only */}
+      {/* main lawn */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0, b.cz]} receiveShadow={shadow}>
         <planeGeometry args={[b.w + 40, b.d + 40]} />
-        <meshStandardMaterial map={grass} roughness={0.94} metalness={0} />
+        <meshStandardMaterial map={grass} color="#6a9a5e" roughness={0.92} metalness={0} />
       </mesh>
+
+      {/* soft darker lawn patches for depth */}
+      {[
+        [b.cx - 55, b.cz + 30, 48, 36],
+        [b.cx + 62, b.cz - 40, 40, 32],
+        [b.cx - 20, b.cz - 70, 36, 28],
+        [b.cx + 35, b.cz + 75, 42, 30],
+      ].map(([x, z, sx, sz], i) => (
+        <mesh
+          key={`lawn-${i}`}
+          rotation={[-Math.PI / 2, 0, (i % 2) * 0.4]}
+          position={[x, 0.02, z]}
+          receiveShadow={shadow}
+        >
+          <planeGeometry args={[sx, sz]} />
+          <meshStandardMaterial
+            map={grassAlt}
+            color={i % 2 ? "#5a8a52" : "#7aaa68"}
+            roughness={0.93}
+            transparent
+            opacity={0.55}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
+          />
+        </mesh>
+      ))}
 
       {paths.map(([x, z, w, len, rot], i) => (
         <mesh key={`path-${i}`} position={[x, 0.12, z]} rotation={[-Math.PI / 2, 0, rot]} receiveShadow={shadow}>
           <planeGeometry args={[w, len]} />
           <meshStandardMaterial
             map={path}
-            color="#e0d6c4"
-            roughness={0.9}
+            color="#d8ceb8"
+            roughness={0.88}
             polygonOffset
             polygonOffsetFactor={-2}
             polygonOffsetUnits={-2}
@@ -238,7 +165,8 @@ export function CampusGround() {
         <circleGeometry args={[Math.min(b.w, b.d) * 0.14, circleSeg]} />
         <meshStandardMaterial
           map={plaza}
-          roughness={0.78}
+          color="#e8e0d2"
+          roughness={0.74}
           polygonOffset
           polygonOffsetFactor={-3}
           polygonOffsetUnits={-3}
@@ -255,7 +183,7 @@ export function CampusGround() {
           <meshStandardMaterial
             map={plaza}
             color="#ebe4d6"
-            roughness={0.82}
+            roughness={0.8}
             polygonOffset
             polygonOffsetFactor={-3}
             polygonOffsetUnits={-3}
@@ -263,6 +191,7 @@ export function CampusGround() {
         </mesh>
       ))}
 
+      {/* flower / shrub beds with textured soil + grass top */}
       {[
         [b.cx + 88, b.cz + 38, 22, 14],
         [b.cx - 95, b.cz + 68, 26, 16],
@@ -271,18 +200,17 @@ export function CampusGround() {
         [b.cx + 70, b.cz + 70, 16, 12],
       ].map(([x, z, sx, sz], i) => (
         <group key={`bed-${i}`} position={[x, 0, z]}>
-          <mesh position={[0, 0.14, 0]} receiveShadow={shadow}>
-            <boxGeometry args={[sx, 0.28, sz]} />
-            <meshStandardMaterial color="#6a5a48" roughness={0.9} />
+          <mesh position={[0, 0.12, 0]} receiveShadow={shadow}>
+            <boxGeometry args={[sx, 0.24, sz]} />
+            <meshStandardMaterial map={path} color="#6a5a48" roughness={0.88} />
           </mesh>
-          <mesh position={[0, 0.32, 0]}>
-            <boxGeometry args={[sx - 0.6, 0.12, sz - 0.6]} />
-            <meshStandardMaterial color="#3a6e3a" roughness={0.95} />
+          <mesh position={[0, 0.28, 0]} receiveShadow={shadow}>
+            <boxGeometry args={[sx - 0.7, 0.14, sz - 0.7]} />
+            <meshStandardMaterial map={grass} color="#4a8a48" roughness={0.9} />
           </mesh>
         </group>
       ))}
 
-      {/* hedge rows along paths */}
       {[
         [b.cx - 20, b.cz + 10, 1.2, 40],
         [b.cx + 25, b.cz - 5, 1.2, 36],
@@ -290,11 +218,10 @@ export function CampusGround() {
       ].map(([x, z, sx, sz], i) => (
         <mesh key={`hedge-${i}`} position={[x, 0.55, z]} castShadow={shadow} receiveShadow={shadow}>
           <boxGeometry args={[sx, 1.0, sz]} />
-          <meshStandardMaterial color="#2f6b3a" roughness={0.88} />
+          <meshStandardMaterial map={grass} color="#2f6b3a" roughness={0.85} />
         </mesh>
       ))}
 
-      {/* benches near plaza */}
       {[
         [b.cx - 12, b.cz + 8, 0.4],
         [b.cx + 14, b.cz - 6, -0.6],

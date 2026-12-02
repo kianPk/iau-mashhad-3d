@@ -54,33 +54,65 @@ input {
 }
 
 .campus-app {
-  /* visualViewport-synced height — stays above iPhone Safari chrome */
+  /* Edge-to-edge canvas; chrome floats on top. Height synced to visualViewport. */
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: var(--app-height, 100dvh);
   max-height: var(--app-height, 100dvh);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   background: #1a242c;
+  box-sizing: border-box;
+}
+
+.campus-app.is-standalone {
   padding-top: env(safe-area-inset-top, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  box-sizing: border-box;
 }
 
 .campus-top {
+  position: absolute;
   z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.3fr) auto;
-  gap: 12px;
+  grid-template-columns: minmax(140px, 1fr) minmax(160px, 1.3fr) auto;
+  gap: 10px;
   align-items: end;
-  padding: 12px 14px 10px;
-  background: linear-gradient(180deg, rgba(250, 248, 242, 0.96), rgba(250, 248, 242, 0.88));
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(21, 32, 40, 0.08);
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  background: linear-gradient(180deg, rgba(250, 248, 242, 0.92), rgba(250, 248, 242, 0.72), transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 0;
+  pointer-events: none;
+}
+
+.campus-top > * {
+  pointer-events: auto;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.fs-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(21, 32, 40, 0.12);
 }
 
 .locate-fab-wrap {
@@ -311,9 +343,11 @@ input {
 }
 
 .campus-main {
-  position: relative;
+  position: absolute;
+  inset: 0;
   min-height: 0;
   height: 100%;
+  width: 100%;
   margin: 0;
   border-radius: 0;
   overflow: hidden;
@@ -720,9 +754,24 @@ input {
   }
 
   .campus-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr auto;
     gap: 8px;
-    padding: 8px 10px 8px;
+    align-items: center;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+  }
+
+  .campus-top .brand p,
+  .campus-top .brand h1 {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .fs-btn {
+    width: 40px;
+    height: 40px;
   }
 
   .locate-fab-wrap {

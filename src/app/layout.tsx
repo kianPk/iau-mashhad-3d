@@ -7,6 +7,22 @@ export const metadata: Metadata = {
   description:
     "نقشه سه‌بعدی پردیس قاسم‌آباد دانشگاه آزاد اسلامی واحد مشهد برای پیدا کردن ساختمان‌ها، طبقات و کلاس‌ها",
   applicationName: "IAU Mashhad 3D Campus",
+  appleWebApp: {
+    capable: true,
+    title: "IAU Mashhad 3D",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: asset("/brand/iau-logo.png"),
+    apple: asset("/brand/iau-logo.png"),
+  },
+  manifest: asset("/manifest.webmanifest"),
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
 };
 
 export const viewport: Viewport = {
@@ -14,8 +30,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
-  // keep layout above iOS Safari chrome when possible
   interactiveWidget: "resizes-content",
 };
 
@@ -32,6 +48,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fa" dir="rtl">
       <head>
         <style dangerouslySetInnerHTML={{ __html: fontFaces }} />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="IAU Mashhad 3D" />
       </head>
       <body className="antialiased font-iransans">{children}</body>
     </html>
