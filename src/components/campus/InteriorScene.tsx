@@ -96,36 +96,38 @@ function doorSide(room: Room): "N" | "S" | "E" | "W" {
   return "E";
 }
 
-function StudentDesk({ detailed }: { detailed: boolean }) {
+/** Student desk + chair — always visible so classrooms read clearly from above. */
+function StudentDesk() {
   return (
     <group>
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <boxGeometry args={[1.15, 0.06, 0.55]} />
-        <meshStandardMaterial color="#c9b896" roughness={0.55} metalness={0.05} />
+      <mesh position={[0, 0.74, 0]} castShadow>
+        <boxGeometry args={[1.05, 0.07, 0.52]} />
+        <meshStandardMaterial color="#d2b896" roughness={0.5} metalness={0.04} />
       </mesh>
       {[
-        [-0.48, -0.18],
-        [0.48, -0.18],
-        [-0.48, 0.18],
-        [0.48, 0.18],
+        [-0.44, -0.18],
+        [0.44, -0.18],
+        [-0.44, 0.18],
+        [0.44, 0.18],
       ].map(([lx, lz], i) => (
-        <mesh key={i} position={[lx, 0.35, lz]} castShadow>
-          <boxGeometry args={[0.06, 0.7, 0.06]} />
-          <meshStandardMaterial color="#5a4a3a" roughness={0.75} />
+        <mesh key={i} position={[lx, 0.36, lz]} castShadow>
+          <boxGeometry args={[0.055, 0.72, 0.055]} />
+          <meshStandardMaterial color="#4a3a2c" roughness={0.75} />
         </mesh>
       ))}
-      {detailed && (
-        <>
-          <mesh position={[0, 0.42, -0.38]} castShadow>
-            <boxGeometry args={[0.42, 0.45, 0.42]} />
-            <meshStandardMaterial color="#3d5a80" roughness={0.7} />
-          </mesh>
-          <mesh position={[0, 0.68, -0.38]} castShadow>
-            <boxGeometry args={[0.4, 0.06, 0.4]} />
-            <meshStandardMaterial color="#2f4a6a" roughness={0.65} />
-          </mesh>
-        </>
-      )}
+      {/* chair */}
+      <mesh position={[0, 0.42, -0.48]} castShadow>
+        <boxGeometry args={[0.44, 0.08, 0.42]} />
+        <meshStandardMaterial color="#2f5d8c" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.72, -0.66]} castShadow>
+        <boxGeometry args={[0.44, 0.55, 0.08]} />
+        <meshStandardMaterial color="#274e75" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.22, -0.48]} castShadow>
+        <boxGeometry args={[0.06, 0.4, 0.06]} />
+        <meshStandardMaterial color="#2a2e33" roughness={0.7} />
+      </mesh>
     </group>
   );
 }
@@ -133,83 +135,94 @@ function StudentDesk({ detailed }: { detailed: boolean }) {
 function OfficeDesk() {
   return (
     <group>
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <boxGeometry args={[1.6, 0.07, 0.8]} />
-        <meshStandardMaterial color="#8b7355" roughness={0.55} />
+      <mesh position={[0, 0.74, 0]} castShadow>
+        <boxGeometry args={[1.7, 0.08, 0.85]} />
+        <meshStandardMaterial color="#8b7355" roughness={0.5} />
       </mesh>
-      <mesh position={[0, 0.35, 0]} castShadow>
-        <boxGeometry args={[1.5, 0.65, 0.7]} />
-        <meshStandardMaterial color="#6e5a45" roughness={0.7} />
+      <mesh position={[0, 0.36, 0]} castShadow>
+        <boxGeometry args={[1.55, 0.68, 0.72]} />
+        <meshStandardMaterial color="#6e5a45" roughness={0.68} />
       </mesh>
-      <mesh position={[0, 0.95, -0.55]} castShadow>
-        <boxGeometry args={[0.45, 0.5, 0.08]} />
-        <meshStandardMaterial color="#2a2e33" roughness={0.4} />
+      <mesh position={[0, 0.98, -0.58]} castShadow>
+        <boxGeometry args={[0.5, 0.55, 0.08]} />
+        <meshStandardMaterial color="#22262c" roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.48, 0.55]} castShadow>
+        <boxGeometry args={[0.48, 0.95, 0.48]} />
+        <meshStandardMaterial color="#2f5d8c" roughness={0.6} />
       </mesh>
     </group>
   );
 }
 
-function RoomFurniture({ room, detailed }: { room: Room; detailed: boolean }) {
+function RoomFurniture({ room }: { room: Room }) {
   const { x, z, w, d } = room.rect;
   const side = doorSide(room);
 
   if (room.kind === "classroom" || room.kind === "lab") {
-    const cols = Math.max(3, Math.min(5, Math.floor(w / 1.45)));
-    const rows = Math.max(3, Math.min(5, Math.floor(d / 1.55)));
-    // board opposite the door wall
+    const cols = Math.max(3, Math.min(4, Math.floor((w - 1.6) / 1.35)));
+    const rows = Math.max(3, Math.min(4, Math.floor((d - 2.2) / 1.45)));
     const board =
       side === "S"
-        ? { px: x + w / 2, pz: z + d - 0.2, sx: Math.min(w * 0.72, 5.6), sz: 0.08 }
+        ? { px: x + w / 2, pz: z + d - 0.18, sx: Math.min(w * 0.75, 5.8), sz: 0.1 }
         : side === "N"
-          ? { px: x + w / 2, pz: z + 0.2, sx: Math.min(w * 0.72, 5.6), sz: 0.08 }
+          ? { px: x + w / 2, pz: z + 0.18, sx: Math.min(w * 0.75, 5.8), sz: 0.1 }
           : side === "W"
-            ? { px: x + w - 0.2, pz: z + d / 2, sx: 0.08, sz: Math.min(d * 0.72, 5.6) }
-            : { px: x + 0.2, pz: z + d / 2, sx: 0.08, sz: Math.min(d * 0.72, 5.6) };
-    const desks: [number, number][] = [];
-    const marginX = 1.15;
-    const marginZ = 1.35;
+            ? { px: x + w - 0.18, pz: z + d / 2, sx: 0.1, sz: Math.min(d * 0.75, 5.8) }
+            : { px: x + 0.18, pz: z + d / 2, sx: 0.1, sz: Math.min(d * 0.75, 5.8) };
+
+    // desks face the board
+    const alongDoor = side === "N" || side === "S";
+    const desks: { px: number; pz: number; rot: number }[] = [];
+    const mX = 1.2;
+    const mZ = 1.5;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        desks.push([
-          x + marginX + c * ((w - marginX * 2) / Math.max(cols - 1, 1)),
-          z + marginZ + r * ((d - marginZ * 2 - 0.4) / Math.max(rows - 1, 1)),
-        ]);
+        const px = x + mX + c * ((w - mX * 2) / Math.max(cols - 1, 1));
+        const pz = z + mZ + r * ((d - mZ * 2 - 0.5) / Math.max(rows - 1, 1));
+        const rot =
+          side === "S" ? 0 : side === "N" ? Math.PI : side === "W" ? Math.PI / 2 : -Math.PI / 2;
+        desks.push({ px, pz, rot: alongDoor ? rot : rot });
       }
     }
+
+    const teacher = {
+      px: side === "E" || side === "W" ? board.px + (side === "W" ? -1.35 : 1.35) : x + w / 2,
+      pz: side === "N" || side === "S" ? board.pz + (side === "S" ? -1.25 : 1.25) : z + d / 2,
+    };
+
     return (
       <group>
-        {desks.map(([dx, dz], i) => (
-          <group key={i} position={[dx, 0, dz]}>
-            <StudentDesk detailed={detailed} />
+        {desks.map((desk, i) => (
+          <group key={i} position={[desk.px, 0, desk.pz]} rotation={[0, desk.rot, 0]}>
+            <StudentDesk />
           </group>
         ))}
-        <mesh position={[board.px, 1.85, board.pz]} castShadow>
-          <boxGeometry args={[board.sx, 1.35, board.sz]} />
-          <meshStandardMaterial color="#1a4d3a" roughness={0.55} />
+        {/* whiteboard */}
+        <mesh position={[board.px, 1.55, board.pz]} castShadow>
+          <boxGeometry args={[board.sx, 1.5, board.sz]} />
+          <meshStandardMaterial color="#163d30" roughness={0.5} />
         </mesh>
-        <mesh position={[board.px, 1.85, board.pz + (board.sz > board.sx ? 0 : 0.02)]} castShadow>
-          <boxGeometry args={[Math.max(board.sx - 0.15, 0.05), 1.15, Math.max(board.sz - 0.02, 0.04)]} />
-          <meshStandardMaterial color="#f4f7f2" roughness={0.4} />
+        <mesh position={[board.px, 1.55, board.pz]} castShadow>
+          <boxGeometry args={[Math.max(board.sx - 0.18, 0.06), 1.28, Math.max(board.sz * 0.4, 0.05)]} />
+          <meshStandardMaterial color="#f7faf6" roughness={0.35} />
         </mesh>
-        {/* teacher desk near board */}
-        <mesh
-          position={[
-            side === "E" || side === "W" ? board.px + (side === "W" ? -1.2 : 1.2) : x + w / 2,
-            0.7,
-            side === "N" || side === "S" ? board.pz + (side === "S" ? -1.1 : 1.1) : z + d / 2,
-          ]}
-          castShadow
-        >
-          <boxGeometry args={[1.4, 0.7, 0.7]} />
-          <meshStandardMaterial color="#7a6550" roughness={0.65} />
+        {/* teacher desk + chair */}
+        <mesh position={[teacher.px, 0.72, teacher.pz]} castShadow>
+          <boxGeometry args={[1.55, 0.72, 0.75]} />
+          <meshStandardMaterial color="#7a6550" roughness={0.6} />
         </mesh>
-        {detailed &&
-          Array.from({ length: 2 }).map((_, i) => (
-            <mesh key={`cl-${i}`} position={[x + w * (0.3 + i * 0.4), 2.95, z + d / 2]}>
-              <boxGeometry args={[1.2, 0.08, 0.35]} />
-              <meshStandardMaterial color="#f5f7fa" emissive="#fff1c8" emissiveIntensity={1.1} />
-            </mesh>
-          ))}
+        <mesh position={[teacher.px, 0.45, teacher.pz + (side === "S" ? 0.7 : side === "N" ? -0.7 : 0)]} castShadow>
+          <boxGeometry args={[0.45, 0.9, 0.45]} />
+          <meshStandardMaterial color="#3d4650" roughness={0.65} />
+        </mesh>
+        {/* ceiling lights */}
+        {[0.28, 0.72].map((t, i) => (
+          <mesh key={`cl-${i}`} position={[x + w * t, 3.05, z + d * 0.5]} castShadow>
+            <boxGeometry args={[1.35, 0.08, 0.4]} />
+            <meshStandardMaterial color="#f7f9fb" emissive="#ffe9b0" emissiveIntensity={1.35} />
+          </mesh>
+        ))}
       </group>
     );
   }
@@ -217,48 +230,49 @@ function RoomFurniture({ room, detailed }: { room: Room; detailed: boolean }) {
   if (room.kind === "office") {
     return (
       <group>
-        <group position={[x + w * 0.45, 0, z + d * 0.45]}>
+        <group position={[x + w * 0.42, 0, z + d * 0.42]}>
           <OfficeDesk />
         </group>
-        <mesh position={[x + w * 0.45, 0.45, z + d * 0.7]} castShadow>
-          <boxGeometry args={[0.5, 0.9, 0.5]} />
-          <meshStandardMaterial color="#3d5a80" roughness={0.7} />
+        <mesh position={[x + w * 0.78, 0.95, z + d * 0.32]} castShadow>
+          <boxGeometry args={[1.0, 1.9, 0.38]} />
+          <meshStandardMaterial color="#6a5a48" roughness={0.72} />
         </mesh>
-        <mesh position={[x + w * 0.78, 0.9, z + d * 0.35]} castShadow>
-          <boxGeometry args={[0.9, 1.8, 0.35]} />
-          <meshStandardMaterial color="#6a5a48" roughness={0.75} />
+        <mesh position={[x + w * 0.78, 0.55, z + d * 0.7]} castShadow>
+          <boxGeometry args={[0.85, 1.1, 0.45]} />
+          <meshStandardMaterial color="#5a6a58" roughness={0.7} />
         </mesh>
-        {detailed && (
-          <mesh position={[x + w / 2, 2.95, z + d / 2]}>
-            <boxGeometry args={[0.9, 0.08, 0.3]} />
-            <meshStandardMaterial color="#f5f7fa" emissive="#fff1c8" emissiveIntensity={0.9} />
-          </mesh>
-        )}
+        <mesh position={[x + w / 2, 3.05, z + d / 2]}>
+          <boxGeometry args={[1.0, 0.08, 0.32]} />
+          <meshStandardMaterial color="#f7f9fb" emissive="#ffe9b0" emissiveIntensity={1.1} />
+        </mesh>
       </group>
     );
   }
 
   if (room.kind === "hall" || room.kind === "entrance") {
-    const seats = Math.min(12, Math.floor(w / 1.2) * 2);
+    const cols = Math.max(3, Math.floor(w / 1.15));
+    const rows = Math.max(2, Math.min(4, Math.floor(d / 1.2)));
     return (
       <group>
-        {Array.from({ length: seats }).map((_, i) => {
-          const col = i % Math.max(2, Math.floor(w / 1.3));
-          const row = Math.floor(i / Math.max(2, Math.floor(w / 1.3)));
+        {Array.from({ length: cols * rows }).map((_, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
           return (
-            <mesh
-              key={i}
-              position={[x + 1.2 + col * 1.25, 0.4, z + 1.4 + row * 1.1]}
-              castShadow
-            >
-              <boxGeometry args={[0.9, 0.45, 0.55]} />
-              <meshStandardMaterial color="#5a6a7a" roughness={0.7} />
-            </mesh>
+            <group key={i} position={[x + 1.1 + col * ((w - 2.2) / Math.max(cols - 1, 1)), 0, z + 1.3 + row * 1.15]}>
+              <mesh position={[0, 0.42, 0]} castShadow>
+                <boxGeometry args={[0.85, 0.42, 0.55]} />
+                <meshStandardMaterial color="#4a5d72" roughness={0.65} />
+              </mesh>
+              <mesh position={[0, 0.72, -0.22]} castShadow>
+                <boxGeometry args={[0.85, 0.5, 0.1]} />
+                <meshStandardMaterial color="#3d5064" roughness={0.65} />
+              </mesh>
+            </group>
           );
         })}
-        <mesh position={[x + w / 2, 1.6, z + 0.25]} castShadow>
-          <boxGeometry args={[Math.min(w * 0.6, 4.5), 1.1, 0.1]} />
-          <meshStandardMaterial color="#1f2a33" roughness={0.5} />
+        <mesh position={[x + w / 2, 1.55, z + 0.22]} castShadow>
+          <boxGeometry args={[Math.min(w * 0.65, 5), 1.2, 0.12]} />
+          <meshStandardMaterial color="#1f2a33" roughness={0.45} />
         </mesh>
       </group>
     );
@@ -270,49 +284,63 @@ function RoomFurniture({ room, detailed }: { room: Room; detailed: boolean }) {
 function RoomMesh({
   room,
   active,
-  dimmed,
   onPick,
 }: {
   room: Room;
   active: boolean;
-  dimmed: boolean;
   onPick: () => void;
 }) {
   const { x, z, w, d } = room.rect;
-  const wallH = 3.15;
+  // cutaway walls so desks/chairs stay visible from overview camera
+  const wallH = 1.35;
+  const postH = 3.1;
   const floorColor = active
-    ? "#f2d78a"
+    ? "#f0d27a"
     : room.kind === "lab"
-      ? "#d5ebe3"
+      ? "#cfe8dc"
       : room.kind === "office"
-        ? "#ebe2d4"
+        ? "#ebe0d0"
         : room.kind === "hall" || room.kind === "entrance"
-          ? "#ddd6ca"
+          ? "#d9d2c4"
           : room.kind === "stairs"
-            ? "#cfc8bc"
+            ? "#c8c0b4"
             : room.kind === "service"
-              ? "#dce4ea"
-              : "#e6edf4";
-  const wallColor = room.kind === "classroom" || room.kind === "lab" ? "#f3f0e8" : "#f7f4ee";
-  const doorW = 1.2;
+              ? "#d5dee6"
+              : "#dce8f2";
+  const wallColor =
+    room.kind === "classroom" || room.kind === "lab"
+      ? "#efe8dc"
+      : room.kind === "office"
+        ? "#f2ebe2"
+        : "#f5f1ea";
+  const accent =
+    room.kind === "classroom" || room.kind === "lab"
+      ? "#2f7dff"
+      : room.kind === "office"
+        ? "#8b6b3d"
+        : room.kind === "hall"
+          ? "#c45c48"
+          : "#5a6a58";
+  const doorW = 1.25;
   const side = doorSide(room);
   const doorX = room.door ? room.door[0] : x + w / 2;
   const doorZ = room.door ? room.door[1] : z;
-  const opacity = dimmed ? 0.38 : 1;
-  const wallT = 0.16;
+  const wallT = 0.18;
 
   const wallSeg = (px: number, pz: number, sx: number, sz: number, key: string) => (
     <group key={key}>
-      <mesh position={[px, wallH / 2, pz]} castShadow={!dimmed} receiveShadow={!dimmed}>
+      <mesh position={[px, wallH / 2, pz]} castShadow receiveShadow>
         <boxGeometry args={[sx, wallH, sz]} />
-        <meshStandardMaterial color={wallColor} roughness={0.86} transparent={dimmed} opacity={opacity} />
+        <meshStandardMaterial color={wallColor} roughness={0.84} />
       </mesh>
-      {!dimmed && (
-        <mesh position={[px, 0.08, pz]}>
-          <boxGeometry args={[sx + 0.02, 0.16, sz + 0.02]} />
-          <meshStandardMaterial color="#cfc3ad" roughness={0.8} />
-        </mesh>
-      )}
+      <mesh position={[px, 0.09, pz]}>
+        <boxGeometry args={[sx + 0.02, 0.18, sz + 0.02]} />
+        <meshStandardMaterial color="#b8ab96" roughness={0.78} />
+      </mesh>
+      <mesh position={[px, wallH - 0.04, pz]}>
+        <boxGeometry args={[sx + 0.02, 0.08, sz + 0.02]} />
+        <meshStandardMaterial color={accent} roughness={0.55} />
+      </mesh>
     </group>
   );
 
@@ -323,22 +351,14 @@ function RoomMesh({
       <group key={`gap-ns-${atZ}`}>
         {left > 0.15 && wallSeg(x + left / 2, atZ, left, wallT, `l-${atZ}`)}
         {right > 0.15 && wallSeg(doorX + doorW / 2 + right / 2, atZ, right, wallT, `r-${atZ}`)}
-        <mesh position={[doorX, wallH - 0.28, atZ]} castShadow={!dimmed}>
-          <boxGeometry args={[doorW + 0.18, 0.55, wallT + 0.04]} />
-          <meshStandardMaterial color="#ebe4d8" transparent={dimmed} opacity={opacity} />
+        <mesh position={[doorX, 1.15, atZ]} castShadow>
+          <boxGeometry args={[doorW, 2.3, 0.08]} />
+          <meshStandardMaterial color="#6a5644" roughness={0.62} />
         </mesh>
-        {!dimmed && (
-          <>
-            <mesh position={[doorX, 1.1, atZ]} castShadow>
-              <boxGeometry args={[doorW, 2.2, 0.07]} />
-              <meshStandardMaterial color="#6e5844" roughness={0.65} metalness={0.05} />
-            </mesh>
-            <mesh position={[doorX + doorW * 0.32, 1.1, atZ + (atZ <= z + 0.01 ? -0.06 : 0.06)]}>
-              <sphereGeometry args={[0.05, 8, 8]} />
-              <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.25} />
-            </mesh>
-          </>
-        )}
+        <mesh position={[doorX, 2.45, atZ]} castShadow>
+          <boxGeometry args={[doorW + 0.22, 0.28, wallT + 0.06]} />
+          <meshStandardMaterial color="#ebe4d8" roughness={0.7} />
+        </mesh>
       </group>
     );
   };
@@ -350,59 +370,44 @@ function RoomMesh({
       <group key={`gap-ew-${atX}`}>
         {bot > 0.15 && wallSeg(atX, z + bot / 2, wallT, bot, `b-${atX}`)}
         {top > 0.15 && wallSeg(atX, doorZ + doorW / 2 + top / 2, wallT, top, `t-${atX}`)}
-        <mesh position={[atX, wallH - 0.28, doorZ]} castShadow={!dimmed}>
-          <boxGeometry args={[wallT + 0.04, 0.55, doorW + 0.18]} />
-          <meshStandardMaterial color="#ebe4d8" transparent={dimmed} opacity={opacity} />
+        <mesh position={[atX, 1.15, doorZ]} castShadow>
+          <boxGeometry args={[0.08, 2.3, doorW]} />
+          <meshStandardMaterial color="#6a5644" roughness={0.62} />
         </mesh>
-        {!dimmed && (
-          <>
-            <mesh position={[atX, 1.1, doorZ]} castShadow>
-              <boxGeometry args={[0.07, 2.2, doorW]} />
-              <meshStandardMaterial color="#6e5844" roughness={0.65} metalness={0.05} />
-            </mesh>
-            <mesh position={[atX + (atX <= x + 0.01 ? -0.06 : 0.06), 1.1, doorZ + doorW * 0.32]}>
-              <sphereGeometry args={[0.05, 8, 8]} />
-              <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.25} />
-            </mesh>
-          </>
-        )}
+        <mesh position={[atX, 2.45, doorZ]} castShadow>
+          <boxGeometry args={[wallT + 0.06, 0.28, doorW + 0.22]} />
+          <meshStandardMaterial color="#ebe4d8" roughness={0.7} />
+        </mesh>
       </group>
     );
   };
 
-  // window strip on wall opposite door
-  const win =
-    side === "S"
-      ? { px: x + w / 2, pz: z + d, sx: w * 0.55, sz: 0.08 }
-      : side === "N"
-        ? { px: x + w / 2, pz: z, sx: w * 0.55, sz: 0.08 }
-        : side === "W"
-          ? { px: x + w, pz: z + d / 2, sx: 0.08, sz: d * 0.55 }
-          : { px: x, pz: z + d / 2, sx: 0.08, sz: d * 0.55 };
+  const corners: [number, number][] = [
+    [x + 0.12, z + 0.12],
+    [x + w - 0.12, z + 0.12],
+    [x + 0.12, z + d - 0.12],
+    [x + w - 0.12, z + d - 0.12],
+  ];
 
   return (
     <group>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[x + w / 2, 0.04, z + d / 2]}
-        receiveShadow={!dimmed}
+        position={[x + w / 2, 0.045, z + d / 2]}
+        receiveShadow
         onClick={(e) => {
           e.stopPropagation();
           onPick();
         }}
       >
-        <planeGeometry args={[Math.max(0.5, w - 0.2), Math.max(0.5, d - 0.2)]} />
-        <meshStandardMaterial color={floorColor} roughness={0.78} transparent={dimmed} opacity={opacity} />
+        <planeGeometry args={[Math.max(0.5, w - 0.18), Math.max(0.5, d - 0.18)]} />
+        <meshStandardMaterial color={floorColor} roughness={0.76} />
       </mesh>
-      {!dimmed && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x + w / 2, 0.05, z + d / 2]}>
-          <planeGeometry args={[Math.max(0.4, w - 0.55), Math.max(0.4, d - 0.55)]} />
-          <meshStandardMaterial
-            color={room.kind === "classroom" ? "#dfe8f0" : floorColor}
-            roughness={0.9}
-            transparent
-            opacity={0.55}
-          />
+      {/* rug / classroom zone */}
+      {(room.kind === "classroom" || room.kind === "lab") && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x + w / 2, 0.055, z + d / 2]} receiveShadow>
+          <planeGeometry args={[Math.max(0.4, w - 0.9), Math.max(0.4, d - 0.9)]} />
+          <meshStandardMaterial color="#cfdceb" roughness={0.88} />
         </mesh>
       )}
 
@@ -411,36 +416,28 @@ function RoomMesh({
       {side === "W" ? gappedEW(x) : wallSeg(x, z + d / 2, wallT, d, "west")}
       {side === "E" ? gappedEW(x + w) : wallSeg(x + w, z + d / 2, wallT, d, "east")}
 
-      {!dimmed && room.kind !== "stairs" && room.kind !== "service" && (
-        <mesh position={[win.px, 1.85, win.pz]}>
-          <boxGeometry args={[win.sx, 1.2, win.sz]} />
-          <meshStandardMaterial color="#8ec4e0" transparent opacity={0.45} metalness={0.35} roughness={0.15} />
+      {corners.map(([cx, cz], i) => (
+        <mesh key={`post-${i}`} position={[cx, postH / 2, cz]} castShadow>
+          <boxGeometry args={[0.22, postH, 0.22]} />
+          <meshStandardMaterial color="#d8d0c4" roughness={0.8} />
         </mesh>
-      )}
+      ))}
 
-      {/* room code plaque by door */}
-      {!dimmed && (
-        <mesh
-          position={[
-            side === "E" || side === "W" ? doorX + (side === "W" ? -0.12 : 0.12) : doorX + doorW * 0.55,
-            2.15,
-            side === "N" || side === "S" ? doorZ + (side === "S" ? -0.12 : 0.12) : doorZ + doorW * 0.55,
-          ]}
+      {room.kind !== "stairs" && room.kind !== "service" && (
+        <Html
+          position={[x + w / 2, 2.2, z + d / 2]}
+          center
+          distanceFactor={active ? 15 : 28}
+          style={{ pointerEvents: "none" }}
         >
-          <boxGeometry args={[0.55, 0.28, 0.04]} />
-          <meshStandardMaterial color="#1f4d3a" roughness={0.5} />
-        </mesh>
-      )}
-
-      <RoomFurniture room={room} detailed={active && !dimmed} />
-      {active && (
-        <Html position={[x + w / 2, 3.05, z + d / 2]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
-          <div className="campus-room-label is-on">
+          <div className={`campus-room-label ${active ? "is-on" : ""}`}>
             {room.code}
-            <span>{room.nameFa}</span>
+            {active && <span>{room.nameFa}</span>}
           </div>
         </Html>
       )}
+
+      {room.kind !== "stairs" && room.kind !== "service" && <RoomFurniture room={room} />}
     </group>
   );
 }
@@ -578,19 +575,27 @@ function FloorPlate({
         </mesh>
       ))}
 
-      {corridorSlabs.map((s) => (
-        <group key={`corr-top-${s.key}`}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.06, s.z]} receiveShadow>
-            <planeGeometry args={[s.sx, s.sz]} />
-            <meshStandardMaterial color="#a39a8c" roughness={0.82} />
-          </mesh>
-          {/* corridor center stripe */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.07, s.z]} receiveShadow>
-            <planeGeometry args={[Math.max(0.35, s.sx * 0.18), Math.max(0.35, s.sz * 0.18)]} />
-            <meshStandardMaterial color="#8a8378" roughness={0.88} />
-          </mesh>
-        </group>
-      ))}
+      {corridorSlabs.map((s) => {
+        const alongX = s.sx >= s.sz;
+        return (
+          <group key={`corr-top-${s.key}`}>
+            {/* corridor floor — darker stone vs light classroom floors */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.06, s.z]} receiveShadow>
+              <planeGeometry args={[s.sx + 0.2, s.sz + 0.2]} />
+              <meshStandardMaterial color="#6e675e" roughness={0.92} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.08, s.z]} receiveShadow>
+              <planeGeometry args={[alongX ? s.sx * 0.62 : 1.35, alongX ? 1.35 : s.sz * 0.62]} />
+              <meshStandardMaterial color="#d4ccc0" roughness={0.75} />
+            </mesh>
+            {/* gold guide line down corridor */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[s.x, SLAB_T + 0.09, s.z]} receiveShadow>
+              <planeGeometry args={[alongX ? s.sx * 0.9 : 0.22, alongX ? 0.22 : s.sz * 0.9]} />
+              <meshStandardMaterial color="#c9a227" roughness={0.5} emissive="#c9a227" emissiveIntensity={0.2} />
+            </mesh>
+          </group>
+        );
+      })}
 
       {wings.slice(0, 4).map((b, i) => (
         <mesh key={`fascia-${i}`} position={[b.cx, SLAB_T + 0.75, b.minZ - 0.28]} castShadow>
@@ -615,10 +620,10 @@ function FloorPlate({
       ))}
 
       {corridorSlabs.map((s, i) =>
-        i % 2 === 0 ? (
-          <mesh key={`light-${i}`} position={[s.x, SLAB_T + 3.45, s.z]}>
-            <boxGeometry args={[Math.min(1.8, s.sx * 0.55), 0.1, 0.38]} />
-            <meshStandardMaterial color="#f2f5f7" emissive="#fff1c8" emissiveIntensity={1.25} />
+        i % 1 === 0 ? (
+          <mesh key={`light-${i}`} position={[s.x, SLAB_T + 3.55, s.z]}>
+            <boxGeometry args={[Math.min(2.0, Math.max(s.sx, s.sz) * 0.35), 0.1, 0.42]} />
+            <meshStandardMaterial color="#f2f5f7" emissive="#fff1c8" emissiveIntensity={1.4} />
           </mesh>
         ) : null,
       )}
@@ -629,7 +634,6 @@ function FloorPlate({
             key={room.id}
             room={room}
             active={room.id === targetRoomId}
-            dimmed={false}
             onPick={() => onPickRoom(room)}
           />
         ))}
