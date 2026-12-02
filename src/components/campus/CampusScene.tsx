@@ -9,6 +9,7 @@ import { CampusGround, CitySurround } from "./CampusGround";
 import { DayNightController } from "./DayNightController";
 import { Deferred } from "./Deferred";
 import { FootballPitch } from "./FootballPitch";
+import { CampusEnclosure, getCampusEnclosureBounds } from "./CampusEnclosure";
 import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
 import { ParkingLot } from "./ParkingLot";
@@ -58,62 +59,18 @@ function OutdoorPathLine() {
   );
 }
 
-function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
-  const z = maxZ - 18;
-  return (
-    <group position={[cx, 0, z]}>
-      <mesh position={[-14, 1.6, 0]} castShadow>
-        <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
-      </mesh>
-      <mesh position={[14, 1.6, 0]} castShadow>
-        <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
-      </mesh>
-      <mesh position={[-7.5, 4.0, 0]} castShadow>
-        <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[7.5, 4.0, 0]} castShadow>
-        <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 7.6, 0]} castShadow>
-        <boxGeometry args={[17, 1.4, 1.5]} />
-        <meshStandardMaterial color="#2f6b4f" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 7.6, 0.8]}>
-        <boxGeometry args={[12, 0.7, 0.1]} />
-        <meshStandardMaterial color="#f2efe6" roughness={0.55} />
-      </mesh>
-      <mesh position={[-3.6, 2.5, 0.4]} rotation={[0, 0.45, 0]} castShadow>
-        <boxGeometry args={[6.2, 4.8, 0.14]} />
-        <meshStandardMaterial color="#3d4650" metalness={0.45} roughness={0.38} />
-      </mesh>
-      <mesh position={[3.6, 2.5, 0.4]} rotation={[0, -0.45, 0]} castShadow>
-        <boxGeometry args={[6.2, 4.8, 0.14]} />
-        <meshStandardMaterial color="#3d4650" metalness={0.45} roughness={0.38} />
-      </mesh>
-      <mesh position={[0, 0.08, 5]} receiveShadow>
-        <boxGeometry args={[22, 0.18, 14]} />
-        <meshStandardMaterial color="#6a7078" roughness={0.9} />
-      </mesh>
-    </group>
-  );
-}
-
 function SceneContent({ low }: { low: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
-  const b = getCampusPlayBounds(80);
-  const cityBounds = getCampusPlayBounds(85);
+  // City fabric sits outside the campus wall
+  const cityBounds = useMemo(() => getCampusEnclosureBounds(8), []);
 
   return (
     <>
       {/* Phase 0 — interactive immediately */}
       <DayNightController low={low} />
       <CampusGround />
+      <CampusEnclosure />
       <FootballPitch />
-      <CampusGate cx={b.cx} maxZ={b.maxZ} />
       <UserMarker />
       <OutdoorPathLine />
       <CameraRig />

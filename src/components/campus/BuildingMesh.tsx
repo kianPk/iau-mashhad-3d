@@ -14,6 +14,12 @@ import { wallStyleFor } from "./facadeMaterials";
 const BAY_M = 8;
 const STONE = ["#cbb892", "#c4b49a", "#d0c0a4", "#bba889", "#cfc3ad", "#c2b190"];
 
+/** World-space point the main door should face (engineering ↔ humanities). */
+const ENTRANCE_AIM: Record<string, [number, number]> = {
+  engineering: [8.8, 5.7], // toward Humanities (north)
+  humanities: [-0.6, 127.5], // toward Engineering (south)
+};
+
 type Entrance = {
   pos: [number, number, number];
   rotY: number;
@@ -278,8 +284,23 @@ function prepBuilding(building: Building): Prep {
       ),
     );
 
-    const faceSouth = Math.max(0, nz);
-    const score = len * (1 + faceSouth * 3);
+    // Prefer entrance facing a paired building when configured
+    // (engineering ↔ humanities face each other across the north plaza).
+    const aimWorld = ENTRANCE_AIM[building.id];
+    let score = len;
+    if (aimWorld) {
+      const aimLocalX = aimWorld[0] - centroid[0];
+      const aimLocalZ = aimWorld[1] - centroid[1];
+      const al = Math.hypot(aimLocalX, aimLocalZ) || 1;
+      const axn = aimLocalX / al;
+      const azn = aimLocalZ / al;
+      // outward normal aligned with aim direction
+      const align = Math.max(0, nx * axn + nz * azn);
+      score = len * (0.35 + align * 4.5);
+    } else {
+      const faceSouth = Math.max(0, nz);
+      score = len * (1 + faceSouth * 3);
+    }
     if (len >= 5.5 && (!bestEntrance || score > bestEntrance.score)) {
       bestEntrance = { score, midX, midZ, nx, nz, rotY };
     }
