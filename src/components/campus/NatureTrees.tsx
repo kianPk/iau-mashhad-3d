@@ -490,7 +490,7 @@ export function NatureTrees({ low = false }: { low?: boolean }) {
 
     const trees: { x: number; z: number; scale: number; kind: TreeKind; rot: number; seed: number }[] = [];
     // fewer trees, much higher fidelity each
-    const count = low ? 28 : 72;
+    const count = low ? 22 : 42;
     for (let i = 0; i < count; i++) {
       const x = b.minX + 22 + rnd() * (b.w - 44);
       const z = b.minZ + 22 + rnd() * (b.d - 44);

@@ -110,28 +110,31 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
   );
 }
 
+function OutdoorEnvironment({ low }: { low: boolean }) {
+  const nightFactor = useCampusStore((s) => s.nightFactor);
+  const intensity = low
+    ? 0.32 + (1 - nightFactor) * 0.22
+    : 0.3 + (1 - nightFactor) * 0.7;
+  // Keep a single preset so HDR does not reload and freeze the camera.
+  return <Environment preset="city" environmentIntensity={intensity} />;
+}
+
 function SceneContent({ low }: { low: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
   const b = getCampusPlayBounds(80);
-  const nightFactor = useCampusStore((s) => s.nightFactor);
-  const envIntensity = low
-    ? 0.35 + (1 - nightFactor) * 0.25
-    : 0.28 + (1 - nightFactor) * 0.85;
-  const cloudOpacity = Math.max(0.08, 0.42 * (1 - nightFactor * 0.85));
 
   return (
     <>
       <DayNightController low={low} />
-      {!low && nightFactor < 0.85 && (
+      {!low && (
         <Clouds material={THREE.MeshLambertMaterial}>
-          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={cloudOpacity} speed={0.12} bounds={[90, 14, 45]} segments={28} volume={34} color="#ffffff" />
-          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={cloudOpacity * 0.8} speed={0.08} bounds={[80, 12, 40]} segments={24} volume={28} color="#eef3ff" />
-          <Cloud seed={3} position={[b.cx + 20, 110, b.cz - 90]} opacity={cloudOpacity * 0.65} speed={0.06} bounds={[70, 10, 35]} segments={20} volume={22} color="#f7faff" />
+          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.32} speed={0.1} bounds={[90, 14, 45]} segments={20} volume={28} color="#ffffff" />
+          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.24} speed={0.07} bounds={[80, 12, 40]} segments={16} volume={22} color="#eef3ff" />
         </Clouds>
       )}
 
       <Suspense fallback={null}>
-        <Environment preset={nightFactor > 0.55 ? "night" : "park"} environmentIntensity={envIntensity} />
+        <OutdoorEnvironment low={low} />
         <CampusGround />
       </Suspense>
       <Suspense fallback={null}>
@@ -166,18 +169,19 @@ export function CampusScene() {
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows
-        dpr={low ? [1, 1.5] : [1, 2]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 2200 }}
+        shadows={!low}
+        dpr={low ? [1, 1.25] : [1, 1.75]}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1800 }}
+        performance={{ min: 0.5 }}
         gl={{
-          antialias: true,
+          antialias: !low,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.35;
-          gl.shadowMap.enabled = true;
+          gl.toneMappingExposure = 1.25;
+          gl.shadowMap.enabled = !low;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
           gl.setClearColor("#7ea8c0", 1);
           scene.background = new THREE.Color("#7ea8c0");

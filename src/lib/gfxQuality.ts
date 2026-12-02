@@ -12,7 +12,7 @@ export function detectGfxQuality(): GfxQuality {
   const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   const cores = navigator.hardwareConcurrency ?? 8;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  // prefer high graphics; low only on clearly constrained devices
-  cached = saveData || cores <= 2 || mem <= 1 ? "low" : "high";
+  // Mid/low devices drop to low so camera stays responsive
+  cached = saveData || cores <= 4 || mem <= 4 ? "low" : "high";
   return cached;
 }

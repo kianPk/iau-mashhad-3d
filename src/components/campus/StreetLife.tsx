@@ -125,25 +125,17 @@ function MovingCar({
   );
 }
 
-function StreetLamp({
-  pos,
-  rot,
-  castLight,
-}: {
-  pos: [number, number];
-  rot: number;
-  castLight: boolean;
-}) {
+function StreetLamp({ pos, rot }: { pos: [number, number]; rot: number }) {
   const kit = useFacadeKit();
   const nightFactor = useCampusStore((s) => s.nightFactor);
-  const glow = 0.15 + nightFactor * 2.6;
+  const glow = 0.12 + nightFactor * 2.2;
   return (
     <group position={[pos[0], 0, pos[1]]} rotation={[0, rot, 0]}>
-      <mesh position={[0, 2.4, 0]} castShadow>
+      <mesh position={[0, 2.4, 0]}>
         <cylinderGeometry args={[0.08, 0.12, 4.8, 8]} />
         <meshStandardMaterial color="#4a4f56" metalness={0.55} roughness={0.4} />
       </mesh>
-      <mesh position={[0, 4.95, 0.35]} castShadow>
+      <mesh position={[0, 4.95, 0.35]}>
         <boxGeometry args={[0.35, 0.2, 0.7]} />
         <meshStandardMaterial map={kit.lamp} color="#2f3338" metalness={0.4} roughness={0.45} />
       </mesh>
@@ -156,15 +148,6 @@ function StreetLamp({
           toneMapped={false}
         />
       </mesh>
-      {castLight && nightFactor > 0.35 && (
-        <pointLight
-          position={[0, 4.7, 0.4]}
-          intensity={nightFactor * 3.8}
-          distance={32}
-          decay={2}
-          color="#ffd89a"
-        />
-      )}
     </group>
   );
 }
@@ -188,7 +171,7 @@ export function StreetLife() {
       const pts = road.points as [number, number][];
       const forward = buildPath(pts, road.width * 0.22);
       const reverse = buildPath([...pts].reverse(), road.width * 0.22);
-      const count = road.highway === "secondary" ? 4 : 3;
+      const count = road.highway === "secondary" ? 2 : 1;
       for (const base of [forward, reverse]) {
         if (!base) continue;
         for (let k = 0; k < count; k++) {
@@ -201,7 +184,7 @@ export function StreetLife() {
         }
       }
     }
-    return list.slice(0, 48);
+    return list.slice(0, 20);
   }, []);
 
   const lamps = useMemo(() => {
@@ -229,7 +212,7 @@ export function StreetLife() {
         });
       }
     }
-    return list.slice(0, 40);
+    return list.slice(0, 18);
   }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ]);
 
   return (
@@ -238,7 +221,7 @@ export function StreetLife() {
         <MovingCar key={`mc-${i}`} path={m.path} speed={m.speed} offset={m.offset} color={m.color} />
       ))}
       {lamps.map((l, i) => (
-        <StreetLamp key={`lamp-${i}`} pos={l.pos} rot={l.rot} castLight={i % 3 === 0} />
+        <StreetLamp key={`lamp-${i}`} pos={l.pos} rot={l.rot} />
       ))}
     </group>
   );

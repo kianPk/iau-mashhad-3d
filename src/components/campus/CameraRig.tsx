@@ -18,11 +18,14 @@ export function CameraRig({ interior }: { interior?: boolean }) {
   const goal = useRef(new THREE.Vector3());
   const goalCam = useRef(new THREE.Vector3());
   const anim = useRef(0);
+  const userDriving = useRef(false);
   const bounds = getCampusPlayBounds(90);
   const mobile = useMemo(() => detectGfxQuality() === "low", []);
 
   useEffect(() => {
     if (!cameraTarget || !controls.current) return;
+    // Don't fight the user if they are actively dragging
+    if (userDriving.current) return;
     goal.current.set(...cameraTarget);
     if (interior) {
       goalCam.current.copy(goal.current).add(new THREE.Vector3(32, 24, 38));
@@ -65,27 +68,29 @@ export function CameraRig({ interior }: { interior?: boolean }) {
 
   useFrame((_, dt) => {
     if (!controls.current) return;
+    const c = controls.current;
+    const step = Math.min(dt, 0.05);
 
-    if (anim.current > 0) {
-      anim.current = Math.max(0, anim.current - dt * 1.45);
+    if (anim.current > 0 && !userDriving.current) {
+      anim.current = Math.max(0, anim.current - step * 1.8);
       const t = 1 - anim.current;
       const ease = t * t * (3 - 2 * t);
-      camera.position.lerp(goalCam.current, 0.1 + ease * 0.14);
-      controls.current.target.lerp(goal.current, 0.12 + ease * 0.16);
+      camera.position.lerp(goalCam.current, 0.12 + ease * 0.2);
+      c.target.lerp(goal.current, 0.14 + ease * 0.22);
+      c.update();
+      return;
     }
 
     if (!interior) {
-      const t = controls.current.target;
-      const pad = 8;
-      const soft = mobile ? 0.04 : 0.1;
-      if (t.x < bounds.minX + pad) t.x += (bounds.minX + pad - t.x) * soft;
-      if (t.x > bounds.maxX - pad) t.x += (bounds.maxX - pad - t.x) * soft;
-      if (t.z < bounds.minZ + pad) t.z += (bounds.minZ + pad - t.z) * soft;
-      if (t.z > bounds.maxZ - pad) t.z += (bounds.maxZ - pad - t.z) * soft;
-      t.y = THREE.MathUtils.clamp(t.y, 0, 40);
+      const t = c.target;
+      const pad = 4;
+      // Hard clamp — soft push previously felt like a stuck camera at edges
+      t.x = THREE.MathUtils.clamp(t.x, bounds.minX + pad, bounds.maxX - pad);
+      t.z = THREE.MathUtils.clamp(t.z, bounds.minZ + pad, bounds.maxZ - pad);
+      t.y = THREE.MathUtils.clamp(t.y, 0, 48);
     }
 
-    controls.current.update();
+    c.update();
   });
 
   return (
@@ -93,17 +98,24 @@ export function CameraRig({ interior }: { interior?: boolean }) {
       ref={controls}
       makeDefault
       enableDamping
-      dampingFactor={mobile ? 0.14 : 0.08}
+      dampingFactor={mobile ? 0.18 : 0.1}
       enablePan
       screenSpacePanning
-      panSpeed={mobile ? 2.4 : 1.15}
-      rotateSpeed={mobile ? 0.7 : 0.88}
-      zoomSpeed={mobile ? 1.35 : 1.2}
-      minDistance={interior ? 12 : 18}
-      maxDistance={interior ? 220 : 420}
+      panSpeed={mobile ? 2.6 : 1.35}
+      rotateSpeed={mobile ? 0.75 : 0.95}
+      zoomSpeed={mobile ? 1.4 : 1.25}
+      minDistance={interior ? 12 : 16}
+      maxDistance={interior ? 220 : 480}
       maxPolarAngle={interior ? Math.PI * 0.49 : Math.PI * 0.495}
-      minPolarAngle={interior ? 0.1 : 0.12}
+      minPolarAngle={interior ? 0.1 : 0.1}
       target={interior ? [22, 8, 22] : [bounds.cx, 4, bounds.cz]}
+      onStart={() => {
+        userDriving.current = true;
+        anim.current = 0;
+      }}
+      onEnd={() => {
+        userDriving.current = false;
+      }}
     />
   );
 }

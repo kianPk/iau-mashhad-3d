@@ -101,7 +101,15 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
   const kit = useFacadeKit();
   const nightFactor = useCampusStore((s) => s.nightFactor);
   const { blocks, lots, shops, sidewalks } = useMemo(() => {
-    const blocks: { x: number; z: number; w: number; d: number; h: number; color: string }[] = [];
+    const blocks: {
+      x: number;
+      z: number;
+      w: number;
+      d: number;
+      h: number;
+      color: string;
+      kind: "brick" | "plaster" | "trim";
+    }[] = [];
     const lots: { x: number; z: number; w: number; d: number }[] = [];
     const shops: { x: number; z: number; w: number; d: number; h: number; kind: ShopKind; rotY: number }[] = [];
     const sidewalks: { x: number; z: number; w: number; d: number; rot: number }[] = [];
@@ -112,19 +120,28 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
     };
     const colors = ["#d8d0c4", "#cfc7ba", "#e2dcd0", "#b8b2a6", "#ddd6ca", "#c4bdb0", "#c9c2b4", "#ebe4d8"];
     const kinds: ShopKind[] = ["restaurant", "cafe", "shop", "bakery"];
+    const wallKinds: Array<"brick" | "plaster" | "trim"> = ["brick", "plaster", "trim", "brick", "plaster"];
 
-    // mid/far residential & mixed blocks
-    for (let ix = -5; ix <= 5; ix++) {
-      for (let iz = -5; iz <= 5; iz++) {
+    // mid/far residential & mixed blocks (slightly thinner grid for FPS)
+    for (let ix = -4; ix <= 4; ix++) {
+      for (let iz = -4; iz <= 4; iz++) {
         if (Math.abs(ix) < 2 && Math.abs(iz) < 2) continue;
-        const x = b.cx + ix * 88 + (rnd() - 0.5) * 14;
-        const z = b.cz + iz * 88 + (rnd() - 0.5) * 14;
+        const x = b.cx + ix * 96 + (rnd() - 0.5) * 14;
+        const z = b.cz + iz * 96 + (rnd() - 0.5) * 14;
         if (x > b.minX - 18 && x < b.maxX + 18 && z > b.minZ - 18 && z < b.maxZ + 18) continue;
         const w = 22 + rnd() * 36;
         const d = 18 + rnd() * 30;
         const h = 8 + rnd() * 24;
-        blocks.push({ x, z, w, d, h, color: colors[Math.floor(rnd() * colors.length)] });
-        if (rnd() > 0.4) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
+        blocks.push({
+          x,
+          z,
+          w,
+          d,
+          h,
+          color: colors[Math.floor(rnd() * colors.length)],
+          kind: wallKinds[Math.floor(rnd() * wallKinds.length)],
+        });
+        if (rnd() > 0.55) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
       }
     }
 
@@ -224,8 +241,23 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
       ))}
 
       {blocks.map((bl, i) => {
-        const wall = brickProps(kit, bl.color, nightFactor);
+        const wall =
+          bl.kind === "plaster"
+            ? plasterProps(kit, bl.color, nightFactor)
+            : bl.kind === "trim"
+              ? {
+                  map: kit.trimDiff,
+                  normalMap: kit.trimNor,
+                  roughnessMap: kit.trimRough,
+                  color: bl.color,
+                  roughness: 0.8,
+                  metalness: 0.04,
+                  emissive: nightFactor > 0.2 ? "#ffc878" : "#000000",
+                  emissiveIntensity: nightFactor * 0.07,
+                }
+              : brickProps(kit, bl.color, nightFactor);
         const lit = nightFactor > 0.35;
+        const rows = Math.min(4, Math.max(1, Math.floor(bl.h / 4.2)));
         return (
           <group key={i} position={[bl.x, 0, bl.z]}>
             <mesh position={[0, bl.h / 2, 0]} castShadow receiveShadow>
@@ -234,10 +266,9 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
             </mesh>
             <mesh position={[0, bl.h + 0.15, 0]}>
               <boxGeometry args={[bl.w + 0.4, 0.3, bl.d + 0.4]} />
-              <meshStandardMaterial map={kit.trimDiff} color="#8a8478" roughness={0.9} />
+              <meshStandardMaterial color="#8a8478" roughness={0.9} />
             </mesh>
-            {/* balconies on front */}
-            {Array.from({ length: Math.max(1, Math.floor(bl.h / 4.2)) }).map((_, row) => (
+            {Array.from({ length: rows }).map((_, row) => (
               <group key={row}>
                 <mesh position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
                   <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
@@ -250,10 +281,6 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
                     emissive={lit ? "#ffc070" : "#000000"}
                     emissiveIntensity={lit ? nightFactor * 0.9 : 0}
                   />
-                </mesh>
-                <mesh position={[0, 1.7 + row * 3.6, bl.d / 2 + 0.45]} castShadow>
-                  <boxGeometry args={[bl.w * 0.55, 0.12, 0.8]} />
-                  <meshStandardMaterial color="#cfc7ba" roughness={0.75} />
                 </mesh>
               </group>
             ))}

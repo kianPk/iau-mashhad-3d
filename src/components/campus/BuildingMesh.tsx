@@ -9,7 +9,7 @@ import { relativeFootprint } from "@/lib/geo";
 import { simplifyFootprint } from "@/lib/simplifyPolygon";
 import { useCampusStore } from "@/store/campusStore";
 import { getFacadeTexture, getRoofTexture } from "./facadeTexture";
-import { plasterProps, useFacadeKit } from "./facadeMaterials";
+import { useBuildingWallMaps, useFacadeKit, wallStyleFor } from "./facadeMaterials";
 
 const BAY_M = 8;
 const STONE = ["#cbb892", "#c4b49a", "#d0c0a4", "#bba889", "#cfc3ad", "#c2b190"];
@@ -418,19 +418,19 @@ export function BuildingMesh({ building }: { building: Building }) {
 
   const data = useMemo(() => prepBuilding(building), [building]);
   const seed = building.osmId || 1;
-  // Window-bay pattern as emissiveMap so plaster PBR stays the albedo at day,
-  // and lit windows punch through after dusk.
-  const windowPattern = useMemo(
+  const style = wallStyleFor(seed);
+  const canvasFacade = useMemo(
     () => getFacadeTexture(data.stone, seed % 21, data.floors),
     [data.stone, data.floors, seed],
   );
+  const wallMaps = useBuildingWallMaps(kit, style, seed, data.stone);
   const roofMap = useMemo(() => getRoofTexture(seed % 8), [seed]);
 
   const highlight = selected || hovered;
   const important = (building.priority ?? 0) >= 40;
-  const wallMat = plasterProps(kit, data.stone, nightFactor);
   const wallEmissive = highlight ? 0.1 : nightFactor * 0.55;
   const wallEmissiveColor = highlight ? "#b8922a" : nightFactor > 0.2 ? "#ffd090" : "#000000";
+  const useCanvasAlbedo = style === "canvas";
 
   const onOver = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
@@ -458,17 +458,16 @@ export function BuildingMesh({ building }: { building: Building }) {
 
       <mesh geometry={data.wallsGeom} castShadow receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
         <meshStandardMaterial
-          map={wallMat.map}
-          normalMap={wallMat.normalMap}
-          roughnessMap={wallMat.roughnessMap}
-          normalScale={wallMat.normalScale}
-          color={wallMat.color}
-          roughness={wallMat.roughness}
-          metalness={wallMat.metalness}
-          emissiveMap={windowPattern}
+          map={useCanvasAlbedo ? canvasFacade : wallMaps.map}
+          normalMap={useCanvasAlbedo ? undefined : wallMaps.normalMap}
+          roughnessMap={useCanvasAlbedo ? undefined : wallMaps.roughnessMap}
+          normalScale={wallMaps.normalScale}
+          color={useCanvasAlbedo ? "#ffffff" : wallMaps.color}
+          roughness={wallMaps.roughness}
+          metalness={wallMaps.metalness}
+          emissiveMap={useCanvasAlbedo ? undefined : canvasFacade}
           emissive={wallEmissiveColor}
           emissiveIntensity={wallEmissive}
-          side={THREE.DoubleSide}
         />
       </mesh>
 
