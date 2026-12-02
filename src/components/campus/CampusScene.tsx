@@ -2,18 +2,17 @@
 
 import { Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, Cloud, Clouds } from "@react-three/drei";
 import * as THREE from "three";
 import { BuildingMesh } from "./BuildingMesh";
 import { CameraRig } from "./CameraRig";
-import { CampusGround } from "./CampusGround";
+import { CampusGround, CitySurround } from "./CampusGround";
 import { DayNightController } from "./DayNightController";
+import { Deferred } from "./Deferred";
+import { FootballPitch } from "./FootballPitch";
 import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
 import { ParkingLot } from "./ParkingLot";
 import { NatureTrees } from "./NatureTrees";
-import { FootballPitch } from "./FootballPitch";
-import { plasterProps, useFacadeKit } from "./facadeMaterials";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
@@ -60,32 +59,25 @@ function OutdoorPathLine() {
 }
 
 function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
-  // main university gate at south edge of play area
   const z = maxZ - 18;
-  const kit = useFacadeKit();
-  const nightFactor = useCampusStore((s) => s.nightFactor);
-  const wall = plasterProps(kit, "#c4b49a", nightFactor);
   return (
     <group position={[cx, 0, z]}>
-      {/* side walls / fence stubs */}
       <mesh position={[-14, 1.6, 0]} castShadow>
         <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial {...wall} />
+        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
       </mesh>
       <mesh position={[14, 1.6, 0]} castShadow>
         <boxGeometry args={[10, 3.2, 0.45]} />
-        <meshStandardMaterial {...wall} />
+        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
       </mesh>
-      {/* pillars */}
       <mesh position={[-7.5, 4.0, 0]} castShadow>
         <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial {...wall} />
+        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
       </mesh>
       <mesh position={[7.5, 4.0, 0]} castShadow>
         <boxGeometry args={[1.8, 8.0, 1.8]} />
-        <meshStandardMaterial {...wall} />
+        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
       </mesh>
-      {/* lintel + sign */}
       <mesh position={[0, 7.6, 0]} castShadow>
         <boxGeometry args={[17, 1.4, 1.5]} />
         <meshStandardMaterial color="#2f6b4f" roughness={0.7} />
@@ -94,7 +86,6 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
         <boxGeometry args={[12, 0.7, 0.1]} />
         <meshStandardMaterial color="#f2efe6" roughness={0.55} />
       </mesh>
-      {/* open gate leaves */}
       <mesh position={[-3.6, 2.5, 0.4]} rotation={[0, 0.45, 0]} castShadow>
         <boxGeometry args={[6.2, 4.8, 0.14]} />
         <meshStandardMaterial color="#3d4650" metalness={0.45} roughness={0.38} />
@@ -111,54 +102,47 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
   );
 }
 
-function OutdoorEnvironment({ low }: { low: boolean }) {
-  const nightFactor = useCampusStore((s) => s.nightFactor);
-  const intensity = low
-    ? 0.38 + (1 - nightFactor) * 0.28
-    : 0.45 + (1 - nightFactor) * 0.75;
-  // Keep a single preset so HDR does not reload and freeze the camera.
-  return <Environment preset="city" environmentIntensity={intensity} />;
-}
-
 function SceneContent({ low }: { low: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
   const b = getCampusPlayBounds(80);
+  const cityBounds = getCampusPlayBounds(85);
 
   return (
     <>
+      {/* Phase 0 — interactive immediately */}
       <DayNightController low={low} />
-      {!low && (
-        <Clouds material={THREE.MeshLambertMaterial}>
-          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.38} speed={0.08} bounds={[90, 14, 45]} segments={18} volume={30} color="#ffffff" />
-        </Clouds>
-      )}
-
-      <Suspense fallback={null}>
-        <OutdoorEnvironment low={low} />
-        <CampusGround />
-      </Suspense>
+      <CampusGround />
       <FootballPitch />
-      <Suspense fallback={null}>
-        <Roads />
-      </Suspense>
-      <Suspense fallback={null}>
-        <StreetLife />
-      </Suspense>
-      <ParkingLot />
-      <Suspense fallback={null}>
-        <NatureTrees low={low} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <CampusGate cx={b.cx} maxZ={b.maxZ} />
-      </Suspense>
+      <CampusGate cx={b.cx} maxZ={b.maxZ} />
       <UserMarker />
       <OutdoorPathLine />
       <CameraRig />
-      <Suspense fallback={null}>
-        {list.map((building) => (
-          <BuildingMesh key={building.id} building={building} />
-        ))}
-      </Suspense>
+      {list.map((building) => (
+        <BuildingMesh key={building.id} building={building} />
+      ))}
+
+      {/* Phase 1 — roads / city after first paint */}
+      <Deferred delayMs={400}>
+        <Suspense fallback={null}>
+          <Roads />
+          <CitySurround b={cityBounds} />
+        </Suspense>
+      </Deferred>
+
+      {/* Phase 2 — traffic / parking */}
+      <Deferred delayMs={1200}>
+        <Suspense fallback={null}>
+          <StreetLife />
+          <ParkingLot />
+        </Suspense>
+      </Deferred>
+
+      {/* Phase 3 — trees last (largest GPU hit) */}
+      <Deferred delayMs={2200}>
+        <Suspense fallback={null}>
+          <NatureTrees low={low} />
+        </Suspense>
+      </Deferred>
     </>
   );
 }
@@ -170,18 +154,18 @@ export function CampusScene() {
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows
-        dpr={low ? [1, 1.35] : [1, 2]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1600 }}
+        shadows={!low}
+        dpr={low ? [1, 1.25] : [1, 1.75]}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1400 }}
         gl={{
-          antialias: true,
+          antialias: !low,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.32;
-          gl.shadowMap.enabled = true;
+          gl.toneMappingExposure = 1.28;
+          gl.shadowMap.enabled = !low;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
           gl.setClearColor("#7ea8c0", 1);
           scene.background = new THREE.Color("#7ea8c0");

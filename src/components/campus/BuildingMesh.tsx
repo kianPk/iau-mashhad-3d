@@ -9,7 +9,7 @@ import { relativeFootprint } from "@/lib/geo";
 import { simplifyFootprint } from "@/lib/simplifyPolygon";
 import { useCampusStore } from "@/store/campusStore";
 import { getFacadeTexture, getRoofTexture } from "./facadeTexture";
-import { useFacadeKit, wallMapsFor, wallStyleFor } from "./facadeMaterials";
+import { wallStyleFor } from "./facadeMaterials";
 
 const BAY_M = 8;
 const STONE = ["#cbb892", "#c4b49a", "#d0c0a4", "#bba889", "#cfc3ad", "#c2b190"];
@@ -342,7 +342,6 @@ function prepBuilding(building: Building): Prep {
 
 function EntranceDoor({ entrance }: { entrance: Entrance }) {
   const { pos, rotY } = entrance;
-  const kit = useFacadeKit();
   return (
     <group position={pos} rotation={[0, rotY, 0]}>
       {/* wide steps */}
@@ -358,7 +357,7 @@ function EntranceDoor({ entrance }: { entrance: Entrance }) {
       {/* stone portal flush with facade */}
       <mesh position={[0, 2.6, -0.05]} castShadow>
         <boxGeometry args={[6.2, 5.2, 0.55]} />
-        <meshStandardMaterial map={kit.trimDiff} color="#f2ebe0" roughness={0.7} />
+        <meshStandardMaterial color="#e8e2d6" roughness={0.7} />
       </mesh>
       <mesh position={[0, 2.45, 0.2]}>
         <boxGeometry args={[4.4, 4.6, 0.35]} />
@@ -368,11 +367,11 @@ function EntranceDoor({ entrance }: { entrance: Entrance }) {
       {/* double doors */}
       <mesh position={[-1.0, 2.0, 0.4]} castShadow>
         <boxGeometry args={[1.85, 3.7, 0.14]} />
-        <meshStandardMaterial map={kit.doors} color="#ffffff" metalness={0.22} roughness={0.38} />
+        <meshStandardMaterial color="#2f4f6e" metalness={0.22} roughness={0.38} />
       </mesh>
       <mesh position={[1.0, 2.0, 0.4]} castShadow>
         <boxGeometry args={[1.85, 3.7, 0.14]} />
-        <meshStandardMaterial map={kit.doors} color="#ffffff" metalness={0.22} roughness={0.38} />
+        <meshStandardMaterial color="#2f4f6e" metalness={0.22} roughness={0.38} />
       </mesh>
       <mesh position={[-1.0, 2.55, 0.5]}>
         <boxGeometry args={[1.35, 1.7, 0.05]} />
@@ -414,24 +413,24 @@ export function BuildingMesh({ building }: { building: Building }) {
   const nightFactor = useCampusStore((s) => s.nightFactor);
   const hoverBuilding = useCampusStore((s) => s.hoverBuilding);
   const selectBuilding = useCampusStore((s) => s.selectBuilding);
-  const kit = useFacadeKit();
 
   const data = useMemo(() => prepBuilding(building), [building]);
   const seed = building.osmId || 1;
   const style = wallStyleFor(seed);
-  const canvasFacade = useMemo(
+  // Canvas facades only — no Suspense texture stack on first paint
+  const facade = useMemo(
     () => getFacadeTexture(data.stone, seed % 21, data.floors),
     [data.stone, data.floors, seed],
   );
-  const wallMaps = wallMapsFor(kit, style, data.stone);
   const roofMap = useMemo(() => getRoofTexture(seed % 8), [seed]);
 
   const highlight = selected || hovered;
   const important = (building.priority ?? 0) >= 40;
   const cast = important || highlight;
-  const wallEmissive = highlight ? 0.1 : nightFactor * 0.55;
+  const wallEmissive = highlight ? 0.1 : nightFactor * 0.45;
   const wallEmissiveColor = highlight ? "#b8922a" : nightFactor > 0.2 ? "#ffd090" : "#000000";
-  const useCanvasAlbedo = style === "canvas";
+  const tint =
+    style === "brick" ? "#c4a090" : style === "trim" ? "#d8d0c4" : style === "plaster" ? data.stone : "#ffffff";
 
   const onOver = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
@@ -459,14 +458,10 @@ export function BuildingMesh({ building }: { building: Building }) {
 
       <mesh geometry={data.wallsGeom} castShadow={cast} receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
         <meshStandardMaterial
-          map={useCanvasAlbedo ? canvasFacade : wallMaps.map}
-          normalMap={important && !useCanvasAlbedo ? wallMaps.normalMap : undefined}
-          roughnessMap={important && !useCanvasAlbedo ? wallMaps.roughnessMap : undefined}
-          normalScale={wallMaps.normalScale}
-          color={useCanvasAlbedo ? "#ffffff" : wallMaps.color}
-          roughness={wallMaps.roughness}
-          metalness={wallMaps.metalness}
-          emissiveMap={useCanvasAlbedo ? undefined : canvasFacade}
+          map={facade}
+          color={tint}
+          roughness={0.55}
+          metalness={0.03}
           emissive={wallEmissiveColor}
           emissiveIntensity={wallEmissive}
         />

@@ -48,7 +48,7 @@ export function DayNightController({ low = false }: { low?: boolean }) {
 
   const fogNear = low ? Math.max(80, dn.fogNear * 0.75) : dn.fogNear;
   const fogFar = low ? Math.max(360, dn.fogFar * 0.75) : dn.fogFar;
-  const shadowSize = low ? 1024 : 2048;
+  const shadowSize = low ? 512 : 1024;
 
   return (
     <>

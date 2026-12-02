@@ -184,7 +184,7 @@ export function StreetLife() {
         }
       }
     }
-    return list.slice(0, 20);
+    return list.slice(0, 12);
   }, []);
 
   const lamps = useMemo(() => {
@@ -212,7 +212,7 @@ export function StreetLife() {
         });
       }
     }
-    return list.slice(0, 18);
+    return list.slice(0, 10);
   }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ]);
 
   return (

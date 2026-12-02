@@ -96,8 +96,8 @@ function Storefront({
   );
 }
 
-/** Dense urban fabric + commercial strip around campus. */
-function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
+/** Dense urban fabric + commercial strip around campus (deferred — heavy). */
+export function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
   const kit = useFacadeKit();
   const nightFactor = useCampusStore((s) => s.nightFactor);
   const { blocks, lots, shops, sidewalks } = useMemo(() => {
@@ -343,8 +343,6 @@ export function CampusGround() {
         <ringGeometry args={[Math.max(b.w, b.d) * 0.52, Math.max(b.w, b.d) * 0.72, 64]} />
         <meshStandardMaterial color="#3e434a" roughness={0.92} />
       </mesh>
-
-      <CitySurround b={b} />
 
       {/* campus green core only */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0, b.cz]} receiveShadow={shadow}>
