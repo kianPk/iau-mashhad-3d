@@ -4,12 +4,14 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import roadsJson from "../../../content/campus/roads.json";
-import { getCampusPlayBounds } from "@/lib/campusBounds";
+import { getCampusEnclosureBounds } from "./CampusEnclosure";
 import type { RoadSegment } from "@/lib/types";
 import { useCampusStore } from "@/store/campusStore";
 import { useFacadeKit } from "./facadeMaterials";
 
 const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#c9a227", "#4a6fa5"];
+
+type RoadSeg = RoadSegment & { zone?: string; closed?: boolean };
 
 export function StreetCar({ color }: { color: string }) {
   const nightFactor = useCampusStore((s) => s.nightFactor);
@@ -61,9 +63,10 @@ type PolyPath = {
   cum: number[];
   total: number;
   lane: number;
+  closed: boolean;
 };
 
-function buildPath(pts: [number, number][], lane: number): PolyPath | null {
+function buildPath(pts: [number, number][], lane: number, closed: boolean): PolyPath | null {
   if (pts.length < 2) return null;
   const cum = [0];
   let total = 0;
@@ -71,12 +74,15 @@ function buildPath(pts: [number, number][], lane: number): PolyPath | null {
     total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     cum.push(total);
   }
-  if (total < 8) return null;
-  return { pts, cum, total, lane };
+  if (total < 20) return null;
+  return { pts, cum, total, lane, closed };
 }
 
 function samplePath(path: PolyPath, dist: number): { x: number; z: number; rot: number } {
-  const d = ((dist % path.total) + path.total) % path.total;
+  // closed loops wrap; open paths clamp (caller should reverse instead of wrap)
+  const d = path.closed
+    ? ((dist % path.total) + path.total) % path.total
+    : Math.max(0, Math.min(path.total - 0.01, dist));
   let i = 0;
   while (i < path.cum.length - 2 && path.cum[i + 1] < d) i++;
   const a = path.pts[i];
@@ -108,13 +114,32 @@ function MovingCar({
 }) {
   const ref = useRef<THREE.Group>(null);
   const dist = useRef(offset);
+  const dir = useRef(1);
 
   useFrame((_, dt) => {
     if (!ref.current) return;
-    dist.current += speed * Math.min(dt, 0.05);
+    const step = speed * Math.min(dt, 0.05) * dir.current;
+    dist.current += step;
+
+    if (path.closed) {
+      // seamless loop — never teleport / vanish
+      if (dist.current >= path.total) dist.current -= path.total;
+      if (dist.current < 0) dist.current += path.total;
+    } else {
+      // open spur: turn around at ends instead of jumping
+      if (dist.current >= path.total) {
+        dist.current = path.total;
+        dir.current = -1;
+      } else if (dist.current <= 0) {
+        dist.current = 0;
+        dir.current = 1;
+      }
+    }
+
     const p = samplePath(path, dist.current);
     ref.current.position.set(p.x, 0.08, p.z);
-    ref.current.rotation.y = p.rot;
+    // face travel direction
+    ref.current.rotation.y = dir.current < 0 ? p.rot + Math.PI : p.rot;
   });
 
   const start = samplePath(path, offset);
@@ -152,12 +177,16 @@ function StreetLamp({ pos, rot }: { pos: [number, number]; rot: number }) {
   );
 }
 
-/** Moving traffic on outer streets + lamps. */
+function pointInsideEnclosure(x: number, z: number, b: ReturnType<typeof getCampusEnclosureBounds>, pad = 4) {
+  return x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad;
+}
+
+/** Moving traffic on outer streets only + lamps. */
 export function StreetLife() {
-  const bounds = getCampusPlayBounds(90);
+  const enclosure = useMemo(() => getCampusEnclosureBounds(), []);
 
   const movers = useMemo(() => {
-    const roads = roadsJson as RoadSegment[];
+    const roads = roadsJson as RoadSeg[];
     const list: { path: PolyPath; speed: number; offset: number; color: string }[] = [];
     let s = 41;
     const rnd = () => {
@@ -166,42 +195,52 @@ export function StreetLife() {
     };
 
     for (const road of roads) {
-      const zone = road.zone;
-      if (zone === "campus" || road.highway === "footway" || road.highway === "path" || road.highway === "curb") continue;
-      const pts = road.points as [number, number][];
-      const forward = buildPath(pts, road.width * 0.22);
-      const reverse = buildPath([...pts].reverse(), road.width * 0.22);
+      if (road.zone === "campus") continue;
+      if (road.highway === "footway" || road.highway === "path" || road.highway === "curb") continue;
+
+      // keep vehicle traffic strictly outside the campus wall
+      const pts = (road.points as [number, number][]).filter(
+        ([x, z]) => !pointInsideEnclosure(x, z, enclosure, 2),
+      );
+      if (pts.length < 2) continue;
+
+      const closed =
+        road.closed === true ||
+        Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 4;
+
+      const forward = buildPath(pts, road.width * 0.22, closed);
+      const reverse = buildPath([...pts].reverse(), -road.width * 0.22, closed);
       const count = road.highway === "secondary" ? 2 : 1;
+
       for (const base of [forward, reverse]) {
         if (!base) continue;
         for (let k = 0; k < count; k++) {
           list.push({
             path: base,
-            speed: 9 + rnd() * 7,
-            offset: (base.total * (k + rnd() * 0.4)) / count,
+            speed: 8 + rnd() * 6,
+            offset: (base.total * (k + 0.15 + rnd() * 0.35)) / Math.max(count, 1),
             color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
           });
         }
       }
     }
-    return list.slice(0, 12);
-  }, []);
+    return list.slice(0, 16);
+  }, [enclosure]);
 
   const lamps = useMemo(() => {
-    const roads = roadsJson as RoadSegment[];
+    const roads = roadsJson as RoadSeg[];
     const list: { pos: [number, number]; rot: number }[] = [];
     for (const road of roads) {
-      if (road.width < 6) continue;
+      if (road.zone === "campus" || road.width < 6) continue;
       const pts = road.points as [number, number][];
-      for (let i = 0; i < pts.length - 1; i += 1) {
+      for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i];
         const b = pts[i + 1];
+        if (pointInsideEnclosure(a[0], a[1], enclosure) || pointInsideEnclosure(b[0], b[1], enclosure)) continue;
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (len < 16) continue;
-        const t = 0.5;
-        const x = a[0] + (b[0] - a[0]) * t;
-        const z = a[1] + (b[1] - a[1]) * t;
-        if (x < bounds.minX - 30 || x > bounds.maxX + 30 || z < bounds.minZ - 30 || z > bounds.maxZ + 30) continue;
+        if (len < 18) continue;
+        const x = (a[0] + b[0]) / 2;
+        const z = (a[1] + b[1]) / 2;
         const dx = b[0] - a[0];
         const dz = b[1] - a[1];
         const nl = Math.hypot(dx, dz) || 1;
@@ -212,8 +251,8 @@ export function StreetLife() {
         });
       }
     }
-    return list.slice(0, 10);
-  }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ]);
+    return list.slice(0, 14);
+  }, [enclosure]);
 
   return (
     <group>

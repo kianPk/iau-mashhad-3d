@@ -85,6 +85,8 @@ export type RoadSegment = {
   highway: string;
   /** outer = street outside campus; campus = pedestrian walkway inside */
   zone?: "outer" | "campus";
+  /** Closed loop — cars wrap seamlessly instead of teleporting */
+  closed?: boolean;
   width: number;
   points: Vec2[];
 };

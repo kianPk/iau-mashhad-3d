@@ -7,6 +7,7 @@ import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import type { RoadSegment } from "@/lib/types";
 import { getAsphaltEnvTexture, getPlazaTexture } from "./envTextures";
+import { getCampusEnclosureBounds } from "./CampusEnclosure";
 
 type Zone = "outer" | "campus";
 
@@ -14,6 +15,18 @@ function zoneOf(r: RoadSegment & { zone?: string }): Zone {
   if (r.zone === "outer" || r.zone === "campus") return r.zone;
   if (r.highway === "footway" || r.highway === "path" || r.highway === "curb") return "campus";
   return "outer";
+}
+
+function insideWall(x: number, z: number, b: ReturnType<typeof getCampusEnclosureBounds>, pad = 1) {
+  return x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad;
+}
+
+/** Drop any vehicle-road points that leak inside the campus wall. */
+function clipOuterPoints(
+  points: [number, number][],
+  wall: ReturnType<typeof getCampusEnclosureBounds>,
+): [number, number][] {
+  return points.filter(([x, z]) => !insideWall(x, z, wall, 2));
 }
 
 function segmentMeshes(
@@ -162,6 +175,7 @@ function segmentMeshes(
 export function Roads() {
   const low = useMemo(() => detectGfxQuality() === "low", []);
   const bounds = getCampusPlayBounds(low ? 90 : 120);
+  const wall = useMemo(() => getCampusEnclosureBounds(), []);
   const asphalt = useMemo(() => {
     const t = getAsphaltEnvTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -182,21 +196,34 @@ export function Roads() {
     const pad = low ? 40 : 100;
     return list
       .map((r) => {
-        // skip tiny curb/path clutter on phones
         if (low && (r.highway === "curb" || (r.width ?? 0) < 2.5)) return null;
-        const pts = (r.points as [number, number][]).filter(
-          (p) => p[0] >= bounds.minX - pad && p[0] <= bounds.maxX + pad && p[1] >= bounds.minZ - pad && p[1] <= bounds.maxZ + pad,
+        const z = zoneOf(r);
+        let pts = (r.points as [number, number][]).filter(
+          (p) =>
+            p[0] >= bounds.minX - pad &&
+            p[0] <= bounds.maxX + pad &&
+            p[1] >= bounds.minZ - pad &&
+            p[1] <= bounds.maxZ + pad,
         );
+        // vehicle asphalt never crosses into the walled campus
+        if (z === "outer") {
+          pts = clipOuterPoints(pts, wall);
+        } else {
+          // pedestrian paths stay inside / near campus green — drop wall-crossing stubs
+          pts = pts.filter(([x, zz]) => insideWall(x, zz, wall, 8));
+        }
         if (pts.length < 2) return null;
-        return { ...r, points: pts };
+        return { ...r, points: pts, zone: z };
       })
       .filter(Boolean) as (RoadSegment & { zone?: string })[];
-  }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ, low]);
+  }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ, low, wall]);
 
   return (
     <group>
       {roads.map((r) => {
         const z = zoneOf(r);
+        // inside campus: only footways (no car streets)
+        if (z === "campus" && r.highway !== "footway" && r.highway !== "path") return null;
         const kind: "main" | "service" | "foot" =
           z === "campus" || r.highway === "footway"
             ? "foot"

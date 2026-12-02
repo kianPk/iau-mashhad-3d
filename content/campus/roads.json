@@ -1,100 +1,132 @@
 [
   {
-    "id": "outer-south",
+    "id": "ring-outer",
+    "highway": "secondary",
+    "width": 12,
+    "zone": "outer",
+    "closed": true,
+    "points": [
+      [-128, 242],
+      [65, 242],
+      [258, 242],
+      [258, 90],
+      [258, -60],
+      [65, -60],
+      [-128, -60],
+      [-128, 90],
+      [-128, 242]
+    ]
+  },
+  {
+    "id": "yousefi-blvd",
     "highway": "secondary",
     "width": 11,
     "zone": "outer",
-    "points": [[-180, 210], [-60, 215], [40, 220], [140, 215], [220, 205]]
+    "closed": true,
+    "points": [
+      [-128, 258],
+      [20, 258],
+      [65, 258],
+      [120, 258],
+      [180, 255],
+      [258, 252],
+      [258, 242],
+      [180, 242],
+      [65, 242],
+      [-128, 242],
+      [-128, 258]
+    ]
   },
   {
-    "id": "outer-east",
+    "id": "emamiyeh-east",
     "highway": "secondary",
     "width": 10,
     "zone": "outer",
-    "points": [[200, -40], [210, 40], [220, 120], [220, 205]]
+    "closed": true,
+    "points": [
+      [258, -40],
+      [272, -40],
+      [272, 90],
+      [272, 200],
+      [272, 260],
+      [258, 260],
+      [258, 200],
+      [258, 90],
+      [258, -40]
+    ]
   },
   {
-    "id": "outer-west",
-    "highway": "secondary",
-    "width": 10,
-    "zone": "outer",
-    "points": [[-190, -30], [-185, 50], [-180, 130], [-180, 210]]
-  },
-  {
-    "id": "outer-north",
+    "id": "tehranchi-alley",
     "highway": "residential",
     "width": 8,
     "zone": "outer",
-    "points": [[-190, -30], [-80, -45], [40, -50], [140, -45], [200, -40]]
+    "closed": true,
+    "points": [
+      [70, 242],
+      [78, 250],
+      [85, 265],
+      [95, 278],
+      [110, 278],
+      [110, 265],
+      [95, 252],
+      [85, 242],
+      [70, 242]
+    ]
   },
   {
-    "id": "approach-gate",
+    "id": "gate-approach",
     "highway": "secondary",
     "width": 9,
     "zone": "outer",
-    "points": [[20, 250], [15, 230], [10, 210]]
+    "closed": true,
+    "points": [
+      [50, 270],
+      [65, 258],
+      [80, 270],
+      [65, 282],
+      [50, 270]
+    ]
   },
   {
     "id": "campus-spine",
     "highway": "footway",
     "width": 5.5,
     "zone": "campus",
-    "points": [[0, 180], [0, 120], [0, 60], [0, 10], [0, -40]]
+    "points": [[65, 180], [65, 120], [65, 60], [65, 20]]
   },
   {
     "id": "campus-ew-main",
     "highway": "footway",
     "width": 5,
     "zone": "campus",
-    "points": [[-120, 80], [-60, 85], [0, 90], [60, 85], [120, 75]]
+    "points": [[-40, 90], [20, 95], [65, 98], [110, 92], [150, 85]]
   },
   {
     "id": "campus-ew-south",
     "highway": "footway",
     "width": 4.5,
     "zone": "campus",
-    "points": [[-90, 150], [-30, 155], [30, 158], [90, 150]]
+    "points": [[-20, 160], [30, 165], [65, 168], [110, 160]]
   },
   {
     "id": "campus-to-eng",
     "highway": "footway",
     "width": 4.2,
     "zone": "campus",
-    "points": [[0, 120], [-40, 130], [-55, 145], [-50, 165]]
+    "points": [[65, 120], [40, 130], [20, 145], [45, 155]]
   },
   {
     "id": "campus-to-hum",
     "highway": "footway",
     "width": 4.2,
     "zone": "campus",
-    "points": [[0, 40], [30, 25], [50, 15]]
-  },
-  {
-    "id": "campus-to-arch",
-    "highway": "footway",
-    "width": 4,
-    "zone": "campus",
-    "points": [[-40, 90], [-70, 100], [-90, 120]]
-  },
-  {
-    "id": "campus-to-law",
-    "highway": "footway",
-    "width": 4,
-    "zone": "campus",
-    "points": [[40, 100], [70, 140], [90, 200]]
-  },
-  {
-    "id": "campus-loop",
-    "highway": "footway",
-    "width": 3.8,
-    "zone": "campus",
-    "points": [[-70, 40], [-70, 100], [-40, 140], [20, 150], [70, 120], [70, 50], [20, 20], [-40, 20], [-70, 40]]
+    "points": [[65, 60], [90, 40], [110, 25]]
   },
   {
     "id": "campus-plaza-ring",
     "highway": "footway",
     "width": 4,
     "zone": "campus",
-    "points": [[-25, 70], [0, 95], [25, 70], [0, 45], [-25, 70]]
+    "points": [[40, 85], [65, 105], [90, 85], [65, 65], [40, 85]]
   }
 ]
