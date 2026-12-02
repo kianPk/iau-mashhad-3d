@@ -83,16 +83,15 @@ export function CampusEnclosure() {
 
   const pillars = useMemo(() => {
     const list: [number, number][] = [];
-    const step = 22;
-    for (let x = b.minX + 8; x < b.maxX - 8; x += step) {
+    const step = 36;
+    for (let x = b.minX + 12; x < b.maxX - 12; x += step) {
       list.push([x, b.minZ]);
-      if (Math.abs(x - b.cx) > gh + 6) list.push([x, b.maxZ]);
+      if (Math.abs(x - b.cx) > gh + 8) list.push([x, b.maxZ]);
     }
-    for (let z = b.minZ + 8; z < b.maxZ - 8; z += step) {
+    for (let z = b.minZ + 12; z < b.maxZ - 12; z += step) {
       list.push([b.minX, z]);
       list.push([b.maxX, z]);
     }
-    // gate pillars
     list.push([b.cx - gh, b.maxZ], [b.cx + gh, b.maxZ]);
     return list;
   }, [b.cx, b.maxX, b.maxZ, b.minX, b.minZ, gh]);

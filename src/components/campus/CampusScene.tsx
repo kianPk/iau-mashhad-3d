@@ -1,22 +1,45 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
-import { BuildingMesh } from "./BuildingMesh";
 import { CameraRig } from "./CameraRig";
-import { CampusGround, CitySurround } from "./CampusGround";
 import { DayNightController } from "./DayNightController";
 import { Deferred } from "./Deferred";
-import { FootballPitch } from "./FootballPitch";
-import { CampusEnclosure, getCampusEnclosureBounds } from "./CampusEnclosure";
-import { Roads } from "./Roads";
-import { StreetLife } from "./StreetLife";
-import { ParkingLot } from "./ParkingLot";
-import { NatureTrees } from "./NatureTrees";
+import { ProgressiveBuildings } from "./ProgressiveBuildings";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
+
+// Code-split heavy layers so the first JS parse stays small
+const CampusGround = lazy(() => import("./CampusGround").then((m) => ({ default: m.CampusGround })));
+const CitySurround = lazy(() => import("./CampusGround").then((m) => ({ default: m.CitySurround })));
+const CampusEnclosure = lazy(() => import("./CampusEnclosure").then((m) => ({ default: m.CampusEnclosure })));
+const FootballPitch = lazy(() => import("./FootballPitch").then((m) => ({ default: m.FootballPitch })));
+const Roads = lazy(() => import("./Roads").then((m) => ({ default: m.Roads })));
+const StreetLife = lazy(() => import("./StreetLife").then((m) => ({ default: m.StreetLife })));
+const ParkingLot = lazy(() => import("./ParkingLot").then((m) => ({ default: m.ParkingLot })));
+const NatureTrees = lazy(() => import("./NatureTrees").then((m) => ({ default: m.NatureTrees })));
+
+function BootGround() {
+  const b = getCampusPlayBounds(80);
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.25, b.cz]}>
+        <planeGeometry args={[b.w + 500, b.d + 500]} />
+        <meshStandardMaterial color="#5a6068" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0, b.cz]} receiveShadow>
+        <planeGeometry args={[b.w + 30, b.d + 30]} />
+        <meshStandardMaterial color="#4a7d4e" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0.08, b.cz]} receiveShadow>
+        <circleGeometry args={[Math.min(b.w, b.d) * 0.12, 24]} />
+        <meshStandardMaterial color="#d8d0c4" roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
 
 function UserMarker() {
   const userLocal = useCampusStore((s) => s.userLocal);
@@ -24,16 +47,12 @@ function UserMarker() {
   return (
     <group position={[userLocal[0], 0, userLocal[1]]}>
       <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.4, 24]} />
+        <circleGeometry args={[2.4, 16]} />
         <meshBasicMaterial color="#2f7dff" transparent opacity={0.28} depthWrite={false} />
       </mesh>
       <mesh position={[0, 1.2, 0]}>
-        <sphereGeometry args={[0.7, 16, 12]} />
+        <sphereGeometry args={[0.7, 12, 10]} />
         <meshStandardMaterial color="#2f7dff" emissive="#1a5ad0" emissiveIntensity={0.65} />
-      </mesh>
-      <mesh position={[0, 2.4, 0]}>
-        <coneGeometry args={[0.35, 1.1, 10]} />
-        <meshStandardMaterial color="#ffffff" />
       </mesh>
     </group>
   );
@@ -46,7 +65,7 @@ function OutdoorPathLine() {
     try {
       const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.45, z));
       const curve = new THREE.CatmullRomCurve3(pts);
-      return new THREE.TubeGeometry(curve, Math.max(24, pts.length * 6), 0.55, 8, false);
+      return new THREE.TubeGeometry(curve, Math.max(16, pts.length * 4), 0.55, 6, false);
     } catch {
       return null;
     }
@@ -59,47 +78,53 @@ function OutdoorPathLine() {
   );
 }
 
-function SceneContent({ low }: { low: boolean }) {
+function SceneContent({ low, enrich }: { low: boolean; enrich: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
-  // City fabric sits outside the campus wall
-  const cityBounds = useMemo(() => getCampusEnclosureBounds(8), []);
+  const cityBounds = useMemo(() => {
+    const b = getCampusPlayBounds(40);
+    return { ...b, minX: b.minX - 40, maxX: b.maxX + 40, minZ: b.minZ - 40, maxZ: b.maxZ + 40, w: b.w + 80, d: b.d + 80 };
+  }, []);
 
   return (
     <>
-      {/* Phase 0 — interactive immediately */}
-      <DayNightController low={low} />
-      <CampusGround />
-      <CampusEnclosure />
-      <FootballPitch />
+      <DayNightController low={low || !enrich} />
+      <BootGround />
+      <CameraRig />
       <UserMarker />
       <OutdoorPathLine />
-      <CameraRig />
-      {list.map((building) => (
-        <BuildingMesh key={building.id} building={building} />
-      ))}
+      <ProgressiveBuildings buildings={list} />
 
-      {/* Phase 1 — roads / city after first paint */}
-      <Deferred delayMs={400}>
-        <Suspense fallback={null}>
-          <Roads />
-          <CitySurround b={cityBounds} />
-        </Suspense>
-      </Deferred>
+      {enrich && (
+        <>
+          <Deferred delayMs={200}>
+            <Suspense fallback={null}>
+              <CampusGround />
+              <CampusEnclosure />
+              <FootballPitch />
+            </Suspense>
+          </Deferred>
 
-      {/* Phase 2 — traffic / parking */}
-      <Deferred delayMs={1200}>
-        <Suspense fallback={null}>
-          <StreetLife />
-          <ParkingLot />
-        </Suspense>
-      </Deferred>
+          <Deferred delayMs={900}>
+            <Suspense fallback={null}>
+              <Roads />
+              <CitySurround b={cityBounds} />
+            </Suspense>
+          </Deferred>
 
-      {/* Phase 3 — trees last (largest GPU hit) */}
-      <Deferred delayMs={2200}>
-        <Suspense fallback={null}>
-          <NatureTrees low={low} />
-        </Suspense>
-      </Deferred>
+          <Deferred delayMs={1800}>
+            <Suspense fallback={null}>
+              <StreetLife />
+              <ParkingLot />
+            </Suspense>
+          </Deferred>
+
+          <Deferred delayMs={2800}>
+            <Suspense fallback={null}>
+              <NatureTrees low={low} />
+            </Suspense>
+          </Deferred>
+        </>
+      )}
     </>
   );
 }
@@ -107,29 +132,56 @@ function SceneContent({ low }: { low: boolean }) {
 export function CampusScene() {
   const b = getCampusPlayBounds(80);
   const low = useMemo(() => detectGfxQuality() === "low", []);
+  const [enrich, setEnrich] = useState(false);
+  const [hiDpr, setHiDpr] = useState(false);
+
+  // Let the first frame + camera input land before any heavy work.
+  useEffect(() => {
+    let idle = 0;
+    const t = window.setTimeout(() => {
+      const go = () => {
+        setEnrich(true);
+        window.setTimeout(() => setHiDpr(true), 1200);
+      };
+      if ("requestIdleCallback" in window) {
+        idle = (window as Window & { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback(
+          go,
+          { timeout: 600 },
+        );
+      } else {
+        go();
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(t);
+      if (idle && "cancelIdleCallback" in window) {
+        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idle);
+      }
+    };
+  }, []);
 
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows={!low}
-        dpr={low ? [1, 1.25] : [1, 1.75]}
+        shadows={enrich && !low}
+        dpr={low ? 1 : hiDpr ? [1, 1.75] : 1}
         camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1400 }}
         gl={{
-          antialias: !low,
+          antialias: enrich && !low,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
+          stencil: false,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.28;
-          gl.shadowMap.enabled = !low;
-          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          gl.toneMappingExposure = 1.25;
+          gl.shadowMap.enabled = false;
           gl.setClearColor("#7ea8c0", 1);
           scene.background = new THREE.Color("#7ea8c0");
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >
-        <SceneContent low={low} />
+        <SceneContent low={low} enrich={enrich} />
       </Canvas>
     </div>
   );

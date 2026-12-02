@@ -11,13 +11,13 @@ function hexToRgb(hex: string) {
 /** Tileable bay: stone wall + window grid. floors = visual storeys. */
 export function getFacadeTexture(color = "#c9b89a", seed = 1, floors = 5) {
   const fl = Math.max(2, Math.min(8, floors));
-  const key = `v10-${color}-${seed}-${fl}`;
+  const key = `v11-${color}-${seed}-${fl}`;
   const hit = cache.get(key);
   if (hit) return hit;
 
   const { r, g, b } = hexToRgb(color);
-  const W = 256;
-  const H = 512;
+  const W = 128;
+  const H = 256;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -87,11 +87,12 @@ export function getFacadeTexture(color = "#c9b89a", seed = 1, floors = 5) {
   ctx.fillStyle = `rgb(${Math.max(0, r - 30)},${Math.max(0, g - 26)},${Math.max(0, b - 20)})`;
   ctx.fillRect(0, H - bot, W, bot);
   for (let c = 0; c < 2; c++) {
-    const x = 18 + c * 112;
+    const ww = W * 0.38;
+    const x = W * 0.1 + c * (ww + W * 0.04);
     ctx.fillStyle = "#efe9dc";
-    ctx.fillRect(x - 3, H - bot + 12, 100, bot - 28);
+    ctx.fillRect(x - 2, H - bot + 8, ww + 4, bot - 16);
     ctx.fillStyle = "#5a8aaa";
-    ctx.fillRect(x, H - bot + 16, 94, bot - 36);
+    ctx.fillRect(x, H - bot + 10, ww, bot - 20);
   }
 
   ctx.fillStyle = "#ece7db";
@@ -103,18 +104,18 @@ export function getFacadeTexture(color = "#c9b89a", seed = 1, floors = 5) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.anisotropy = 16;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   cache.set(key, tex);
   return tex;
 }
 
 export function getRoofTexture(seed = 1) {
-  const key = `roof-v6-${seed}`;
+  const key = `roof-v7-${seed}`;
   const hit = cache.get(key);
   if (hit) return hit;
 
-  const S = 256;
+  const S = 64;
   const canvas = document.createElement("canvas");
   canvas.width = S;
   canvas.height = S;
@@ -137,24 +138,24 @@ export function getRoofTexture(seed = 1) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 12;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   cache.set(key, tex);
   return tex;
 }
 
 export function getAsphaltTexture() {
-  const key = "asphalt-v2";
+  const key = "asphalt-v3";
   const hit = cache.get(key);
   if (hit) return hit;
-  const S = 256;
+  const S = 64;
   const canvas = document.createElement("canvas");
   canvas.width = S;
   canvas.height = S;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#3e434a";
   ctx.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4000; i++) {
+  for (let i = 0; i < 120; i++) {
     const v = 50 + (i % 30);
     ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.5)`;
     ctx.fillRect((i * 47) % S, (i * 91) % S, 2, 1);
@@ -162,7 +163,7 @@ export function getAsphaltTexture() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   cache.set(key, tex);
   return tex;

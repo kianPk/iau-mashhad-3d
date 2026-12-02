@@ -195,10 +195,10 @@ export function FootballPitch() {
     const list: [number, number][] = [];
     const hw = width / 2 + 2.2;
     const hl = length / 2 + 2.2;
-    for (let i = -hw; i <= hw; i += 3.2) {
+    for (let i = -hw; i <= hw; i += 6.5) {
       list.push([i, -hl], [i, hl]);
     }
-    for (let i = -hl + 3.2; i < hl; i += 3.2) {
+    for (let i = -hl + 6.5; i < hl; i += 6.5) {
       list.push([-hw, i], [hw, i]);
     }
     return list;
