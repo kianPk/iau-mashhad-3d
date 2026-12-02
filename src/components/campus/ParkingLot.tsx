@@ -115,7 +115,7 @@ const LOTS: LotSpec[] = [
     d: 100,
     rows: 6,
     cols: 24,
-    fill: 0.74,
+    fill: 0.55,
     seed: 91,
     gateClear: { row0: 0, row1: 1, col0: 10 },
   },
@@ -128,7 +128,7 @@ const LOTS: LotSpec[] = [
     d: 95,
     rows: 5,
     cols: 16,
-    fill: 0.68,
+    fill: 0.48,
     seed: 47,
   },
 ];

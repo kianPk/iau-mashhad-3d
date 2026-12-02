@@ -48,7 +48,7 @@ export function DayNightController({ low = false }: { low?: boolean }) {
 
   const fogNear = low ? Math.max(80, dn.fogNear * 0.75) : dn.fogNear;
   const fogFar = low ? Math.max(360, dn.fogFar * 0.75) : dn.fogFar;
-  const shadowSize = low ? 512 : 2048;
+  const shadowSize = low ? 1024 : 2048;
 
   return (
     <>
@@ -73,16 +73,16 @@ export function DayNightController({ low = false }: { low?: boolean }) {
         ]}
       />
       <directionalLight
-        castShadow={!low}
+        castShadow
         position={dn.sunPosition}
-        intensity={dn.sunIntensity}
+        intensity={dn.sunIntensity * (low ? 0.9 : 1.05)}
         color={dn.isNight ? "#6a7fa0" : "#fff2dc"}
         shadow-mapSize={[shadowSize, shadowSize]}
-        shadow-camera-far={700}
-        shadow-camera-left={-220}
-        shadow-camera-right={220}
-        shadow-camera-top={220}
-        shadow-camera-bottom={-220}
+        shadow-camera-far={620}
+        shadow-camera-left={-200}
+        shadow-camera-right={200}
+        shadow-camera-top={200}
+        shadow-camera-bottom={-200}
         shadow-bias={-0.00015}
         shadow-normalBias={0.028}
       />

@@ -428,6 +428,7 @@ export function BuildingMesh({ building }: { building: Building }) {
 
   const highlight = selected || hovered;
   const important = (building.priority ?? 0) >= 40;
+  const cast = important || highlight;
   const wallEmissive = highlight ? 0.1 : nightFactor * 0.55;
   const wallEmissiveColor = highlight ? "#b8922a" : nightFactor > 0.2 ? "#ffd090" : "#000000";
   const useCanvasAlbedo = style === "canvas";
@@ -448,7 +449,7 @@ export function BuildingMesh({ building }: { building: Building }) {
 
   return (
     <group position={[data.centroid[0], 0, data.centroid[1]]}>
-      <mesh geometry={data.plinthGeom} castShadow receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+      <mesh geometry={data.plinthGeom} castShadow={cast} receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
         <meshStandardMaterial color="#5a544a" roughness={0.95} />
       </mesh>
 
@@ -456,11 +457,11 @@ export function BuildingMesh({ building }: { building: Building }) {
         <meshStandardMaterial color="#6a655c" roughness={0.95} />
       </mesh>
 
-      <mesh geometry={data.wallsGeom} castShadow receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+      <mesh geometry={data.wallsGeom} castShadow={cast} receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
         <meshStandardMaterial
           map={useCanvasAlbedo ? canvasFacade : wallMaps.map}
-          normalMap={useCanvasAlbedo ? undefined : wallMaps.normalMap}
-          roughnessMap={useCanvasAlbedo ? undefined : wallMaps.roughnessMap}
+          normalMap={important && !useCanvasAlbedo ? wallMaps.normalMap : undefined}
+          roughnessMap={important && !useCanvasAlbedo ? wallMaps.roughnessMap : undefined}
           normalScale={wallMaps.normalScale}
           color={useCanvasAlbedo ? "#ffffff" : wallMaps.color}
           roughness={wallMaps.roughness}
@@ -471,7 +472,7 @@ export function BuildingMesh({ building }: { building: Building }) {
         />
       </mesh>
 
-      <mesh geometry={data.roofGeom} castShadow receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+      <mesh geometry={data.roofGeom} castShadow={cast} receiveShadow onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
         <meshStandardMaterial
           map={roofMap}
           color="#b0aaa0"
@@ -481,12 +482,12 @@ export function BuildingMesh({ building }: { building: Building }) {
         />
       </mesh>
 
-      <mesh geometry={data.parapetGeom} castShadow>
+      <mesh geometry={data.parapetGeom} castShadow={cast}>
         <meshStandardMaterial color="#9a9184" roughness={0.8} />
       </mesh>
 
       {data.roofEquip.map((p) => (
-        <mesh key={p.key} position={p.pos} castShadow>
+        <mesh key={p.key} position={p.pos} castShadow={cast}>
           <boxGeometry args={p.size} />
           <meshStandardMaterial color={p.color} metalness={0.4} roughness={0.42} />
         </mesh>

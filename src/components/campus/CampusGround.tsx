@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
-import { brickProps, plasterProps, useFacadeKit } from "./facadeMaterials";
+import { plasterProps, useFacadeKit } from "./facadeMaterials";
 import { getAsphaltEnvTexture, getDirtPathTexture, getGrassTexture, getPlazaTexture } from "./envTextures";
 
 type ShopKind = "restaurant" | "cafe" | "shop" | "bakery";
@@ -122,16 +122,17 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
     const kinds: ShopKind[] = ["restaurant", "cafe", "shop", "bakery"];
     const wallKinds: Array<"brick" | "plaster" | "trim"> = ["brick", "plaster", "trim", "brick", "plaster"];
 
-    // mid/far residential & mixed blocks (slightly thinner grid for FPS)
-    for (let ix = -4; ix <= 4; ix++) {
-      for (let iz = -4; iz <= 4; iz++) {
+    // mid/far residential — sparse ring for FPS, still reads as city
+    for (let ix = -3; ix <= 3; ix++) {
+      for (let iz = -3; iz <= 3; iz++) {
         if (Math.abs(ix) < 2 && Math.abs(iz) < 2) continue;
-        const x = b.cx + ix * 96 + (rnd() - 0.5) * 14;
-        const z = b.cz + iz * 96 + (rnd() - 0.5) * 14;
+        if (rnd() < 0.22) continue;
+        const x = b.cx + ix * 110 + (rnd() - 0.5) * 16;
+        const z = b.cz + iz * 110 + (rnd() - 0.5) * 16;
         if (x > b.minX - 18 && x < b.maxX + 18 && z > b.minZ - 18 && z < b.maxZ + 18) continue;
-        const w = 22 + rnd() * 36;
-        const d = 18 + rnd() * 30;
-        const h = 8 + rnd() * 24;
+        const w = 24 + rnd() * 34;
+        const d = 18 + rnd() * 28;
+        const h = 9 + rnd() * 22;
         blocks.push({
           x,
           z,
@@ -141,7 +142,7 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
           color: colors[Math.floor(rnd() * colors.length)],
           kind: wallKinds[Math.floor(rnd() * wallKinds.length)],
         });
-        if (rnd() > 0.55) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
+        if (rnd() > 0.7) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
       }
     }
 
@@ -241,48 +242,39 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
       ))}
 
       {blocks.map((bl, i) => {
-        const wall =
-          bl.kind === "plaster"
-            ? plasterProps(kit, bl.color, nightFactor)
-            : bl.kind === "trim"
-              ? {
-                  map: kit.trimDiff,
-                  normalMap: kit.trimNor,
-                  roughnessMap: kit.trimRough,
-                  color: bl.color,
-                  roughness: 0.8,
-                  metalness: 0.04,
-                  emissive: nightFactor > 0.2 ? "#ffc878" : "#000000",
-                  emissiveIntensity: nightFactor * 0.07,
-                }
-              : brickProps(kit, bl.color, nightFactor);
+        const map =
+          bl.kind === "plaster" ? kit.plasterDiff : bl.kind === "trim" ? kit.trimDiff : kit.brickDiff;
         const lit = nightFactor > 0.35;
-        const rows = Math.min(4, Math.max(1, Math.floor(bl.h / 4.2)));
+        const rows = Math.min(3, Math.max(1, Math.floor(bl.h / 4.5)));
         return (
           <group key={i} position={[bl.x, 0, bl.z]}>
-            <mesh position={[0, bl.h / 2, 0]} castShadow receiveShadow>
+            <mesh position={[0, bl.h / 2, 0]} receiveShadow>
               <boxGeometry args={[bl.w, bl.h, bl.d]} />
-              <meshStandardMaterial {...wall} />
+              <meshStandardMaterial
+                map={map}
+                color={bl.color}
+                roughness={0.86}
+                metalness={0.02}
+                emissive={lit ? "#ffc878" : "#000000"}
+                emissiveIntensity={lit ? nightFactor * 0.06 : 0}
+              />
             </mesh>
             <mesh position={[0, bl.h + 0.15, 0]}>
               <boxGeometry args={[bl.w + 0.4, 0.3, bl.d + 0.4]} />
               <meshStandardMaterial color="#8a8478" roughness={0.9} />
             </mesh>
             {Array.from({ length: rows }).map((_, row) => (
-              <group key={row}>
-                <mesh position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
-                  <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
-                  <meshStandardMaterial
-                    color={lit ? "#ffd8a0" : "#6aa8c8"}
-                    transparent
-                    opacity={lit ? 0.72 : 0.48}
-                    metalness={0.35}
-                    roughness={0.18}
-                    emissive={lit ? "#ffc070" : "#000000"}
-                    emissiveIntensity={lit ? nightFactor * 0.9 : 0}
-                  />
-                </mesh>
-              </group>
+              <mesh key={row} position={[0, 2.2 + row * 3.6, bl.d / 2 + 0.04]}>
+                <boxGeometry args={[bl.w * 0.78, 1.1, 0.07]} />
+                <meshStandardMaterial
+                  color={lit ? "#ffd8a0" : "#6aa8c8"}
+                  transparent
+                  opacity={lit ? 0.7 : 0.45}
+                  roughness={0.2}
+                  emissive={lit ? "#ffc070" : "#000000"}
+                  emissiveIntensity={lit ? nightFactor * 0.85 : 0}
+                />
+              </mesh>
             ))}
           </group>
         );

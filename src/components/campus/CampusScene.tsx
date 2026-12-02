@@ -12,6 +12,7 @@ import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
 import { ParkingLot } from "./ParkingLot";
 import { NatureTrees } from "./NatureTrees";
+import { FootballPitch } from "./FootballPitch";
 import { plasterProps, useFacadeKit } from "./facadeMaterials";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
@@ -113,8 +114,8 @@ function CampusGate({ cx, maxZ }: { cx: number; maxZ: number }) {
 function OutdoorEnvironment({ low }: { low: boolean }) {
   const nightFactor = useCampusStore((s) => s.nightFactor);
   const intensity = low
-    ? 0.32 + (1 - nightFactor) * 0.22
-    : 0.3 + (1 - nightFactor) * 0.7;
+    ? 0.38 + (1 - nightFactor) * 0.28
+    : 0.45 + (1 - nightFactor) * 0.75;
   // Keep a single preset so HDR does not reload and freeze the camera.
   return <Environment preset="city" environmentIntensity={intensity} />;
 }
@@ -128,8 +129,7 @@ function SceneContent({ low }: { low: boolean }) {
       <DayNightController low={low} />
       {!low && (
         <Clouds material={THREE.MeshLambertMaterial}>
-          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.32} speed={0.1} bounds={[90, 14, 45]} segments={20} volume={28} color="#ffffff" />
-          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.24} speed={0.07} bounds={[80, 12, 40]} segments={16} volume={22} color="#eef3ff" />
+          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.38} speed={0.08} bounds={[90, 14, 45]} segments={18} volume={30} color="#ffffff" />
         </Clouds>
       )}
 
@@ -137,6 +137,7 @@ function SceneContent({ low }: { low: boolean }) {
         <OutdoorEnvironment low={low} />
         <CampusGround />
       </Suspense>
+      <FootballPitch />
       <Suspense fallback={null}>
         <Roads />
       </Suspense>
@@ -169,18 +170,18 @@ export function CampusScene() {
   return (
     <div className="campus-canvas">
       <Canvas
-        shadows={!low}
-        dpr={low ? [1, 1.15] : [1, 1.5]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1800 }}
+        shadows
+        dpr={low ? [1, 1.35] : [1, 2]}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1600 }}
         gl={{
-          antialias: !low,
+          antialias: true,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.25;
-          gl.shadowMap.enabled = !low;
+          gl.toneMappingExposure = 1.32;
+          gl.shadowMap.enabled = true;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
           gl.setClearColor("#7ea8c0", 1);
           scene.background = new THREE.Color("#7ea8c0");

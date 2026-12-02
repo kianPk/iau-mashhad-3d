@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { asset } from "@/lib/basePath";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { parkingExclusionPads } from "./ParkingLot";
+import { pitchExclusionPad } from "./FootballPitch";
 
 type TreeKind = "broad" | "pine" | "jac" | "bush";
-
 type NatureMaps = Record<string, THREE.Texture>;
 
-const LEAF_NORMAL_SCALE = new THREE.Vector2(0.9, 0.9);
-const BARK_NORMAL_SCALE = new THREE.Vector2(1.15, 1.15);
+const LEAF_NOR = new THREE.Vector2(0.85, 0.85);
+const BARK_NOR = new THREE.Vector2(1.05, 1.05);
+const _o = new THREE.Object3D();
 
 function useNatureMaps(): NatureMaps {
   const maps = useTexture({
@@ -26,67 +27,25 @@ function useNatureMaps(): NatureMaps {
     barkIslandNor: asset("/campus/nature/bark_island_nor.jpg"),
     barkIslandRough: asset("/campus/nature/bark_island_rough.jpg"),
     branchDiff: asset("/campus/nature/branch_small_diff.jpg"),
-    branchNor: asset("/campus/nature/branch_small_nor.jpg"),
-    branchRough: asset("/campus/nature/branch_small_rough.jpg"),
     leafBroad: asset("/campus/nature/leaf_broad_rgba.png"),
     leafBroadNor: asset("/campus/nature/leaf_broad_nor.jpg"),
-    leafBroadRough: asset("/campus/nature/leaf_broad_rough.jpg"),
     leafJac: asset("/campus/nature/leaf_jac_rgba.png"),
     leafJacNor: asset("/campus/nature/leaf_jac_nor.jpg"),
-    leafJacRough: asset("/campus/nature/leaf_jac_rough.jpg"),
     leafIsland: asset("/campus/nature/leaf_island_rgba.png"),
     leafIslandNor: asset("/campus/nature/leaf_island_nor.jpg"),
-    leafIslandRough: asset("/campus/nature/leaf_island_rough.jpg"),
     pineTwig: asset("/campus/nature/pine_twig_rgba.png"),
     pineTwigNor: asset("/campus/nature/pine_twig_nor.jpg"),
-    pineTwigRough: asset("/campus/nature/pine_twig_rough.jpg"),
     plant: asset("/campus/nature/plant_celandine_rgba.png"),
   }) as NatureMaps;
 
   useEffect(() => {
-    const barkKeys = [
-      "barkPineDiff",
-      "barkJacDiff",
-      "barkIslandDiff",
-      "branchDiff",
-      "barkPineNor",
-      "barkJacNor",
-      "barkIslandNor",
-      "branchNor",
-      "barkPineRough",
-      "barkJacRough",
-      "barkIslandRough",
-      "branchRough",
-    ];
-    for (const k of barkKeys) {
-      const t = maps[k];
-      if (!t) continue;
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(1.2, 2.4);
-      t.anisotropy = 12;
-      if (k.endsWith("Diff")) t.colorSpace = THREE.SRGBColorSpace;
-      else t.colorSpace = THREE.NoColorSpace;
-      t.needsUpdate = true;
-    }
-    const leafKeys = [
-      "leafBroad",
-      "leafJac",
-      "leafIsland",
-      "pineTwig",
-      "plant",
-      "leafBroadNor",
-      "leafJacNor",
-      "leafIslandNor",
-      "pineTwigNor",
-      "leafBroadRough",
-      "leafJacRough",
-      "leafIslandRough",
-      "pineTwigRough",
-    ];
-    for (const k of leafKeys) {
-      const t = maps[k];
+    for (const [k, t] of Object.entries(maps)) {
       if (!t) continue;
       t.anisotropy = 8;
+      if (k.includes("bark") || k.includes("branch")) {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(1.1, 2.2);
+      }
       t.colorSpace = k.includes("Nor") || k.includes("Rough") ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       t.needsUpdate = true;
     }
@@ -95,33 +54,108 @@ function useNatureMaps(): NatureMaps {
   return maps;
 }
 
-function LeafCard({
+type CardInst = {
+  x: number;
+  y: number;
+  z: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  sx: number;
+  sy: number;
+};
+
+function buildCanopyCards(
+  seed: number,
+  y: number,
+  radius: number,
+  count: number,
+  cardW: number,
+  cardH: number,
+  wx: number,
+  wy: number,
+  wz: number,
+  worldRotY: number,
+): CardInst[] {
+  const list: CardInst[] = [];
+  let s = seed;
+  const rnd = () => {
+    s = (s * 16807) % 2147483647;
+    return (s & 0xffff) / 0xffff;
+  };
+  const cos = Math.cos(worldRotY);
+  const sin = Math.sin(worldRotY);
+  const pushLocal = (lx: number, ly: number, lz: number, rx: number, ry: number, rz: number, w: number, h: number) => {
+    const rxw = lx * cos - lz * sin;
+    const rzw = lx * sin + lz * cos;
+    list.push({
+      x: wx + rxw,
+      y: wy + ly,
+      z: wz + rzw,
+      rx,
+      ry: ry + worldRotY,
+      rz,
+      sx: w,
+      sy: h,
+    });
+  };
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + rnd() * 0.35;
+    const elev = (rnd() - 0.35) * 0.85;
+    const r = radius * (0.4 + rnd() * 0.65);
+    pushLocal(
+      Math.cos(a) * r,
+      y + elev * radius * 0.5,
+      Math.sin(a) * r,
+      elev * 0.3,
+      a + Math.PI / 2,
+      (rnd() - 0.5) * 0.35,
+      cardW * (0.8 + rnd() * 0.4),
+      cardH * (0.8 + rnd() * 0.4),
+    );
+  }
+  for (let i = 0; i < 2; i++) {
+    pushLocal(0, y + (i - 0.5) * 0.3, 0, 0.08 * i, (i * Math.PI) / 2, 0, cardW * 1.1, cardH);
+  }
+  return list;
+}
+
+function InstancedLeaves({
   map,
   normalMap,
-  roughMap,
-  w,
-  h,
-  position,
-  rotation,
+  cards,
   cast,
 }: {
   map: THREE.Texture;
   normalMap?: THREE.Texture;
-  roughMap?: THREE.Texture;
-  w: number;
-  h: number;
-  position: [number, number, number];
-  rotation: [number, number, number];
+  cards: CardInst[];
   cast: boolean;
 }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh || !cards.length) return;
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      _o.position.set(c.x, c.y, c.z);
+      _o.rotation.set(c.rx, c.ry, c.rz);
+      _o.scale.set(c.sx, c.sy, 1);
+      _o.updateMatrix();
+      mesh.setMatrixAt(i, _o.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [cards]);
+
+  if (!cards.length) return null;
   return (
-    <mesh position={position} rotation={rotation} castShadow={cast}>
-      <planeGeometry args={[w, h]} />
+    <instancedMesh ref={ref} args={[geo, undefined, cards.length]} castShadow={cast} frustumCulled>
       <meshStandardMaterial
         map={map}
         normalMap={normalMap}
-        roughnessMap={roughMap}
-        normalScale={LEAF_NORMAL_SCALE}
+        normalScale={LEAF_NOR}
         transparent
         alphaTest={0.42}
         side={THREE.DoubleSide}
@@ -129,37 +163,45 @@ function LeafCard({
         metalness={0}
         depthWrite
       />
-    </mesh>
+    </instancedMesh>
   );
 }
 
-function Trunk({
+function TrunkMesh({
   diff,
   nor,
   rough,
   h,
   rTop,
   rBot,
+  x,
   y,
+  z,
+  rotY,
+  scale,
   cast,
 }: {
   diff: THREE.Texture;
   nor: THREE.Texture;
-  rough: THREE.Texture;
+  rough?: THREE.Texture;
   h: number;
   rTop: number;
   rBot: number;
+  x: number;
   y: number;
+  z: number;
+  rotY: number;
+  scale: number;
   cast: boolean;
 }) {
   return (
-    <mesh position={[0, y, 0]} castShadow={cast} receiveShadow>
-      <cylinderGeometry args={[rTop, rBot, h, 14]} />
+    <mesh position={[x, y * scale, z]} rotation={[0, rotY, 0]} scale={scale} castShadow={cast} receiveShadow>
+      <cylinderGeometry args={[rTop, rBot, h, 10]} />
       <meshStandardMaterial
         map={diff}
         normalMap={nor}
         roughnessMap={rough}
-        normalScale={BARK_NORMAL_SCALE}
+        normalScale={BARK_NOR}
         roughness={0.92}
         metalness={0}
       />
@@ -167,320 +209,15 @@ function Trunk({
   );
 }
 
-function Branch({
-  maps,
-  cast,
-  len,
-  thick,
-  position,
-  rotation,
-}: {
-  maps: NatureMaps;
-  cast: boolean;
-  len: number;
-  thick: number;
-  position: [number, number, number];
-  rotation: [number, number, number];
-}) {
-  return (
-    <mesh position={position} rotation={rotation} castShadow={cast}>
-      <cylinderGeometry args={[thick * 0.55, thick, len, 7]} />
-      <meshStandardMaterial
-        map={maps.branchDiff}
-        normalMap={maps.branchNor}
-        roughnessMap={maps.branchRough}
-        roughness={0.9}
-        metalness={0}
-      />
-    </mesh>
-  );
-}
-
-function Canopy({
-  map,
-  nor,
-  rough,
-  y,
-  radius,
-  count,
-  cardW,
-  cardH,
-  cast,
-  seed,
-}: {
-  map: THREE.Texture;
-  nor: THREE.Texture;
-  rough: THREE.Texture;
-  y: number;
-  radius: number;
-  count: number;
-  cardW: number;
-  cardH: number;
-  cast: boolean;
-  seed: number;
-}) {
-  const cards = useMemo(() => {
-    const list: { pos: [number, number, number]; rot: [number, number, number]; w: number; h: number }[] = [];
-    let s = seed;
-    const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s & 0xffff) / 0xffff;
-    };
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + rnd() * 0.4;
-      const elev = (rnd() - 0.35) * 0.9;
-      const r = radius * (0.35 + rnd() * 0.7);
-      list.push({
-        pos: [Math.cos(a) * r, y + elev * radius * 0.55, Math.sin(a) * r],
-        rot: [elev * 0.35, a + Math.PI / 2, (rnd() - 0.5) * 0.4],
-        w: cardW * (0.75 + rnd() * 0.45),
-        h: cardH * (0.75 + rnd() * 0.45),
-      });
-    }
-    // crossed center cards for density from all angles
-    for (let i = 0; i < 3; i++) {
-      list.push({
-        pos: [0, y + (i - 1) * 0.35, 0],
-        rot: [0.1 * i, (i * Math.PI) / 3, 0],
-        w: cardW * 1.15,
-        h: cardH * 1.05,
-      });
-    }
-    return list;
-  }, [cardH, cardW, count, radius, seed, y]);
-
-  return (
-    <group>
-      {cards.map((c, i) => (
-        <LeafCard
-          key={i}
-          map={map}
-          normalMap={nor}
-          roughMap={rough}
-          w={c.w}
-          h={c.h}
-          position={c.pos}
-          rotation={c.rot}
-          cast={cast}
-        />
-      ))}
-    </group>
-  );
-}
-
-function TexturedTree({
-  kind,
-  maps,
-  cast,
-  low,
-  seed,
-}: {
-  kind: TreeKind;
-  maps: NatureMaps;
-  cast: boolean;
-  low: boolean;
-  seed: number;
-}) {
-  if (kind === "bush") {
-    return (
-      <group>
-        <Trunk
-          diff={maps.branchDiff}
-          nor={maps.branchNor}
-          rough={maps.branchRough}
-          h={0.9}
-          rTop={0.08}
-          rBot={0.14}
-          y={0.45}
-          cast={cast}
-        />
-        <Canopy
-          map={maps.leafIsland}
-          nor={maps.leafIslandNor}
-          rough={maps.leafIslandRough}
-          y={1.15}
-          radius={1.15}
-          count={low ? 7 : 12}
-          cardW={1.55}
-          cardH={1.35}
-          cast={cast}
-          seed={seed}
-        />
-      </group>
-    );
-  }
-
-  if (kind === "pine") {
-    return (
-      <group>
-        <Trunk
-          diff={maps.barkPineDiff}
-          nor={maps.barkPineNor}
-          rough={maps.barkPineRough}
-          h={4.2}
-          rTop={0.1}
-          rBot={0.32}
-          y={2.1}
-          cast={cast}
-        />
-        {[0, 1, 2, 3].map((tier) => (
-          <Canopy
-            key={tier}
-            map={maps.pineTwig}
-            nor={maps.pineTwigNor}
-            rough={maps.pineTwigRough}
-            y={2.0 + tier * 1.05}
-            radius={1.55 - tier * 0.28}
-            count={low ? 6 : 10}
-            cardW={2.1 - tier * 0.2}
-            cardH={1.85 - tier * 0.15}
-            cast={cast}
-            seed={seed + tier * 17}
-          />
-        ))}
-      </group>
-    );
-  }
-
-  if (kind === "jac") {
-    return (
-      <group>
-        <Trunk
-          diff={maps.barkJacDiff}
-          nor={maps.barkJacNor}
-          rough={maps.barkJacRough}
-          h={4.0}
-          rTop={0.12}
-          rBot={0.36}
-          y={2.0}
-          cast={cast}
-        />
-        {!low && (
-          <>
-            <Branch maps={maps} cast={cast} len={1.8} thick={0.1} position={[0.55, 3.1, 0.1]} rotation={[0, 0.2, 1.1]} />
-            <Branch maps={maps} cast={cast} len={1.6} thick={0.09} position={[-0.5, 3.3, -0.15]} rotation={[0.1, -0.3, -1.05]} />
-          </>
-        )}
-        <Canopy
-          map={maps.leafJac}
-          nor={maps.leafJacNor}
-          rough={maps.leafJacRough}
-          y={4.0}
-          radius={2.35}
-          count={low ? 10 : 16}
-          cardW={2.4}
-          cardH={2.15}
-          cast={cast}
-          seed={seed}
-        />
-        <Canopy
-          map={maps.leafJac}
-          nor={maps.leafJacNor}
-          rough={maps.leafJacRough}
-          y={4.9}
-          radius={1.55}
-          count={low ? 6 : 10}
-          cardW={1.9}
-          cardH={1.7}
-          cast={cast}
-          seed={seed + 41}
-        />
-      </group>
-    );
-  }
-
-  // broad
-  return (
-    <group>
-      <Trunk
-        diff={maps.barkIslandDiff}
-        nor={maps.barkIslandNor}
-        rough={maps.barkIslandRough}
-        h={3.6}
-        rTop={0.11}
-        rBot={0.34}
-        y={1.8}
-        cast={cast}
-      />
-      {!low && (
-        <>
-          <Branch maps={maps} cast={cast} len={1.7} thick={0.1} position={[0.45, 2.8, 0.2]} rotation={[0.05, 0.4, 1.0]} />
-          <Branch maps={maps} cast={cast} len={1.5} thick={0.08} position={[-0.4, 3.0, -0.2]} rotation={[-0.05, -0.2, -1.05]} />
-          <Branch maps={maps} cast={cast} len={1.3} thick={0.07} position={[0.1, 3.4, 0.45]} rotation={[0.55, 0.1, 0.35]} />
-        </>
-      )}
-      <Canopy
-        map={maps.leafBroad}
-        nor={maps.leafBroadNor}
-        rough={maps.leafBroadRough}
-        y={3.7}
-        radius={2.2}
-        count={low ? 10 : 15}
-        cardW={2.35}
-        cardH={2.1}
-        cast={cast}
-        seed={seed}
-      />
-      <Canopy
-        map={maps.leafIsland}
-        nor={maps.leafIslandNor}
-        rough={maps.leafIslandRough}
-        y={4.55}
-        radius={1.45}
-        count={low ? 5 : 9}
-        cardW={1.85}
-        cardH={1.65}
-        cast={cast}
-        seed={seed + 23}
-      />
-    </group>
-  );
-}
-
-function GroundPlant({ maps, cast, seed }: { maps: NatureMaps; cast: boolean; seed: number }) {
-  const cards = useMemo(() => {
-    let s = seed;
-    const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s & 0xffff) / 0xffff;
-    };
-    return Array.from({ length: 4 }).map((_, i) => ({
-      rotY: (i * Math.PI) / 4 + rnd() * 0.2,
-      x: (rnd() - 0.5) * 0.35,
-      z: (rnd() - 0.5) * 0.35,
-      w: 0.75 + rnd() * 0.35,
-      h: 0.6 + rnd() * 0.3,
-    }));
-  }, [seed]);
-
-  return (
-    <group>
-      {cards.map((c, i) => (
-        <mesh key={i} position={[c.x, c.h * 0.45, c.z]} rotation={[0, c.rotY, 0]} castShadow={cast}>
-          <planeGeometry args={[c.w, c.h]} />
-          <meshStandardMaterial
-            map={maps.plant}
-            transparent
-            alphaTest={0.35}
-            side={THREE.DoubleSide}
-            roughness={0.86}
-            depthWrite
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-/** High-quality textured vegetation using full Poly Haven PBR maps. */
+/** High-quality vegetation with instanced leaves (few draw calls). */
 export function NatureTrees({ low = false }: { low?: boolean }) {
   const maps = useNatureMaps();
   const b = getCampusPlayBounds(55);
   const outer = getCampusPlayBounds(85);
 
-  const { trees, plants } = useMemo(() => {
-    const pads = parkingExclusionPads();
-    const inParking = (x: number, z: number) =>
+  const trees = useMemo(() => {
+    const pads = [...parkingExclusionPads(), pitchExclusionPad()];
+    const blocked = (x: number, z: number) =>
       pads.some((p) => x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ);
     let s = 17;
     const rnd = () => {
@@ -488,86 +225,194 @@ export function NatureTrees({ low = false }: { low?: boolean }) {
       return (s & 0xffff) / 0xffff;
     };
 
-    const trees: { x: number; z: number; scale: number; kind: TreeKind; rot: number; seed: number }[] = [];
-    // fewer trees, much higher fidelity each
-    const count = low ? 16 : 28;
+    const list: { x: number; z: number; scale: number; kind: TreeKind; rot: number; seed: number }[] = [];
+    const count = low ? 14 : 22;
     for (let i = 0; i < count; i++) {
       const x = b.minX + 22 + rnd() * (b.w - 44);
       const z = b.minZ + 22 + rnd() * (b.d - 44);
       if (Math.hypot(x - b.cx, z - b.cz) < 28) continue;
-      if (inParking(x, z)) continue;
+      if (blocked(x, z)) continue;
       const r = rnd();
-      const kind: TreeKind = r > 0.76 ? "pine" : r > 0.5 ? "jac" : r > 0.32 ? "bush" : "broad";
-      trees.push({ x, z, scale: 0.85 + rnd() * 0.95, kind, rot: rnd() * Math.PI * 2, seed: 100 + i * 13 });
+      const kind: TreeKind = r > 0.72 ? "pine" : r > 0.48 ? "jac" : r > 0.3 ? "bush" : "broad";
+      list.push({ x, z, scale: 0.9 + rnd() * 0.9, kind, rot: rnd() * Math.PI * 2, seed: 100 + i * 13 });
     }
+
+    // light boulevard row — skip pitch
     if (!low) {
-      for (let i = 0; i < 14; i++) {
-        trees.push({
-          x: b.cx - 36 + i * 5.2,
-          z: b.cz + 27,
-          scale: 0.78 + (i % 3) * 0.08,
-          kind: "bush",
-          rot: i * 0.45,
-          seed: 900 + i,
-        });
+      for (let i = 0; i < 10; i++) {
+        const x = b.cx - 28 + i * 5.5;
+        const z = b.cz + 27;
+        if (blocked(x, z)) continue;
+        list.push({ x, z, scale: 0.8 + (i % 3) * 0.07, kind: "bush", rot: i * 0.4, seed: 900 + i });
       }
     }
 
-    const ring = low ? 18 : 48;
+    const ring = low ? 10 : 20;
     for (let i = 0; i < ring; i++) {
       const side = i % 4;
       let x = 0;
       let z = 0;
       if (side === 0) {
-        x = outer.minX - 24 - rnd() * 20;
+        x = outer.minX - 28 - rnd() * 16;
         z = outer.minZ + rnd() * outer.d;
       } else if (side === 1) {
-        x = outer.maxX + 24 + rnd() * 20;
+        x = outer.maxX + 28 + rnd() * 16;
         z = outer.minZ + rnd() * outer.d;
       } else if (side === 2) {
         x = outer.minX + rnd() * outer.w;
-        z = outer.minZ - 24 - rnd() * 20;
+        z = outer.minZ - 28 - rnd() * 16;
       } else {
         x = outer.minX + rnd() * outer.w;
-        z = outer.maxZ + 24 + rnd() * 20;
+        z = outer.maxZ + 28 + rnd() * 16;
       }
       const r = rnd();
-      trees.push({
+      list.push({
         x,
         z,
-        scale: 1.05 + rnd() * 1.15,
-        kind: r > 0.65 ? "pine" : r > 0.35 ? "jac" : "broad",
+        scale: 1.1 + rnd() * 1.0,
+        kind: r > 0.6 ? "pine" : r > 0.3 ? "jac" : "broad",
         rot: rnd() * Math.PI * 2,
         seed: 2000 + i * 19,
       });
     }
-
-    const plants: { x: number; z: number; scale: number; rot: number; seed: number }[] = [];
-    const pCount = low ? 22 : 70;
-    for (let i = 0; i < pCount; i++) {
-      const x = b.cx + (rnd() - 0.5) * b.w * 0.72;
-      const z = b.cz + (rnd() - 0.5) * b.d * 0.72;
-      if (inParking(x, z)) continue;
-      if (Math.hypot(x - b.cx, z - b.cz) < 9) continue;
-      plants.push({ x, z, scale: 0.85 + rnd() * 0.9, rot: rnd() * Math.PI, seed: 5000 + i * 7 });
-    }
-    return { trees, plants };
+    return list;
   }, [b.cx, b.cz, b.d, b.minX, b.minZ, b.w, low, outer.d, outer.maxX, outer.maxZ, outer.minX, outer.minZ, outer.w]);
 
-  const cast = true;
+  const leafBuckets = useMemo(() => {
+    const broad: CardInst[] = [];
+    const jac: CardInst[] = [];
+    const island: CardInst[] = [];
+    const pine: CardInst[] = [];
+    const nBroad = low ? 7 : 10;
+    const nJac = low ? 7 : 10;
+    const nPine = low ? 5 : 7;
+
+    for (const t of trees) {
+      const sc = t.scale;
+      if (t.kind === "bush") {
+        island.push(
+          ...buildCanopyCards(t.seed, 1.15 * sc, 1.1 * sc, nBroad - 2, 1.5 * sc, 1.3 * sc, t.x, 0.02, t.z, t.rot),
+        );
+      } else if (t.kind === "pine") {
+        for (let tier = 0; tier < (low ? 3 : 4); tier++) {
+          pine.push(
+            ...buildCanopyCards(
+              t.seed + tier * 17,
+              (2.0 + tier * 1.05) * sc,
+              (1.5 - tier * 0.28) * sc,
+              nPine,
+              (2.0 - tier * 0.18) * sc,
+              (1.8 - tier * 0.12) * sc,
+              t.x,
+              0.02,
+              t.z,
+              t.rot,
+            ),
+          );
+        }
+      } else if (t.kind === "jac") {
+        jac.push(
+          ...buildCanopyCards(t.seed, 4.0 * sc, 2.2 * sc, nJac, 2.3 * sc, 2.05 * sc, t.x, 0.02, t.z, t.rot),
+        );
+        jac.push(
+          ...buildCanopyCards(t.seed + 41, 4.85 * sc, 1.45 * sc, nJac - 3, 1.8 * sc, 1.6 * sc, t.x, 0.02, t.z, t.rot),
+        );
+      } else {
+        broad.push(
+          ...buildCanopyCards(t.seed, 3.7 * sc, 2.1 * sc, nBroad, 2.25 * sc, 2.0 * sc, t.x, 0.02, t.z, t.rot),
+        );
+        island.push(
+          ...buildCanopyCards(t.seed + 23, 4.5 * sc, 1.35 * sc, nBroad - 4, 1.75 * sc, 1.55 * sc, t.x, 0.02, t.z, t.rot),
+        );
+      }
+    }
+    return { broad, jac, island, pine };
+  }, [trees, low]);
+
+  const castTrunk = !low;
 
   return (
     <group>
-      {trees.map((t, i) => (
-        <group key={`t-${i}`} position={[t.x, 0.02, t.z]} rotation={[0, t.rot, 0]} scale={t.scale}>
-          <TexturedTree kind={t.kind} maps={maps} cast={cast} low={low} seed={t.seed} />
-        </group>
-      ))}
-      {plants.map((p, i) => (
-        <group key={`p-${i}`} position={[p.x, 0.02, p.z]} rotation={[0, p.rot, 0]} scale={p.scale}>
-          <GroundPlant maps={maps} cast={cast} seed={p.seed} />
-        </group>
-      ))}
+      {trees.map((t, i) => {
+        if (t.kind === "bush") {
+          return (
+            <TrunkMesh
+              key={i}
+              diff={maps.branchDiff}
+              nor={maps.barkIslandNor}
+              h={0.9}
+              rTop={0.08}
+              rBot={0.14}
+              x={t.x}
+              y={0.45}
+              z={t.z}
+              rotY={t.rot}
+              scale={t.scale}
+              cast={castTrunk}
+            />
+          );
+        }
+        if (t.kind === "pine") {
+          return (
+            <TrunkMesh
+              key={i}
+              diff={maps.barkPineDiff}
+              nor={maps.barkPineNor}
+              rough={maps.barkPineRough}
+              h={4.2}
+              rTop={0.1}
+              rBot={0.32}
+              x={t.x}
+              y={2.1}
+              z={t.z}
+              rotY={t.rot}
+              scale={t.scale}
+              cast={castTrunk}
+            />
+          );
+        }
+        if (t.kind === "jac") {
+          return (
+            <TrunkMesh
+              key={i}
+              diff={maps.barkJacDiff}
+              nor={maps.barkJacNor}
+              rough={maps.barkJacRough}
+              h={4.0}
+              rTop={0.12}
+              rBot={0.36}
+              x={t.x}
+              y={2.0}
+              z={t.z}
+              rotY={t.rot}
+              scale={t.scale}
+              cast={castTrunk}
+            />
+          );
+        }
+        return (
+          <TrunkMesh
+            key={i}
+            diff={maps.barkIslandDiff}
+            nor={maps.barkIslandNor}
+            rough={maps.barkIslandRough}
+            h={3.6}
+            rTop={0.11}
+            rBot={0.34}
+            x={t.x}
+            y={1.8}
+            z={t.z}
+            rotY={t.rot}
+            scale={t.scale}
+            cast={castTrunk}
+          />
+        );
+      })}
+
+      <InstancedLeaves map={maps.leafBroad} normalMap={maps.leafBroadNor} cards={leafBuckets.broad} cast={false} />
+      <InstancedLeaves map={maps.leafJac} normalMap={maps.leafJacNor} cards={leafBuckets.jac} cast={false} />
+      <InstancedLeaves map={maps.leafIsland} normalMap={maps.leafIslandNor} cards={leafBuckets.island} cast={false} />
+      <InstancedLeaves map={maps.pineTwig} normalMap={maps.pineTwigNor} cards={leafBuckets.pine} cast={false} />
     </group>
   );
 }
