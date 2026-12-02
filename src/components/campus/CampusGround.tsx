@@ -93,9 +93,8 @@ function Storefront({
 
 /** Dense urban fabric + commercial strip around campus. */
 function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
-  const { blocks, trees, lots, shops, sidewalks } = useMemo(() => {
+  const { blocks, lots, shops, sidewalks } = useMemo(() => {
     const blocks: { x: number; z: number; w: number; d: number; h: number; color: string }[] = [];
-    const trees: [number, number, number][] = [];
     const lots: { x: number; z: number; w: number; d: number }[] = [];
     const shops: { x: number; z: number; w: number; d: number; h: number; kind: ShopKind; rotY: number }[] = [];
     const sidewalks: { x: number; z: number; w: number; d: number; rot: number }[] = [];
@@ -119,7 +118,6 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
         const h = 8 + rnd() * 24;
         blocks.push({ x, z, w, d, h, color: colors[Math.floor(rnd() * colors.length)] });
         if (rnd() > 0.4) lots.push({ x: x + w * 0.55 + 8, z, w: 12 + rnd() * 10, d: 9 + rnd() * 8 });
-        if (rnd() > 0.3) trees.push([x - w * 0.55 - 4, z + (rnd() - 0.5) * d, 0.7 + rnd() * 0.4]);
       }
     }
 
@@ -144,7 +142,6 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
           kind: kinds[Math.floor(rnd() * kinds.length)],
           rotY: faceRot,
         });
-        if (rnd() > 0.35) trees.push([x + Math.cos(faceRot) * 6, z + Math.sin(faceRot) * 6, 0.75 + rnd() * 0.3]);
       }
       // sidewalk toward campus from storefronts
       const inward = faceRot === 0 ? 1 : faceRot === Math.PI ? -1 : faceRot > 0 ? -1 : 1;
@@ -163,7 +160,7 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
     // denser second row of shops/restaurants a bit farther out on south (gate approach)
     placeRow("x", b.maxZ + pad + 22, b.minX + 40, b.maxX - 40, Math.PI);
 
-    return { blocks, trees, lots, shops, sidewalks };
+    return { blocks, lots, shops, sidewalks };
   }, [b.cx, b.cz, b.maxX, b.maxZ, b.minX, b.minZ]);
 
   return (
@@ -245,18 +242,6 @@ function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> }) {
         </group>
       ))}
 
-      {trees.map(([x, z, sc], i) => (
-        <group key={`ct-${i}`} position={[x, 0, z]} scale={sc}>
-          <mesh position={[0, 1.1, 0]} castShadow>
-            <cylinderGeometry args={[0.15, 0.22, 2.2, 6]} />
-            <meshStandardMaterial color="#4a3224" roughness={0.92} />
-          </mesh>
-          <mesh position={[0, 2.8, 0]} castShadow>
-            <icosahedronGeometry args={[1.25, 0]} />
-            <meshStandardMaterial color="#2d6b38" roughness={0.78} />
-          </mesh>
-        </group>
-      ))}
     </group>
   );
 }

@@ -9,7 +9,8 @@ import { CameraRig } from "./CameraRig";
 import { CampusGround } from "./CampusGround";
 import { Roads } from "./Roads";
 import { StreetLife } from "./StreetLife";
-import { ParkingLot, parkingExclusionPads } from "./ParkingLot";
+import { ParkingLot } from "./ParkingLot";
+import { NatureTrees } from "./NatureTrees";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
@@ -52,82 +53,6 @@ function OutdoorPathLine() {
     <mesh geometry={geom}>
       <meshStandardMaterial color="#2f7dff" emissive="#1a4fb8" emissiveIntensity={0.85} roughness={0.35} />
     </mesh>
-  );
-}
-
-function ParkTrees({ low }: { low: boolean }) {
-  const b = getCampusPlayBounds(55);
-  const trees = useMemo(() => {
-    const list: [number, number, number, "round" | "cypress" | "bush"][] = [];
-    const pads = parkingExclusionPads();
-    const inParking = (x: number, z: number) =>
-      pads.some((p) => x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ);
-    let s = 17;
-    const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s & 0xffff) / 0xffff;
-    };
-    const count = low ? 48 : 160;
-    for (let i = 0; i < count; i++) {
-      const x = b.minX + 22 + rnd() * (b.w - 44);
-      const z = b.minZ + 22 + rnd() * (b.d - 44);
-      if (Math.hypot(x - b.cx, z - b.cz) < 32) continue;
-      if (inParking(x, z)) continue;
-      const kind = rnd() > 0.72 ? "cypress" : rnd() > 0.55 ? "bush" : "round";
-      list.push([x, z, 0.75 + rnd() * 0.85, kind]);
-    }
-    if (!low) {
-      for (let i = 0; i < 18; i++) {
-        list.push([b.cx - 40 + i * 4.6, b.cz + 28, 0.9 + (i % 3) * 0.05, "bush"]);
-      }
-    }
-    return list;
-  }, [b.cx, b.cz, b.d, b.minX, b.minZ, b.w, low]);
-
-  const cast = true;
-  const segs = low ? 8 : 14;
-
-  return (
-    <group>
-      {trees.map(([x, z, scale, kind], i) => {
-        if (kind === "bush") {
-          return (
-            <group key={i} position={[x, 0.05, z]} scale={scale * 0.85}>
-              <mesh position={[0, 0.7, 0]} castShadow={cast}>
-                <sphereGeometry args={[0.95, segs, Math.max(6, segs - 2)]} />
-                <meshStandardMaterial color="#2d6b38" roughness={0.85} />
-              </mesh>
-            </group>
-          );
-        }
-        if (kind === "cypress") {
-          return (
-            <group key={i} position={[x, 0.05, z]} scale={scale}>
-              <mesh position={[0, 1.5, 0]} castShadow={cast}>
-                <cylinderGeometry args={[0.16, 0.26, 3.0, 6]} />
-                <meshStandardMaterial color="#3d2a1e" roughness={0.92} />
-              </mesh>
-              <mesh position={[0, 4.2, 0]} castShadow={cast}>
-                <coneGeometry args={[0.95, 4.6, segs]} />
-                <meshStandardMaterial color="#1a4f2c" roughness={0.7} />
-              </mesh>
-            </group>
-          );
-        }
-        return (
-          <group key={i} position={[x, 0.05, z]} scale={scale}>
-            <mesh position={[0, 1.35, 0]} castShadow={cast}>
-              <cylinderGeometry args={[0.2, 0.32, 2.7, 6]} />
-              <meshStandardMaterial color="#4a3224" roughness={0.92} />
-            </mesh>
-            <mesh position={[0, 3.6, 0]} castShadow={cast}>
-              <icosahedronGeometry args={[1.7, low ? 0 : 1]} />
-              <meshStandardMaterial color="#246b34" roughness={0.72} />
-            </mesh>
-          </group>
-        );
-      })}
-    </group>
   );
 }
 
@@ -224,7 +149,9 @@ function SceneContent({ low }: { low: boolean }) {
       </Suspense>
       <StreetLife />
       <ParkingLot />
-      <ParkTrees low={low} />
+      <Suspense fallback={null}>
+        <NatureTrees low={low} />
+      </Suspense>
       <CampusGate cx={b.cx} maxZ={b.maxZ} />
       <UserMarker />
       <OutdoorPathLine />
