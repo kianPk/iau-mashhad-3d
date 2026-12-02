@@ -253,27 +253,28 @@ export function CampusGround() {
     const t = getGrassTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(b.w / 18, b.d / 18);
-    t.anisotropy = low ? 2 : 8;
+    t.anisotropy = low ? 4 : 16;
     return t;
   }, [b.d, b.w, low]);
   const plaza = useMemo(() => {
     const t = getPlazaTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(8, 8);
-    t.anisotropy = low ? 2 : 6;
+    t.anisotropy = low ? 4 : 12;
     return t;
   }, [low]);
   const path = useMemo(() => {
     const t = getDirtPathTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(4, 16);
+    t.anisotropy = low ? 2 : 8;
     return t;
-  }, []);
+  }, [low]);
   const asphalt = useMemo(() => {
     const t = getAsphaltEnvTexture().clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(28, 28);
-    t.anisotropy = low ? 2 : 6;
+    t.anisotropy = low ? 4 : 12;
     return t;
   }, [low]);
 

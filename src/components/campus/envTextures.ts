@@ -20,37 +20,46 @@ function makeTex(key: string, size: number, draw: (ctx: CanvasRenderingContext2D
 
 /** Rich grass with clump variation — not a flat green sheet. */
 export function getGrassTexture() {
-  return makeTex("grass-v3", 512, (ctx, S) => {
-    ctx.fillStyle = "#3f7a3a";
+  return makeTex("grass-v4", 768, (ctx, S) => {
+    ctx.fillStyle = "#3a7340";
     ctx.fillRect(0, 0, S, S);
-    for (let i = 0; i < 9000; i++) {
+    for (let i = 0; i < 18000; i++) {
       const x = (i * 73) % S;
       const y = (i * 97) % S;
-      const shade = 45 + (i % 55);
-      ctx.fillStyle = `rgb(${30 + (i % 25)},${shade + 20},${28 + (i % 18)})`;
-      ctx.fillRect(x, y, 2 + (i % 3), 2 + (i % 2));
+      const shade = 42 + (i % 60);
+      ctx.fillStyle = `rgb(${28 + (i % 28)},${shade + 18},${26 + (i % 20)})`;
+      ctx.fillRect(x, y, 1 + (i % 3), 2 + (i % 3));
     }
-    // darker patches
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 70; i++) {
       const x = (i * 113) % S;
       const y = (i * 151) % S;
-      const r = 18 + (i % 22);
+      const r = 22 + (i % 28);
       const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-      g.addColorStop(0, "rgba(25,70,30,0.45)");
-      g.addColorStop(1, "rgba(25,70,30,0)");
+      g.addColorStop(0, "rgba(22,62,28,0.5)");
+      g.addColorStop(1, "rgba(22,62,28,0)");
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    // light streaks
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 55; i++) {
       const x = (i * 67) % S;
       const y = (i * 131) % S;
-      const r = 12 + (i % 16);
+      const r = 14 + (i % 18);
       const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-      g.addColorStop(0, "rgba(140,190,90,0.28)");
-      g.addColorStop(1, "rgba(140,190,90,0)");
+      g.addColorStop(0, "rgba(150,200,95,0.32)");
+      g.addColorStop(1, "rgba(150,200,95,0)");
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // blade-like strokes
+    for (let i = 0; i < 1200; i++) {
+      const x = (i * 41) % S;
+      const y = (i * 89) % S;
+      ctx.strokeStyle = `rgba(${40 + (i % 30)},${90 + (i % 50)},${35 + (i % 20)},0.35)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (i % 5) - 2, y - 4 - (i % 6));
+      ctx.stroke();
     }
   });
 }

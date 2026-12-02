@@ -111,37 +111,39 @@ function SceneContent({ low }: { low: boolean }) {
 
   return (
     <>
-      <color attach="background" args={["#7ea0b8"]} />
-      <fog attach="fog" args={["#8eabc0", low ? 160 : 220, low ? 480 : 620]} />
+      <color attach="background" args={["#7ea8c0"]} />
+      <fog attach="fog" args={["#8eb0c4", low ? 180 : 260, low ? 520 : 780]} />
 
-      <ambientLight intensity={low ? 0.5 : 0.32} />
-      <hemisphereLight args={["#e8f3ff", "#5f7348", low ? 0.8 : 0.78]} />
+      <ambientLight intensity={low ? 0.45 : 0.28} />
+      <hemisphereLight args={["#eef6ff", "#5f7348", low ? 0.85 : 0.9]} />
       <directionalLight
         castShadow
-        position={[140, 190, 80]}
-        intensity={low ? 1.7 : 2.2}
-        color="#fff4e0"
+        position={[150, 210, 90]}
+        intensity={low ? 1.75 : 2.45}
+        color="#fff2dc"
         shadow-mapSize={low ? [1024, 1024] : [4096, 4096]}
-        shadow-camera-far={800}
-        shadow-camera-left={-300}
-        shadow-camera-right={300}
-        shadow-camera-top={300}
-        shadow-camera-bottom={-300}
-        shadow-bias={-0.00018}
-        shadow-normalBias={0.03}
+        shadow-camera-far={900}
+        shadow-camera-left={-320}
+        shadow-camera-right={320}
+        shadow-camera-top={320}
+        shadow-camera-bottom={-320}
+        shadow-bias={-0.00015}
+        shadow-normalBias={0.028}
       />
-      <directionalLight position={[-90, 60, -70]} intensity={low ? 0.25 : 0.42} color="#a8c4e0" />
+      <directionalLight position={[-100, 70, -80]} intensity={low ? 0.28 : 0.5} color="#a8c8e8" />
+      <directionalLight position={[40, 30, 120]} intensity={0.22} color="#ffe6c4" />
 
-      <Sky sunPosition={[120, 40, 50]} turbidity={2.8} rayleigh={0.7} mieCoefficient={0.004} mieDirectionalG={0.85} />
+      <Sky sunPosition={[130, 45, 55]} turbidity={2.4} rayleigh={0.75} mieCoefficient={0.0035} mieDirectionalG={0.88} />
       {!low && (
         <Clouds material={THREE.MeshLambertMaterial}>
-          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.4} speed={0.12} bounds={[90, 14, 45]} segments={24} volume={32} color="#ffffff" />
-          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.32} speed={0.08} bounds={[80, 12, 40]} segments={20} volume={26} color="#eef3ff" />
+          <Cloud seed={1} position={[b.cx - 80, 95, b.cz - 40]} opacity={0.42} speed={0.12} bounds={[90, 14, 45]} segments={28} volume={34} color="#ffffff" />
+          <Cloud seed={2} position={[b.cx + 110, 105, b.cz + 50]} opacity={0.34} speed={0.08} bounds={[80, 12, 40]} segments={24} volume={28} color="#eef3ff" />
+          <Cloud seed={3} position={[b.cx + 20, 110, b.cz - 90]} opacity={0.28} speed={0.06} bounds={[70, 10, 35]} segments={20} volume={22} color="#f7faff" />
         </Clouds>
       )}
 
       <Suspense fallback={null}>
-        <Environment preset="city" environmentIntensity={low ? 0.45 : 0.85} />
+        <Environment preset="park" environmentIntensity={low ? 0.5 : 1.05} />
         <CampusGround />
       </Suspense>
       <Suspense fallback={null}>
@@ -174,7 +176,7 @@ export function CampusScene() {
       <Canvas
         shadows
         dpr={low ? [1, 1.5] : [1, 2]}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 2000 }}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 2200 }}
         gl={{
           antialias: true,
           alpha: false,
@@ -182,11 +184,11 @@ export function CampusScene() {
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
         onCreated={({ gl, scene }) => {
-          gl.toneMappingExposure = 1.28;
+          gl.toneMappingExposure = 1.35;
           gl.shadowMap.enabled = true;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
-          gl.setClearColor("#7ea0b8", 1);
-          scene.background = new THREE.Color("#7ea0b8");
+          gl.setClearColor("#7ea8c0", 1);
+          scene.background = new THREE.Color("#7ea8c0");
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >
