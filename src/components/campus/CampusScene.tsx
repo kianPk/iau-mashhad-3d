@@ -7,6 +7,7 @@ import { CameraRig } from "./CameraRig";
 import { DayNightController } from "./DayNightController";
 import { Deferred } from "./Deferred";
 import { ProgressiveBuildings } from "./ProgressiveBuildings";
+import { getCampusEnclosureBounds } from "./CampusEnclosure";
 import { buildingsInPlayArea, getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { useCampusStore } from "@/store/campusStore";
@@ -80,10 +81,8 @@ function OutdoorPathLine() {
 
 function SceneContent({ low, enrich }: { low: boolean; enrich: boolean }) {
   const list = useMemo(() => buildingsInPlayArea(), []);
-  const cityBounds = useMemo(() => {
-    const b = getCampusPlayBounds(40);
-    return { ...b, minX: b.minX - 40, maxX: b.maxX + 40, minZ: b.minZ - 40, maxZ: b.maxZ + 40, w: b.w + 80, d: b.d + 80 };
-  }, []);
+  // shops / arterials sit outside the campus wall (Law is also outside)
+  const cityBounds = useMemo(() => getCampusEnclosureBounds(), []);
 
   return (
     <>

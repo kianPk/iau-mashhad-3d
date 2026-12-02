@@ -146,8 +146,8 @@ export function CitySurround({ b }: { b: ReturnType<typeof getCampusPlayBounds> 
       }
     }
 
-    // commercial strip outside the campus wall (street side only)
-    const pad = 48;
+    // commercial strip on the OUTER street side of the campus wall
+    const pad = 22;
     const shopDepth = 11;
     const shopW = 14;
     const placeRow = (along: "x" | "z", fixed: number, from: number, to: number, faceRot: number) => {
