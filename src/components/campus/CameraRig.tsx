@@ -9,35 +9,36 @@ import { useCampusStore } from "@/store/campusStore";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 
+/**
+ * Minimal orbit rig. Do NOT:
+ * - pass a new `target={[...]}` every render (resets look-at)
+ * - call controls.update() here (drei already does)
+ * - soft/hard-clamp the target every frame (fights pan/rotate)
+ */
 export function CameraRig({ interior }: { interior?: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, gl } = useThree();
   const cameraTarget = useCampusStore((s) => s.cameraTarget);
   const focusKey = useCampusStore((s) => s.cameraFocusKey);
   const cameraPreset = useCampusStore((s) => s.cameraPreset);
-  const goal = useRef(new THREE.Vector3());
-  const goalCam = useRef(new THREE.Vector3());
-  const anim = useRef(0);
-  const userDriving = useRef(false);
-  const bounds = getCampusPlayBounds(90);
+  const bounds = useMemo(() => getCampusPlayBounds(90), []);
   const mobile = useMemo(() => detectGfxQuality() === "low", []);
+  const ready = useRef(false);
 
+  const goal = useRef(new THREE.Vector3(bounds.cx, 4, bounds.cz));
+  const goalCam = useRef(new THREE.Vector3(bounds.cx + 130, 78, bounds.cz + 175));
+  const anim = useRef(0);
+  const dragging = useRef(false);
+
+  // Initial look-at once
   useEffect(() => {
-    if (!cameraTarget || !controls.current) return;
-    // Don't fight the user if they are actively dragging
-    if (userDriving.current) return;
-    goal.current.set(...cameraTarget);
-    if (interior) {
-      goalCam.current.copy(goal.current).add(new THREE.Vector3(32, 24, 38));
-    } else if (cameraPreset === "overview") {
-      goalCam.current.set(goal.current.x + 28, 168, goal.current.z + 145);
-    } else {
-      goalCam.current.set(goal.current.x + 25, goal.current.y + 14, goal.current.z + 42);
-    }
-    anim.current = 1;
-  }, [cameraTarget, focusKey, interior, cameraPreset]);
+    const c = controls.current;
+    if (!c || ready.current) return;
+    c.target.set(bounds.cx, 4, bounds.cz);
+    c.update();
+    ready.current = true;
+  }, [bounds.cx, bounds.cz, interior]);
 
-  // One-finger pan on phones (map-style); two fingers rotate/zoom
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
@@ -56,7 +57,6 @@ export function CameraRig({ interior }: { interior?: boolean }) {
     }
   }, [mobile, interior]);
 
-  // Prevent page scroll while dragging the canvas on iOS
   useEffect(() => {
     const el = gl.domElement;
     const prevent = (e: TouchEvent) => {
@@ -66,55 +66,53 @@ export function CameraRig({ interior }: { interior?: boolean }) {
     return () => el.removeEventListener("touchmove", prevent);
   }, [gl]);
 
+  useEffect(() => {
+    if (!cameraTarget || !controls.current || dragging.current) return;
+    goal.current.set(cameraTarget[0], cameraTarget[1], cameraTarget[2]);
+    if (interior) {
+      goalCam.current.set(goal.current.x + 32, goal.current.y + 24, goal.current.z + 38);
+    } else if (cameraPreset === "overview") {
+      goalCam.current.set(goal.current.x + 28, 168, goal.current.z + 145);
+    } else {
+      goalCam.current.set(goal.current.x + 25, goal.current.y + 14, goal.current.z + 42);
+    }
+    anim.current = 1;
+  }, [cameraTarget, focusKey, interior, cameraPreset]);
+
   useFrame((_, dt) => {
-    if (!controls.current) return;
     const c = controls.current;
-    const step = Math.min(dt, 0.05);
-
-    if (anim.current > 0 && !userDriving.current) {
-      anim.current = Math.max(0, anim.current - step * 1.8);
-      const t = 1 - anim.current;
-      const ease = t * t * (3 - 2 * t);
-      camera.position.lerp(goalCam.current, 0.12 + ease * 0.2);
-      c.target.lerp(goal.current, 0.14 + ease * 0.22);
-      c.update();
-      return;
-    }
-
-    if (!interior) {
-      const t = c.target;
-      const pad = 4;
-      // Hard clamp — soft push previously felt like a stuck camera at edges
-      t.x = THREE.MathUtils.clamp(t.x, bounds.minX + pad, bounds.maxX - pad);
-      t.z = THREE.MathUtils.clamp(t.z, bounds.minZ + pad, bounds.maxZ - pad);
-      t.y = THREE.MathUtils.clamp(t.y, 0, 48);
-    }
-
-    c.update();
+    if (!c || anim.current <= 0 || dragging.current) return;
+    anim.current = Math.max(0, anim.current - Math.min(dt, 0.05) * 2.2);
+    const t = 1 - anim.current;
+    const ease = t * t * (3 - 2 * t);
+    camera.position.lerp(goalCam.current, 0.15 + ease * 0.25);
+    c.target.lerp(goal.current, 0.18 + ease * 0.28);
   });
 
   return (
     <OrbitControls
       ref={controls}
       makeDefault
+      domElement={gl.domElement}
       enableDamping
-      dampingFactor={mobile ? 0.18 : 0.1}
+      dampingFactor={0.12}
       enablePan
+      enableRotate
+      enableZoom
       screenSpacePanning
-      panSpeed={mobile ? 2.6 : 1.35}
-      rotateSpeed={mobile ? 0.75 : 0.95}
-      zoomSpeed={mobile ? 1.4 : 1.25}
-      minDistance={interior ? 12 : 16}
-      maxDistance={interior ? 220 : 480}
-      maxPolarAngle={interior ? Math.PI * 0.49 : Math.PI * 0.495}
-      minPolarAngle={interior ? 0.1 : 0.1}
-      target={interior ? [22, 8, 22] : [bounds.cx, 4, bounds.cz]}
+      panSpeed={mobile ? 2.8 : 1.5}
+      rotateSpeed={mobile ? 0.8 : 1}
+      zoomSpeed={mobile ? 1.45 : 1.3}
+      minDistance={interior ? 10 : 12}
+      maxDistance={interior ? 260 : 560}
+      maxPolarAngle={Math.PI * 0.49}
+      minPolarAngle={0.08}
       onStart={() => {
-        userDriving.current = true;
+        dragging.current = true;
         anim.current = 0;
       }}
       onEnd={() => {
-        userDriving.current = false;
+        dragging.current = false;
       }}
     />
   );

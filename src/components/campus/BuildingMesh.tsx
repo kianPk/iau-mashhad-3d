@@ -9,7 +9,7 @@ import { relativeFootprint } from "@/lib/geo";
 import { simplifyFootprint } from "@/lib/simplifyPolygon";
 import { useCampusStore } from "@/store/campusStore";
 import { getFacadeTexture, getRoofTexture } from "./facadeTexture";
-import { useBuildingWallMaps, useFacadeKit, wallStyleFor } from "./facadeMaterials";
+import { useFacadeKit, wallMapsFor, wallStyleFor } from "./facadeMaterials";
 
 const BAY_M = 8;
 const STONE = ["#cbb892", "#c4b49a", "#d0c0a4", "#bba889", "#cfc3ad", "#c2b190"];
@@ -423,7 +423,7 @@ export function BuildingMesh({ building }: { building: Building }) {
     () => getFacadeTexture(data.stone, seed % 21, data.floors),
     [data.stone, data.floors, seed],
   );
-  const wallMaps = useBuildingWallMaps(kit, style, seed, data.stone);
+  const wallMaps = wallMapsFor(kit, style, data.stone);
   const roofMap = useMemo(() => getRoofTexture(seed % 8), [seed]);
 
   const highlight = selected || hovered;
@@ -495,7 +495,14 @@ export function BuildingMesh({ building }: { building: Building }) {
       {data.entrance && <EntranceDoor entrance={data.entrance} />}
 
       {important && (
-        <Html position={[0, data.labelY, 0]} center distanceFactor={48} zIndexRange={[50, 0]} style={{ pointerEvents: "none" }}>
+        <Html
+          position={[0, data.labelY, 0]}
+          center
+          distanceFactor={48}
+          zIndexRange={[50, 0]}
+          pointerEvents="none"
+          style={{ pointerEvents: "none" }}
+        >
           <div className={`campus-label is-main ${highlight ? "is-on" : ""}`}>
             <strong>{building.nameFa}</strong>
             {building.faculty ? <span>{building.faculty}</span> : null}

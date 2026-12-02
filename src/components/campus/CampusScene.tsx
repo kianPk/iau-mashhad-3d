@@ -170,9 +170,8 @@ export function CampusScene() {
     <div className="campus-canvas">
       <Canvas
         shadows={!low}
-        dpr={low ? [1, 1.25] : [1, 1.75]}
+        dpr={low ? [1, 1.15] : [1, 1.5]}
         camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1800 }}
-        performance={{ min: 0.5 }}
         gl={{
           antialias: !low,
           alpha: false,

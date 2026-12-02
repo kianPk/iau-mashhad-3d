@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { asset } from "@/lib/basePath";
@@ -27,7 +27,7 @@ const NOR = new THREE.Vector2(1.0, 1.0);
 function prep(t: THREE.Texture, rx: number, ry: number, srgb: boolean) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rx, ry);
-  t.anisotropy = 6;
+  t.anisotropy = 4;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.needsUpdate = true;
 }
@@ -47,23 +47,6 @@ export function wallStyleFor(seed: number): WallStyle {
     "brick",
   ];
   return styles[Math.abs(seed) % styles.length];
-}
-
-function cloneTile(
-  src: THREE.Texture,
-  seed: number,
-  rx: number,
-  ry: number,
-  srgb: boolean,
-): THREE.Texture {
-  const t = src.clone();
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(rx, ry);
-  t.offset.set(((seed * 17) % 97) / 97, ((seed * 31) % 89) / 89);
-  t.anisotropy = 6;
-  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.needsUpdate = true;
-  return t;
 }
 
 export function useFacadeKit(): FacadeKit {
@@ -86,12 +69,12 @@ export function useFacadeKit(): FacadeKit {
     prep(maps.plasterDiff, 1, 1, true);
     prep(maps.plasterNor, 1, 1, false);
     prep(maps.plasterRough, 1, 1, false);
-    prep(maps.brickDiff, 2.6, 3.8, true);
-    prep(maps.brickNor, 2.6, 3.8, false);
-    prep(maps.brickRough, 2.6, 3.8, false);
-    prep(maps.trimDiff, 1.6, 2.2, true);
-    prep(maps.trimNor, 1.6, 2.2, false);
-    prep(maps.trimRough, 1.6, 2.2, false);
+    prep(maps.brickDiff, 2.4, 3.4, true);
+    prep(maps.brickNor, 2.4, 3.4, false);
+    prep(maps.brickRough, 2.4, 3.4, false);
+    prep(maps.trimDiff, 1.5, 2.0, true);
+    prep(maps.trimNor, 1.5, 2.0, false);
+    prep(maps.trimRough, 1.5, 2.0, false);
     prep(maps.windows, 1, 1, true);
     prep(maps.doors, 1, 1, true);
     prep(maps.lamp, 1, 1, true);
@@ -110,50 +93,46 @@ export type WallMaps = {
   metalness: number;
 };
 
-/** Per-building wall maps (cloned + offset) so facades don't look identical. */
-export function useBuildingWallMaps(
+/** Shared (non-cloned) maps — cloning per building was blowing GPU memory. */
+export function wallMapsFor(
   kit: FacadeKit,
   style: WallStyle,
-  seed: number,
   tint: string,
 ): WallMaps {
-  return useMemo(() => {
-    if (style === "canvas") {
-      return { color: "#ffffff", roughness: 0.5, metalness: 0.04 };
-    }
-    if (style === "brick") {
-      return {
-        map: cloneTile(kit.brickDiff, seed, 1.15, 1.35, true),
-        normalMap: cloneTile(kit.brickNor, seed, 1.15, 1.35, false),
-        roughnessMap: cloneTile(kit.brickRough, seed, 1.15, 1.35, false),
-        normalScale: NOR,
-        color: tint,
-        roughness: 0.88,
-        metalness: 0.03,
-      };
-    }
-    if (style === "trim") {
-      return {
-        map: cloneTile(kit.trimDiff, seed, 1.05, 1.25, true),
-        normalMap: cloneTile(kit.trimNor, seed, 1.05, 1.25, false),
-        roughnessMap: cloneTile(kit.trimRough, seed, 1.05, 1.25, false),
-        normalScale: NOR,
-        color: tint,
-        roughness: 0.78,
-        metalness: 0.05,
-      };
-    }
-    // plaster
+  if (style === "canvas") {
+    return { color: "#ffffff", roughness: 0.5, metalness: 0.04 };
+  }
+  if (style === "brick") {
     return {
-      map: cloneTile(kit.plasterDiff, seed, 1.0, 1.15, true),
-      normalMap: cloneTile(kit.plasterNor, seed, 1.0, 1.15, false),
-      roughnessMap: cloneTile(kit.plasterRough, seed, 1.0, 1.15, false),
+      map: kit.brickDiff,
+      normalMap: kit.brickNor,
+      roughnessMap: kit.brickRough,
       normalScale: NOR,
       color: tint,
-      roughness: 0.82,
-      metalness: 0.02,
+      roughness: 0.88,
+      metalness: 0.03,
     };
-  }, [kit, style, seed, tint]);
+  }
+  if (style === "trim") {
+    return {
+      map: kit.trimDiff,
+      normalMap: kit.trimNor,
+      roughnessMap: kit.trimRough,
+      normalScale: NOR,
+      color: tint,
+      roughness: 0.78,
+      metalness: 0.05,
+    };
+  }
+  return {
+    map: kit.plasterDiff,
+    normalMap: kit.plasterNor,
+    roughnessMap: kit.plasterRough,
+    normalScale: NOR,
+    color: tint,
+    roughness: 0.82,
+    metalness: 0.02,
+  };
 }
 
 export function plasterProps(kit: FacadeKit, tint = "#ffffff", nightGlow = 0) {
