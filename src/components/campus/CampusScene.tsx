@@ -87,7 +87,8 @@ function SceneContent({ low, enrich }: { low: boolean; enrich: boolean }) {
   return (
     <>
       <DayNightController low={low || !enrich} />
-      <BootGround />
+      {/* BootGround only until real ground loads — otherwise planes z-fight while orbiting */}
+      {!enrich && <BootGround />}
       <CameraRig />
       <UserMarker />
       <OutdoorPathLine />
@@ -96,7 +97,7 @@ function SceneContent({ low, enrich }: { low: boolean; enrich: boolean }) {
       {enrich && (
         <>
           <Deferred delayMs={200}>
-            <Suspense fallback={null}>
+            <Suspense fallback={<BootGround />}>
               <CampusGround />
               <CampusEnclosure />
               <FootballPitch />
@@ -164,13 +165,15 @@ export function CampusScene() {
       <Canvas
         shadows={enrich && !low}
         dpr={low ? 1 : hiDpr ? [1, 1.75] : 1}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 1, far: 1400 }}
+        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 0.8, far: 1600 }}
         gl={{
           antialias: enrich && !low,
           alpha: false,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           stencil: false,
+          // large flat grounds shimmer when orbiting without this
+          logarithmicDepthBuffer: true,
         }}
         onCreated={({ gl, scene }) => {
           gl.toneMappingExposure = 1.25;

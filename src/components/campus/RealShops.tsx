@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import shopsJson from "../../../content/campus/shops.json";
+import { llToLocal } from "@/lib/geo";
 import { getCampusEnclosureBounds } from "./CampusEnclosure";
 import { useCampusStore } from "@/store/campusStore";
 import { useFacadeKit } from "./facadeMaterials";
@@ -11,8 +12,11 @@ type ShopDef = {
   id: string;
   nameFa: string;
   kind: string;
-  side: "east" | "west" | "north" | "south";
-  t: number;
+  side?: "east" | "west" | "north" | "south";
+  t?: number;
+  lat?: number;
+  lon?: number;
+  rotY?: number;
   awning: string;
   signBg: string;
   signFg: string;
@@ -317,31 +321,103 @@ function RealStorefront({
   );
 }
 
+/** Yousefi boulevard + Tehranchi alleys south of the main gate. */
+function GateDistrictStreets() {
+  const b = useMemo(() => getCampusEnclosureBounds(), []);
+  // street centerlines from map-local cafe cluster
+  const yousefiZ = b.maxZ + 28;
+  const tehranchiX = 78;
+  const tehranchiFromZ = b.maxZ + 8;
+  const tehranchiToZ = 280;
+
+  return (
+    <group>
+      {/* Yousefi / gate approach boulevard */}
+      <mesh position={[b.cx, 0.05, yousefiZ]} receiveShadow>
+        <boxGeometry args={[b.w + 60, 0.12, 22]} />
+        <meshStandardMaterial color="#3a3f46" roughness={0.93} />
+      </mesh>
+      <mesh position={[b.cx, 0.07, yousefiZ]} receiveShadow>
+        <boxGeometry args={[b.w + 40, 0.04, 0.35]} />
+        <meshStandardMaterial color="#cfc7b8" roughness={0.7} />
+      </mesh>
+
+      {/* Tehranchi alley — south-east of gate toward Nira / Temsah */}
+      <mesh position={[tehranchiX, 0.05, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
+        <boxGeometry args={[11, 0.12, tehranchiToZ - tehranchiFromZ]} />
+        <meshStandardMaterial color="#42484f" roughness={0.93} />
+      </mesh>
+      {/* sidewalks along Tehranchi */}
+      <mesh position={[tehranchiX + 8.5, 0.08, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
+        <boxGeometry args={[5.5, 0.1, tehranchiToZ - tehranchiFromZ]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      <mesh position={[tehranchiX - 8.5, 0.08, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
+        <boxGeometry args={[5.5, 0.1, tehranchiToZ - tehranchiFromZ]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+
+      {/* short cross alleys (یوسفی ۱۷ / ۱۹) */}
+      {[245, 265, 285].map((z, i) => (
+        <group key={`alley-${i}`}>
+          <mesh position={[20, 0.05, z]} receiveShadow>
+            <boxGeometry args={[95, 0.1, 8]} />
+            <meshStandardMaterial color="#454b52" roughness={0.93} />
+          </mesh>
+          <mesh position={[20, 0.08, z + 5.2]} receiveShadow>
+            <boxGeometry args={[90, 0.08, 3.2]} />
+            <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+          </mesh>
+          <mesh position={[20, 0.08, z - 5.2]} receiveShadow>
+            <boxGeometry args={[90, 0.08, 3.2]} />
+            <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Emamiyeh strip east of campus */}
+      <mesh position={[b.maxX + 18, 0.05, b.cz + 40]} receiveShadow>
+        <boxGeometry args={[16, 0.12, b.d + 120]} />
+        <meshStandardMaterial color="#3a3f46" roughness={0.93} />
+      </mesh>
+      <mesh position={[b.maxX + 28, 0.08, b.cz + 40]} receiveShadow>
+        <boxGeometry args={[6, 0.1, b.d + 100]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
 /** Real campus-adjacent shops from map listings, outside the wall. */
 export function RealShops() {
   const b = useMemo(() => getCampusEnclosureBounds(), []);
   const shops = shopsJson as ShopDef[];
-  const pad = 24;
+  const pad = 26;
 
   const placed = useMemo(() => {
     return shops.map((shop) => {
+      if (typeof shop.lat === "number" && typeof shop.lon === "number") {
+        const [x, z] = llToLocal(shop.lat, shop.lon);
+        return { shop, x, z, rotY: shop.rotY ?? Math.PI };
+      }
       let x = 0;
       let z = 0;
       let rotY = 0;
+      const t = shop.t ?? 0.5;
       if (shop.side === "east") {
         x = b.maxX + pad;
-        z = b.minZ + (b.d - 20) * shop.t + 10;
+        z = b.minZ + (b.d - 20) * t + 10;
         rotY = -Math.PI / 2;
       } else if (shop.side === "west") {
         x = b.minX - pad;
-        z = b.minZ + (b.d - 20) * shop.t + 10;
+        z = b.minZ + (b.d - 20) * t + 10;
         rotY = Math.PI / 2;
       } else if (shop.side === "north") {
-        x = b.minX + (b.w - 20) * shop.t + 10;
+        x = b.minX + (b.w - 20) * t + 10;
         z = b.minZ - pad;
         rotY = 0;
       } else {
-        x = b.minX + (b.w - 20) * shop.t + 10;
+        x = b.minX + (b.w - 20) * t + 10;
         z = b.maxZ + pad;
         rotY = Math.PI;
       }
@@ -351,23 +427,7 @@ export function RealShops() {
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.maxX + pad - 2, -0.02, b.cz]} receiveShadow>
-        <planeGeometry args={[9, b.d + 14]} />
-        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.minX - pad + 2, -0.02, b.cz]} receiveShadow>
-        <planeGeometry args={[9, b.d + 14]} />
-        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.02, b.maxZ + pad - 2]} receiveShadow>
-        <planeGeometry args={[b.w + 14, 9]} />
-        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, -0.02, b.minZ - pad + 2]} receiveShadow>
-        <planeGeometry args={[b.w + 14, 9]} />
-        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
-      </mesh>
-
+      <GateDistrictStreets />
       {placed.map(({ shop, x, z, rotY }) => (
         <RealStorefront key={shop.id} shop={shop} x={x} z={z} rotY={rotY} />
       ))}

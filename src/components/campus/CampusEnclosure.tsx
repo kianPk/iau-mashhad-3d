@@ -124,27 +124,26 @@ export function CampusEnclosure() {
         <Pillar key={i} x={x} z={z} />
       ))}
 
-      {/* Outer ring boulevard — streets stay outside the wall */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0.02, b.maxZ + 12]} receiveShadow>
-        <planeGeometry args={[b.w + 40, 18]} />
+      {/* Outer ring boulevard — thick slabs so they never shimmer against grass */}
+      <mesh position={[b.cx, -0.12, b.maxZ + 12]} receiveShadow>
+        <boxGeometry args={[b.w + 40, 0.2, 18]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.cx, 0.02, b.minZ - 12]} receiveShadow>
-        <planeGeometry args={[b.w + 40, 16]} />
+      <mesh position={[b.cx, -0.12, b.minZ - 12]} receiveShadow>
+        <boxGeometry args={[b.w + 40, 0.2, 16]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.maxX + 12, 0.02, b.cz]} receiveShadow>
-        <planeGeometry args={[16, b.d + 36]} />
+      <mesh position={[b.maxX + 12, -0.12, b.cz]} receiveShadow>
+        <boxGeometry args={[16, 0.2, b.d + 36]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[b.minX - 12, 0.02, b.cz]} receiveShadow>
-        <planeGeometry args={[16, b.d + 36]} />
+      <mesh position={[b.minX - 12, -0.12, b.cz]} receiveShadow>
+        <boxGeometry args={[16, 0.2, b.d + 36]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      {/* dashed center lines on south boulevard (toward Law) */}
       {Array.from({ length: 14 }).map((_, i) => (
-        <mesh key={`dash-${i}`} position={[b.minX + 20 + i * ((b.w - 40) / 13), 0.04, b.maxZ + 12]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[3.2, 0.35]} />
+        <mesh key={`dash-${i}`} position={[b.minX + 20 + i * ((b.w - 40) / 13), 0.02, b.maxZ + 12]}>
+          <boxGeometry args={[3.2, 0.04, 0.35]} />
           <meshStandardMaterial color="#d8d2c0" roughness={0.7} />
         </mesh>
       ))}

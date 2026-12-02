@@ -206,25 +206,24 @@ export function FootballPitch() {
 
   return (
     <group position={[cx, 0, cz]}>
-      {/* packed earth apron */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} receiveShadow>
-        <planeGeometry args={[width + 10, length + 10]} />
+      {/* packed earth apron — raised slab, no coplanar planes */}
+      <mesh position={[0, 0.04, 0]} receiveShadow>
+        <boxGeometry args={[width + 10, 0.08, length + 10]} />
         <meshStandardMaterial color="#8d7d62" roughness={0.96} />
       </mesh>
 
       {/* rich grass */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} receiveShadow>
-        <planeGeometry args={[width, length]} />
+      <mesh position={[0, 0.1, 0]} receiveShadow>
+        <boxGeometry args={[width, 0.06, length]} />
         <meshStandardMaterial map={grass} color="#4a9a52" roughness={0.93} />
       </mesh>
-      {/* mow stripes */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.045, 0]}>
-        <planeGeometry args={[width, length]} />
+      {/* mow stripes + lines as slightly raised overlays */}
+      <mesh position={[0, 0.14, 0]}>
+        <boxGeometry args={[width, 0.02, length]} />
         <meshStandardMaterial map={stripes} transparent opacity={0.85} depthWrite={false} />
       </mesh>
-      {/* white lines */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-        <planeGeometry args={[width, length]} />
+      <mesh position={[0, 0.155, 0]}>
+        <boxGeometry args={[width, 0.015, length]} />
         <meshStandardMaterial map={marks} transparent opacity={1} depthWrite={false} />
       </mesh>
 
