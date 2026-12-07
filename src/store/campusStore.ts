@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import type { BuildingId, Vec2 } from "@/lib/types";
+import type { NavGoal } from "@/lib/navTypes";
 import { getCampusPlayBounds } from "@/lib/campusBounds";
 import { getDayNightState } from "@/lib/dayNight";
 
@@ -15,9 +16,9 @@ type CampusState = {
   interiorFloor: number;
   targetRoomId: string | null;
   pathPoints: Vec2[];
-  /** Outdoor walk path in campus meters. */
   outdoorPath: Vec2[];
-  /** Live GPS position in campus local meters, or null. */
+  /** Live GPS / guided navigation destination (outdoor only). */
+  navGoal: NavGoal | null;
   userLocal: Vec2 | null;
   locateError: string | null;
   cameraTarget: [number, number, number] | null;
@@ -25,7 +26,6 @@ type CampusState = {
   cameraPreset: CameraPreset;
   query: string;
   panelOpen: boolean;
-  /** 0 = midday, 1 = deep night — driven by real Tehran clock */
   nightFactor: number;
 
   setQuery: (q: string) => void;
@@ -37,6 +37,7 @@ type CampusState = {
   setFloor: (floor: number) => void;
   setTargetRoom: (roomId: string | null, path: Vec2[]) => void;
   setOutdoorPath: (path: Vec2[]) => void;
+  setNavGoal: (goal: NavGoal | null) => void;
   setUserLocal: (pos: Vec2 | null, error?: string | null) => void;
   focusWorld: (pos: [number, number, number]) => void;
   setPanelOpen: (open: boolean) => void;
@@ -50,6 +51,7 @@ export const useCampusStore = create<CampusState>((set) => ({
   targetRoomId: null,
   pathPoints: [],
   outdoorPath: [],
+  navGoal: null,
   userLocal: null,
   locateError: null,
   cameraTarget: null,
@@ -70,7 +72,8 @@ export const useCampusStore = create<CampusState>((set) => ({
       interiorFloor: floor,
       targetRoomId: roomId,
       pathPoints: [],
-      outdoorPath: [], // indoor takes over
+      outdoorPath: [],
+      navGoal: null,
       panelOpen: true,
       cameraPreset: "focus",
       cameraFocusKey: Date.now(),
@@ -80,7 +83,6 @@ export const useCampusStore = create<CampusState>((set) => ({
     set({
       mode: "exterior",
       interiorFloor: 0,
-      targetRoomId: null,
       pathPoints: [],
       cameraPreset: "overview",
       cameraTarget: [b.cx, 3, b.cz],
@@ -90,6 +92,7 @@ export const useCampusStore = create<CampusState>((set) => ({
   setFloor: (floor) => set({ interiorFloor: floor, pathPoints: [] }),
   setTargetRoom: (roomId, path) => set({ targetRoomId: roomId, pathPoints: path, panelOpen: true }),
   setOutdoorPath: (path) => set({ outdoorPath: path }),
+  setNavGoal: (goal) => set({ navGoal: goal }),
   setUserLocal: (pos, error = null) => set({ userLocal: pos, locateError: error }),
   focusWorld: (pos) => set({ cameraTarget: pos, cameraFocusKey: Date.now(), cameraPreset: "focus" }),
   setPanelOpen: (open) => set({ panelOpen: open }),

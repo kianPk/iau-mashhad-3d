@@ -6,6 +6,7 @@ import { useCampusStore } from "@/store/campusStore";
 import { SearchBar } from "./SearchBar";
 import { LocateControl } from "./LocateControl";
 import { InfoPanel } from "./InfoPanel";
+import { NavigationWatcher } from "./NavigationWatcher";
 
 const CampusScene = dynamic(() => import("./CampusScene").then((m) => m.CampusScene), {
   ssr: false,
@@ -74,6 +75,7 @@ export function CampusApp() {
         )}
       </div>
 
+      <NavigationWatcher />
       <main className="campus-main">
         {mode === "interior" ? <InteriorScene /> : <CampusScene />}
         <InfoPanel />

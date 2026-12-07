@@ -14,8 +14,10 @@ export function LocateControl() {
   const userLocal = useCampusStore((s) => s.userLocal);
   const locateError = useCampusStore((s) => s.locateError);
   const setOutdoorPath = useCampusStore((s) => s.setOutdoorPath);
+  const setNavGoal = useCampusStore((s) => s.setNavGoal);
   const selectBuilding = useCampusStore((s) => s.selectBuilding);
   const setTargetRoom = useCampusStore((s) => s.setTargetRoom);
+  const navGoal = useCampusStore((s) => s.navGoal);
 
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -56,7 +58,8 @@ export function LocateControl() {
       (pos) => {
         const local = llToLocal(pos.coords.latitude, pos.coords.longitude);
         setUserLocal(local, null);
-        focusWorld([local[0], 3, local[1]]);
+        // stay with the user — never jump into a building/classroom
+        focusWorld([local[0], 3.2, local[1]]);
         setBusy(false);
         setToast("موقعیت پیدا شد — مقصد را انتخاب کنید");
         window.setTimeout(() => setToast(null), 2600);
@@ -81,48 +84,72 @@ export function LocateControl() {
       return;
     }
 
+    // Always keep camera on the walker
+    focusWorld([from[0], 3.2, from[1]]);
+
     if (hit.type === "building") {
+      const ent =
+        buildingEntrance(hit.item.id) ||
+        ([hit.item.entrance[0], hit.item.entrance[1]] as [number, number]);
       selectBuilding(hit.item.id);
-      const ent = buildingEntrance(hit.item.id) || ([hit.item.entrance[0], hit.item.entrance[1]] as [number, number]);
-      setOutdoorPath(findOutdoorPath(from, ent));
-      focusWorld([ent[0], 4, ent[1]]);
       setTargetRoom(null, []);
+      setNavGoal({
+        kind: "building",
+        buildingId: hit.item.id,
+        name: hit.item.nameFa,
+        outdoorDest: ent,
+      });
+      setOutdoorPath(findOutdoorPath(from, ent));
       closeRouteSheet();
-      setToast(`مسیر تا ${hit.item.nameFa}`);
-      window.setTimeout(() => setToast(null), 2400);
+      setToast(`مسیر از محل شما تا ${hit.item.nameFa}`);
+      window.setTimeout(() => setToast(null), 2600);
       return;
     }
 
     if (hit.type === "poi") {
-      selectBuilding(null);
       const dest: [number, number] = [hit.item.position[0], hit.item.position[1]];
+      selectBuilding(null);
+      setTargetRoom(null, []);
+      setNavGoal({ kind: "poi", name: hit.item.nameFa, outdoorDest: dest });
       setOutdoorPath(findOutdoorPath(from, dest));
-      focusWorld([dest[0], 4, dest[1]]);
       closeRouteSheet();
-      setToast(`مسیر تا ${hit.item.nameFa}`);
-      window.setTimeout(() => setToast(null), 2400);
+      setToast(`مسیر از محل شما تا ${hit.item.nameFa}`);
+      window.setTimeout(() => setToast(null), 2600);
       return;
     }
 
-    // room → walk to building entrance outdoors
+    // Room: outdoor path ONLY to building entrance — never to interior room coords
     const room = hit.item;
+    const ent = buildingEntrance(room.buildingId);
+    if (!ent) {
+      setToast("ورودی این ساختمان پیدا نشد");
+      window.setTimeout(() => setToast(null), 2200);
+      return;
+    }
     selectBuilding(room.buildingId);
     setTargetRoom(room.id, []);
-    const ent = buildingEntrance(room.buildingId);
-    if (ent) {
-      setOutdoorPath(findOutdoorPath(from, ent));
-      focusWorld([ent[0], 5, ent[1]]);
-    }
+    setNavGoal({
+      kind: "room",
+      buildingId: room.buildingId,
+      roomId: room.id,
+      name: `${room.code} — ${room.nameFa}`,
+      outdoorDest: ent,
+      floor: room.floor,
+    });
+    setOutdoorPath(findOutdoorPath(from, ent));
     closeRouteSheet();
     const bName = getBuilding(room.buildingId)?.nameFa || "";
-    setToast(`مسیر تا ${room.code} — ${bName}`);
-    window.setTimeout(() => setToast(null), 2600);
+    setToast(`تا در ${bName} بروید؛ بعد مسیر داخل کلاس می‌آید`);
+    window.setTimeout(() => setToast(null), 3200);
   };
 
   return (
     <>
       <div className="locate-fab-wrap">
         {(toast || locateError) && <div className="locate-toast">{toast || locateError}</div>}
+        {navGoal && (
+          <div className="locate-toast">در حال هدایت به {navGoal.name}</div>
+        )}
         {userLocal && !routeOpen && (
           <button type="button" className="route-fab" onClick={openRouteSheet} aria-label="کجا می‌روید؟">
             کجا می‌روید؟
@@ -171,9 +198,7 @@ export function LocateControl() {
               {hits.length === 0 && q.trim() && (
                 <li className="route-sheet-empty">نتیجه‌ای پیدا نشد</li>
               )}
-              {!q.trim() && (
-                <li className="route-sheet-empty">نام مقصد را بنویسید</li>
-              )}
+              {!q.trim() && <li className="route-sheet-empty">نام مقصد را بنویسید</li>}
               {hits.map((hit) => {
                 const key =
                   hit.type === "building"

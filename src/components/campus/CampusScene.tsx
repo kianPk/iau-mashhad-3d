@@ -86,67 +86,85 @@ function UserMarker() {
 
 function OutdoorPathLine() {
   const outdoorPath = useCampusStore((s) => s.outdoorPath);
-  const { line, glow, arrows } = useMemo(() => {
-    if (!outdoorPath || outdoorPath.length < 2) {
-      return { line: null as THREE.BufferGeometry | null, glow: null as THREE.BufferGeometry | null, arrows: [] as { x: number; z: number; rot: number }[] };
+  /** Straight road segments only — no CatmullRom that cuts through walls. */
+  const segs = useMemo(() => {
+    if (!outdoorPath || outdoorPath.length < 2) return [] as { x: number; z: number; len: number; rot: number }[];
+    const out: { x: number; z: number; len: number; rot: number }[] = [];
+    for (let i = 0; i < outdoorPath.length - 1; i++) {
+      const a = outdoorPath[i];
+      const b = outdoorPath[i + 1];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 0.4) continue;
+      out.push({
+        x: (a[0] + b[0]) / 2,
+        z: (a[1] + b[1]) / 2,
+        len,
+        rot: Math.atan2(dx, dz),
+      });
     }
-    try {
-      // slight smoothing but keep tension high so it stays on the road
-      const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.28, z));
-      const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.15);
-      const segs = Math.max(48, pts.length * 10);
-      const line = new THREE.TubeGeometry(curve, segs, 0.95, 10, false);
-      const glow = new THREE.TubeGeometry(curve, segs, 1.55, 8, false);
-      const arrows: { x: number; z: number; rot: number }[] = [];
-      const n = Math.min(18, Math.max(4, Math.floor(outdoorPath.length * 1.2)));
-      for (let i = 1; i < n; i++) {
-        const t = i / n;
-        const p = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t);
-        arrows.push({ x: p.x, z: p.z, rot: Math.atan2(tan.x, tan.z) });
-      }
-      return { line, glow, arrows };
-    } catch {
-      return { line: null, glow: null, arrows: [] };
+    return out;
+  }, [outdoorPath]);
+  const arrows = useMemo(() => {
+    if (!outdoorPath || outdoorPath.length < 2) return [] as { x: number; z: number; rot: number }[];
+    const list: { x: number; z: number; rot: number }[] = [];
+    for (let i = 0; i < outdoorPath.length - 1; i++) {
+      const a = outdoorPath[i];
+      const b = outdoorPath[i + 1];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 4) continue;
+      list.push({
+        x: a[0] + dx * 0.55,
+        z: a[1] + dz * 0.55,
+        rot: Math.atan2(dx, dz),
+      });
     }
+    return list.slice(0, 24);
   }, [outdoorPath]);
   const end = outdoorPath?.length ? outdoorPath[outdoorPath.length - 1] : null;
   const start = outdoorPath?.length ? outdoorPath[0] : null;
-  if (!line || !end) return null;
+  if (!segs.length || !end) return null;
   return (
     <group>
-      {glow && (
-        <mesh geometry={glow}>
-          <meshBasicMaterial color="#7eb6ff" transparent opacity={0.28} depthWrite={false} />
-        </mesh>
-      )}
-      <mesh geometry={line}>
-        <meshStandardMaterial color="#1a73e8" emissive="#1a73e8" emissiveIntensity={0.7} roughness={0.35} />
-      </mesh>
+      {segs.map((s, i) => (
+        <group key={i}>
+          <mesh position={[s.x, 0.2, s.z]} rotation={[0, s.rot, 0]}>
+            <boxGeometry args={[3.1, 0.06, s.len + 0.2]} />
+            <meshBasicMaterial color="#8ab4f8" transparent opacity={0.55} depthWrite={false} />
+          </mesh>
+          <mesh position={[s.x, 0.34, s.z]} rotation={[0, s.rot, 0]}>
+            <boxGeometry args={[1.7, 0.14, s.len + 0.08]} />
+            <meshStandardMaterial color="#1a73e8" emissive="#1a73e8" emissiveIntensity={1.05} roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
       {arrows.map((a, i) => (
-        <mesh key={i} position={[a.x, 0.42, a.z]} rotation={[-Math.PI / 2, 0, a.rot]}>
-          <coneGeometry args={[0.45, 1.1, 3]} />
+        <mesh key={`a-${i}`} position={[a.x, 0.55, a.z]} rotation={[Math.PI / 2, a.rot, 0]}>
+          <coneGeometry args={[0.7, 1.55, 3]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
       ))}
       {start && (
-        <mesh position={[start[0], 0.12, start[1]]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[1.4, 20]} />
-          <meshBasicMaterial color="#1a73e8" transparent opacity={0.35} depthWrite={false} />
+        <mesh position={[start[0], 0.14, start[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[2.1, 24]} />
+          <meshBasicMaterial color="#1a73e8" transparent opacity={0.45} depthWrite={false} />
         </mesh>
       )}
       <group position={[end[0], 0, end[1]]}>
-        <mesh position={[0, 2.55, 0]}>
-          <sphereGeometry args={[0.58, 14, 12]} />
-          <meshStandardMaterial color="#ea4335" emissive="#c5221f" emissiveIntensity={0.5} />
+        <mesh position={[0, 2.9, 0]}>
+          <sphereGeometry args={[0.72, 14, 12]} />
+          <meshStandardMaterial color="#ea4335" emissive="#c5221f" emissiveIntensity={0.7} />
         </mesh>
-        <mesh position={[0, 1.4, 0]}>
-          <coneGeometry args={[0.38, 1.25, 10]} />
+        <mesh position={[0, 1.5, 0]}>
+          <coneGeometry args={[0.48, 1.45, 10]} />
           <meshStandardMaterial color="#ea4335" roughness={0.4} />
         </mesh>
-        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[1.35, 20]} />
-          <meshBasicMaterial color="#ea4335" transparent opacity={0.28} depthWrite={false} />
+        <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.85, 22]} />
+          <meshBasicMaterial color="#ea4335" transparent opacity={0.38} depthWrite={false} />
         </mesh>
       </group>
     </group>

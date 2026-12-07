@@ -90,22 +90,23 @@ function buildGraph(): Graph {
     }
   }
 
-  // join nearby road endpoints (junction stitching) without O(n²) on all nodes
+  // short junction stitches only — long links cut through buildings
   for (let i = 0; i < endpoints.length; i++) {
     for (let j = i + 1; j < endpoints.length; j++) {
       const a = nodes.find((n) => n.id === endpoints[i])!;
       const b = nodes.find((n) => n.id === endpoints[j])!;
       const d = dist(a.pos, b.pos);
-      if (d > 0.5 && d < 12) link(a.id, b.id, 1);
+      if (d > 0.5 && d < 8) link(a.id, b.id, 1);
     }
   }
 
+  // snap building doors onto nearest footway node (prefer campus paths)
   for (const b of buildings) {
     if ((b.priority ?? 0) < 40 && !b.hasInterior) continue;
     const e: Vec2 = [b.entrance[0], b.entrance[1]];
     const eid = ensure(e);
     let best: string | null = null;
-    let bestD = 60;
+    let bestD = 45;
     for (const n of nodes) {
       if (n.id === eid) continue;
       const d = dist(n.pos, e);
@@ -114,7 +115,7 @@ function buildGraph(): Graph {
         best = n.id;
       }
     }
-    if (best) link(eid, best, 0.85);
+    if (best) link(eid, best, 0.75);
   }
 
   graphCache = { nodes, adj, segs, idOf };
@@ -226,16 +227,22 @@ export function findOutdoorPath(from: Vec2, to: Vec2): Vec2[] {
   const byId = new Map(g.nodes.map((n) => [n.id, n]));
 
   if (chain.length < 2) {
+    // stay on snapped points — avoid long diagonal cuts through buildings
     return [from, start.q, goal.q, to].filter((p, i, arr) => i === 0 || dist(arr[i - 1], p) > 0.5);
   }
 
   const mid = chain.map((id) => byId.get(id)!.pos);
-  const path: Vec2[] = [from];
+  const path: Vec2[] = [];
+  // only step off-road onto the walker if nearby; else start on the road
+  if (dist(from, start.q) < 28) path.push(from);
+  path.push(start.q);
   for (const p of mid) {
     if (dist(path[path.length - 1], p) > 0.9) path.push(p);
   }
-  if (dist(path[path.length - 1], to) > 0.9) path.push(to);
-  else path[path.length - 1] = to;
+  // finish on the snapped goal, then short hop to the exact door/POI
+  if (dist(path[path.length - 1], goal.q) > 0.9) path.push(goal.q);
+  if (dist(goal.q, to) > 0.6 && dist(goal.q, to) < 35) path.push(to);
+  else if (dist(path[path.length - 1], to) > 0.6) path.push(to);
   return path.length >= 2 ? path : [from, to];
 }
 

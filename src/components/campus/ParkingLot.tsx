@@ -97,37 +97,50 @@ type LotSpec = {
 };
 
 /**
- * - main-gate: south of main entrance — asphalt abuts campus (no street between)
- * - cafeteria-west: west of سلف only (NOT behind Faculty of Law)
+ * - main-gate: south of main entrance (direct to campus, not behind Law)
+ * - cafeteria + ostad: one connected west apron outside the wall by سلف
+ *   wall minX≈-111 — lots stay west of it; ostad shares asphalt with cafeteria
  */
 const LOTS: LotSpec[] = [
   {
     id: "main-gate",
-    // glued to south campus wall / gate (campus maxZ≈224)
-    cx: 65,
-    cz: 272,
-    w: 150,
-    d: 92,
-    rows: 9,
-    cols: 26,
+    cx: 72,
+    cz: 268,
+    w: 145,
+    d: 88,
+    rows: 8,
+    cols: 24,
     fill: 0.84,
     seed: 91,
     angle: Math.PI / 5,
-    gateClear: { row0: 0, row1: 1, col0: 11 },
+    gateClear: { row0: 0, row1: 1, col0: 10 },
   },
   {
-    id: "cafeteria-west",
-    // only beside سلف — stops well north of Law (law minZ≈236)
-    cx: -148,
-    cz: 35,
-    w: 78,
-    d: 85,
-    rows: 8,
+    id: "cafeteria",
+    // west of wall / gate (westGateZ≈22), beside سلف
+    cx: -152,
+    cz: 18,
+    w: 76,
+    d: 64,
+    rows: 7,
     cols: 14,
-    fill: 0.86,
+    fill: 0.88,
     seed: 63,
     angle: Math.PI / 4.2,
     gateClear: { row0: 2, row1: 4, col0: 11 },
+  },
+  {
+    id: "ostad",
+    // glued immediately north of cafeteria lot (اساتید) — continuous apron
+    cx: -160,
+    cz: 74,
+    w: 88,
+    d: 70,
+    rows: 8,
+    cols: 15,
+    fill: 0.86,
+    seed: 47,
+    angle: -Math.PI / 4.5,
   },
 ];
 
@@ -268,8 +281,24 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
   );
 }
 
+/** Asphalt weld between cafeteria + ostad lots so they read as one connected parking. */
+function CafeteriaParkingBridge() {
+  return (
+    <group>
+      <mesh position={[-156, 0.12, 48]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[96, 36]} />
+        <meshStandardMaterial color="#3a3d42" roughness={0.93} />
+      </mesh>
+      {/* side fillet so the two pads read as one L-apron */}
+      <mesh position={[-196, 0.11, 40]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[28, 52]} />
+        <meshStandardMaterial color="#3a3d42" roughness={0.93} />
+      </mesh>
+    </group>
+  );
+}
+
 function ParkingCampusGate() {
-  // mouth of main lot into the south campus gate (direct asphalt, no street strip)
   const main = LOTS.find((l) => l.id === "main-gate")!;
   const gx = main.cx;
   const gz = main.cz - main.d / 2 - 0.5;
@@ -336,7 +365,7 @@ export function ParkingLot() {
     };
     const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
     for (const lot of lots) {
-      const n = low ? 2 : lot.id === "main-gate" ? 5 : 3;
+      const n = low ? 1 : lot.id === "main-gate" ? 5 : 3;
       for (let i = 0; i < n; i++) {
         list.push({
           lot,
@@ -367,6 +396,7 @@ export function ParkingLot() {
           color={m.color}
         />
       ))}
+      <CafeteriaParkingBridge />
       <ParkingCampusGate />
     </group>
   );

@@ -15,6 +15,7 @@ export function SearchBar() {
   const focusWorld = useCampusStore((s) => s.focusWorld);
   const setTargetRoom = useCampusStore((s) => s.setTargetRoom);
   const setOutdoorPath = useCampusStore((s) => s.setOutdoorPath);
+  const setNavGoal = useCampusStore((s) => s.setNavGoal);
   const userLocal = useCampusStore((s) => s.userLocal);
   const mode = useCampusStore((s) => s.mode);
   const [open, setOpen] = useState(false);
@@ -26,9 +27,16 @@ export function SearchBar() {
       selectBuilding(hit.item.id);
       const ent = buildingEntrance(hit.item.id);
       if (userLocal && ent) {
+        setNavGoal({
+          kind: "building",
+          buildingId: hit.item.id,
+          name: hit.item.nameFa,
+          outdoorDest: ent,
+        });
         setOutdoorPath(findOutdoorPath(userLocal, ent));
-        focusWorld([ent[0], 4, ent[1]]);
+        focusWorld([userLocal[0], 3.2, userLocal[1]]);
       } else if (ent) {
+        setNavGoal(null);
         setOutdoorPath([]);
         focusWorld([ent[0], 4, ent[1]]);
       }
@@ -39,9 +47,15 @@ export function SearchBar() {
     if (hit.type === "poi") {
       selectBuilding(null);
       const dest: [number, number] = [hit.item.position[0], hit.item.position[1]];
-      if (userLocal) setOutdoorPath(findOutdoorPath(userLocal, dest));
-      else setOutdoorPath([]);
-      focusWorld([dest[0], 4, dest[1]]);
+      if (userLocal) {
+        setNavGoal({ kind: "poi", name: hit.item.nameFa, outdoorDest: dest });
+        setOutdoorPath(findOutdoorPath(userLocal, dest));
+        focusWorld([userLocal[0], 3.2, userLocal[1]]);
+      } else {
+        setNavGoal(null);
+        setOutdoorPath([]);
+        focusWorld([dest[0], 4, dest[1]]);
+      }
       setQuery(hit.item.nameFa);
       setOpen(false);
       return;
@@ -53,14 +67,23 @@ export function SearchBar() {
     const door = doorNodeForRoom(interior, room.id);
     const ent = buildingEntrance(room.buildingId);
 
-    // From campus with GPS: draw walk-to-door, keep exterior until user enters
+    // Exterior: only guide to the door — never jump into the classroom
     if (mode === "exterior") {
       selectBuilding(room.buildingId);
       setTargetRoom(room.id, []);
       if (userLocal && ent) {
+        setNavGoal({
+          kind: "room",
+          buildingId: room.buildingId,
+          roomId: room.id,
+          name: `${room.code} — ${room.nameFa}`,
+          outdoorDest: ent,
+          floor: room.floor,
+        });
         setOutdoorPath(findOutdoorPath(userLocal, ent));
-        focusWorld([ent[0], 5, ent[1]]);
+        focusWorld([userLocal[0], 3.2, userLocal[1]]);
       } else if (ent) {
+        setNavGoal(null);
         setOutdoorPath([]);
         focusWorld([ent[0], 5, ent[1]]);
       }
@@ -81,6 +104,7 @@ export function SearchBar() {
       focusWorld([door.position[0], 2, door.position[1]]);
     }
     setOutdoorPath([]);
+    setNavGoal(null);
     setQuery(`${room.code} — ${room.nameFa}`);
     setOpen(false);
   };
