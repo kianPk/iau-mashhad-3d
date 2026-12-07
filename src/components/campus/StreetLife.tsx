@@ -9,49 +9,180 @@ import type { RoadSegment } from "@/lib/types";
 import { useCampusStore } from "@/store/campusStore";
 import { useFacadeKit } from "./facadeMaterials";
 
-const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#c9a227", "#4a6fa5"];
+const CAR_COLORS = [
+  "#c45c48",
+  "#2f5d8c",
+  "#d9d3c7",
+  "#3a3f45",
+  "#5b8c5a",
+  "#8b6b3d",
+  "#c9a227",
+  "#4a6fa5",
+  "#e8e4dc",
+  "#6b2d3c",
+  "#1f3a5f",
+  "#7a8a4a",
+];
+
+export type CarVariant = "sedan" | "hatch" | "suv" | "van" | "pickup" | "coupe";
+const CAR_VARIANTS: CarVariant[] = ["sedan", "hatch", "suv", "van", "pickup", "coupe"];
 
 type RoadSeg = RoadSegment & { zone?: string; closed?: boolean };
 
-export function StreetCar({ color }: { color: string }) {
+type CarShape = {
+  body: [number, number, number];
+  bodyY: number;
+  cabin: [number, number, number];
+  cabinY: number;
+  cabinZ: number;
+  wheelR: number;
+  wheelBase: number;
+  track: number;
+  lightZ: number;
+  bed?: [number, number, number];
+  bedY?: number;
+  bedZ?: number;
+};
+
+const SHAPES: Record<CarVariant, CarShape> = {
+  sedan: {
+    body: [1.85, 0.48, 4.2],
+    bodyY: 0.42,
+    cabin: [1.62, 0.48, 2.05],
+    cabinY: 0.88,
+    cabinZ: -0.05,
+    wheelR: 0.28,
+    wheelBase: 1.28,
+    track: 0.78,
+    lightZ: 2.08,
+  },
+  hatch: {
+    body: [1.72, 0.46, 3.55],
+    bodyY: 0.4,
+    cabin: [1.55, 0.55, 2.2],
+    cabinY: 0.9,
+    cabinZ: 0.05,
+    wheelR: 0.26,
+    wheelBase: 1.1,
+    track: 0.72,
+    lightZ: 1.72,
+  },
+  suv: {
+    body: [1.98, 0.62, 4.35],
+    bodyY: 0.55,
+    cabin: [1.82, 0.72, 2.55],
+    cabinY: 1.15,
+    cabinZ: -0.1,
+    wheelR: 0.34,
+    wheelBase: 1.35,
+    track: 0.85,
+    lightZ: 2.15,
+  },
+  van: {
+    body: [1.95, 0.7, 4.6],
+    bodyY: 0.58,
+    cabin: [1.88, 0.95, 3.4],
+    cabinY: 1.28,
+    cabinZ: -0.15,
+    wheelR: 0.3,
+    wheelBase: 1.4,
+    track: 0.82,
+    lightZ: 2.28,
+  },
+  pickup: {
+    body: [1.9, 0.5, 3.3],
+    bodyY: 0.45,
+    cabin: [1.7, 0.55, 1.55],
+    cabinY: 0.95,
+    cabinZ: 0.55,
+    wheelR: 0.3,
+    wheelBase: 1.35,
+    track: 0.8,
+    lightZ: 2.2,
+    bed: [1.78, 0.38, 1.85],
+    bedY: 0.55,
+    bedZ: -1.15,
+  },
+  coupe: {
+    body: [1.8, 0.42, 4.0],
+    bodyY: 0.38,
+    cabin: [1.55, 0.38, 1.7],
+    cabinY: 0.78,
+    cabinZ: 0.15,
+    wheelR: 0.27,
+    wheelBase: 1.22,
+    track: 0.76,
+    lightZ: 1.95,
+  },
+};
+
+export function pickCarVariant(seed: number): CarVariant {
+  return CAR_VARIANTS[Math.abs(seed) % CAR_VARIANTS.length];
+}
+
+export function StreetCar({
+  color,
+  variant = "sedan",
+  cast = true,
+}: {
+  color: string;
+  variant?: CarVariant;
+  cast?: boolean;
+}) {
   const nightFactor = useCampusStore((s) => s.nightFactor);
   const head = 0.25 + nightFactor * 1.4;
   const tail = 0.15 + nightFactor * 0.7;
+  const s = SHAPES[variant] || SHAPES.sedan;
+  const glass =
+    variant === "suv" || variant === "van"
+      ? "#8eb4c8"
+      : variant === "coupe"
+        ? "#6a90a8"
+        : "#9ec4de";
+
   return (
     <group>
-      <mesh position={[0, 0.42, 0]} castShadow>
-        <boxGeometry args={[1.85, 0.5, 4.15]} />
-        <meshStandardMaterial color={color} metalness={0.5} roughness={0.32} />
+      <mesh position={[0, s.bodyY, 0]} castShadow={cast}>
+        <boxGeometry args={s.body} />
+        <meshStandardMaterial color={color} metalness={0.48} roughness={0.34} />
       </mesh>
-      <mesh position={[0, 0.9, -0.12]} castShadow>
-        <boxGeometry args={[1.65, 0.5, 2.15]} />
-        <meshStandardMaterial color="#9ec4de" metalness={0.25} roughness={0.18} transparent opacity={0.88} />
+      <mesh position={[0, s.cabinY, s.cabinZ]} castShadow={cast}>
+        <boxGeometry args={s.cabin} />
+        <meshStandardMaterial color={glass} metalness={0.22} roughness={0.16} transparent opacity={0.86} />
       </mesh>
-      {[
-        [-0.78, 0.26, 1.3],
-        [0.78, 0.26, 1.3],
-        [-0.78, 0.26, -1.3],
-        [0.78, 0.26, -1.3],
-      ].map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.28, 0.28, 0.22, 10]} />
+      {s.bed && (
+        <mesh position={[0, s.bedY!, s.bedZ!]} castShadow={cast}>
+          <boxGeometry args={s.bed} />
+          <meshStandardMaterial color="#3a3f45" metalness={0.35} roughness={0.55} />
+        </mesh>
+      )}
+      {(
+        [
+          [-s.track, s.wheelR, s.wheelBase],
+          [s.track, s.wheelR, s.wheelBase],
+          [-s.track, s.wheelR, -s.wheelBase],
+          [s.track, s.wheelR, -s.wheelBase],
+        ] as const
+      ).map(([x, y, z], i) => (
+        <mesh key={i} position={[x, y, z]} rotation={[0, 0, Math.PI / 2]} castShadow={cast}>
+          <cylinderGeometry args={[s.wheelR, s.wheelR, 0.22, 10]} />
           <meshStandardMaterial color="#1a1a1a" roughness={0.7} />
         </mesh>
       ))}
-      <mesh position={[0.55, 0.52, 2.05]}>
-        <boxGeometry args={[0.35, 0.12, 0.08]} />
+      <mesh position={[s.track * 0.7, s.bodyY + 0.12, s.lightZ]}>
+        <boxGeometry args={[0.32, 0.12, 0.08]} />
         <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={head} />
       </mesh>
-      <mesh position={[-0.55, 0.52, 2.05]}>
-        <boxGeometry args={[0.35, 0.12, 0.08]} />
+      <mesh position={[-s.track * 0.7, s.bodyY + 0.12, s.lightZ]}>
+        <boxGeometry args={[0.32, 0.12, 0.08]} />
         <meshStandardMaterial color="#fff4c2" emissive="#ffd56a" emissiveIntensity={head} />
       </mesh>
-      <mesh position={[0.55, 0.55, -2.05]}>
-        <boxGeometry args={[0.3, 0.1, 0.06]} />
+      <mesh position={[s.track * 0.65, s.bodyY + 0.14, -s.lightZ]}>
+        <boxGeometry args={[0.28, 0.1, 0.06]} />
         <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={tail} />
       </mesh>
-      <mesh position={[-0.55, 0.55, -2.05]}>
-        <boxGeometry args={[0.3, 0.1, 0.06]} />
+      <mesh position={[-s.track * 0.65, s.bodyY + 0.14, -s.lightZ]}>
+        <boxGeometry args={[0.28, 0.1, 0.06]} />
         <meshStandardMaterial color="#c45c48" emissive="#c45c48" emissiveIntensity={tail} />
       </mesh>
     </group>
@@ -106,11 +237,13 @@ function MovingCar({
   speed,
   offset,
   color,
+  variant,
 }: {
   path: PolyPath;
   speed: number;
   offset: number;
   color: string;
+  variant: CarVariant;
 }) {
   const ref = useRef<THREE.Group>(null);
   const dist = useRef(offset);
@@ -145,7 +278,7 @@ function MovingCar({
   const start = samplePath(path, offset);
   return (
     <group ref={ref} position={[start.x, 0.08, start.z]} rotation={[0, start.rot, 0]}>
-      <StreetCar color={color} />
+      <StreetCar color={color} variant={variant} />
     </group>
   );
 }
@@ -187,7 +320,7 @@ export function StreetLife() {
 
   const movers = useMemo(() => {
     const roads = roadsJson as RoadSeg[];
-    const list: { path: PolyPath; speed: number; offset: number; color: string }[] = [];
+    const list: { path: PolyPath; speed: number; offset: number; color: string; variant: CarVariant }[] = [];
     let s = 41;
     const rnd = () => {
       s = (s * 16807) % 2147483647;
@@ -220,6 +353,7 @@ export function StreetLife() {
             speed: 8 + rnd() * 6,
             offset: (base.total * (k + 0.15 + rnd() * 0.35)) / Math.max(count, 1),
             color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
+            variant: pickCarVariant(Math.floor(rnd() * 1000)),
           });
         }
       }
@@ -257,7 +391,14 @@ export function StreetLife() {
   return (
     <group>
       {movers.map((m, i) => (
-        <MovingCar key={`mc-${i}`} path={m.path} speed={m.speed} offset={m.offset} color={m.color} />
+        <MovingCar
+          key={`mc-${i}`}
+          path={m.path}
+          speed={m.speed}
+          offset={m.offset}
+          color={m.color}
+          variant={m.variant}
+        />
       ))}
       {lamps.map((l, i) => (
         <StreetLamp key={`lamp-${i}`} pos={l.pos} rot={l.rot} />

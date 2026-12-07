@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { searchCampus, type SearchHit } from "@/lib/search";
 import { getBuilding, getInterior } from "@/lib/campusData";
 import { doorNodeForRoom, findPath, nearestEntrance } from "@/lib/campusGraph";
 import { buildingEntrance, findOutdoorPath } from "@/lib/outdoorNav";
 import { useCampusStore } from "@/store/campusStore";
+import { LoginMenu } from "./LoginMenu";
 
 export function SearchBar() {
   const query = useCampusStore((s) => s.query);
@@ -19,6 +20,12 @@ export function SearchBar() {
   const userLocal = useCampusStore((s) => s.userLocal);
   const mode = useCampusStore((s) => s.mode);
   const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setReady(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const hits = useMemo(() => searchCampus(query, 10), [query]);
 
@@ -110,59 +117,62 @@ export function SearchBar() {
   };
 
   return (
-    <div className="campus-search">
-      <label className="sr-only" htmlFor="campus-q">
-        جستجو
-      </label>
-      <input
-        id="campus-q"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        placeholder="جستجو…"
-        autoComplete="off"
-      />
-      {open && hits.length > 0 && (
-        <ul className="campus-search-list" role="listbox">
-          {hits.map((hit) => {
-            const key =
-              hit.type === "building"
-                ? `b-${hit.item.id}`
-                : hit.type === "poi"
-                  ? `p-${hit.item.id}`
-                  : `r-${hit.item.id}`;
-            const title =
-              hit.type === "building"
-                ? hit.item.nameFa
-                : hit.type === "poi"
+    <div className={`campus-chrome ${ready ? "is-ready" : ""}`}>
+      <div className="campus-search">
+        <label className="sr-only" htmlFor="campus-q">
+          جستجو
+        </label>
+        <input
+          id="campus-q"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          placeholder="جستجو…"
+          autoComplete="off"
+        />
+        {open && hits.length > 0 && (
+          <ul className="campus-search-list" role="listbox">
+            {hits.map((hit) => {
+              const key =
+                hit.type === "building"
+                  ? `b-${hit.item.id}`
+                  : hit.type === "poi"
+                    ? `p-${hit.item.id}`
+                    : `r-${hit.item.id}`;
+              const title =
+                hit.type === "building"
                   ? hit.item.nameFa
-                  : `${hit.item.code} — ${hit.item.nameFa}`;
-            const floorLabel = (buildingId: string, floor: number) => {
-              if (buildingId === "engineering") {
-                return floor === 0 ? "همکف" : floor === 1 ? "طبقه اول" : "طبقه دوم";
-              }
-              return `طبقه ${floor + 1}`;
-            };
-            const sub =
-              hit.type === "building"
-                ? "ساختمان"
-                : hit.type === "poi"
-                  ? "محوطه"
-                  : `${getBuilding(hit.item.buildingId)?.nameFa || ""} · ${floorLabel(hit.item.buildingId, hit.item.floor)}`;
-            return (
-              <li key={key}>
-                <button type="button" onClick={() => applyHit(hit)}>
-                  <strong>{title}</strong>
-                  <span>{sub}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  : hit.type === "poi"
+                    ? hit.item.nameFa
+                    : `${hit.item.code} — ${hit.item.nameFa}`;
+              const floorLabel = (buildingId: string, floor: number) => {
+                if (buildingId === "engineering") {
+                  return floor === 0 ? "همکف" : floor === 1 ? "طبقه اول" : "طبقه دوم";
+                }
+                return `طبقه ${floor + 1}`;
+              };
+              const sub =
+                hit.type === "building"
+                  ? "ساختمان"
+                  : hit.type === "poi"
+                    ? "محوطه"
+                    : `${getBuilding(hit.item.buildingId)?.nameFa || ""} · ${floorLabel(hit.item.buildingId, hit.item.floor)}`;
+              return (
+                <li key={key}>
+                  <button type="button" onClick={() => applyHit(hit)}>
+                    <strong>{title}</strong>
+                    <span>{sub}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <LoginMenu />
     </div>
   );
 }

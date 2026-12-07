@@ -27,15 +27,15 @@ body {
   min-height: -webkit-fill-available;
   overflow: hidden;
   overscroll-behavior: none;
-  /* match campus ground so mobile letterbox never flashes sky-blue */
-  background: #3d5c48;
+  /* sky-matched — no green letterbox bars above/below the map */
+  background: #b7cce0;
 }
 
 body,
 .font-iransans {
   margin: 0;
   color: var(--ink);
-  background: #3d5c48;
+  background: #b7cce0;
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.7;
@@ -67,7 +67,7 @@ input {
   min-height: 100%;
   min-height: 100dvh;
   overflow: hidden;
-  background: #3d5c48;
+  background: #b7cce0;
   box-sizing: border-box;
 }
 
@@ -92,6 +92,28 @@ input {
 
 .campus-float-ui > * {
   pointer-events: auto;
+}
+
+.campus-chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.campus-chrome.is-ready {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.campus-chrome .campus-search {
+  flex: 1;
+  min-width: 0;
 }
 
 .float-exit {
@@ -471,7 +493,7 @@ input {
   overflow: hidden;
   border: 0;
   box-shadow: none;
-  background: #3d5c48;
+  background: #b7cce0;
 }
 
 .campus-canvas,
@@ -487,7 +509,148 @@ input {
   display: grid;
   place-items: center;
   color: var(--muted);
-  background: linear-gradient(160deg, #e7eee9, #f2eee4);
+  background: #b7cce0;
+}
+
+.login-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.login-burger {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 10px 28px rgba(21, 32, 40, 0.16);
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.login-burger span {
+  display: block;
+  width: 14px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.28s ease, opacity 0.2s ease;
+}
+
+.login-burger.is-open span:nth-child(1) {
+  transform: translateY(5.6px) rotate(45deg);
+}
+
+.login-burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.login-burger.is-open span:nth-child(3) {
+  transform: translateY(-5.6px) rotate(-45deg);
+}
+
+.login-burger.is-in {
+  border-color: rgba(31, 77, 58, 0.45);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.login-sheet {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(280px, calc(100vw - 32px));
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 50;
+}
+
+.login-sheet.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.login-sheet-glass {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(250, 248, 242, 0.86);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 40px rgba(21, 32, 40, 0.18);
+}
+
+.login-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.login-form input {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.9);
+  outline: none;
+}
+
+.login-form input:focus {
+  border-color: rgba(31, 77, 58, 0.45);
+  box-shadow: 0 0 0 3px rgba(31, 77, 58, 0.12);
+}
+
+.login-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.82rem;
+}
+
+.login-session {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-session p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.login-session strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
 }
 
 .info-panel {
@@ -891,8 +1054,22 @@ input {
   }
 
   .campus-float-ui {
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    width: min(100%, calc(100% - 20px));
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    width: min(100%, calc(100% - 16px));
+  }
+
+  .campus-chrome {
+    gap: 6px;
+  }
+
+  .login-burger {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .login-burger span {
+    width: 12px;
   }
 
   .locate-fab-wrap {
@@ -916,8 +1093,15 @@ input {
 
   .campus-search input,
   .search-input {
-    height: 48px;
-    font-size: 1rem;
+    height: 40px;
+    font-size: 0.92rem;
+    padding: 0 14px;
+    box-shadow: 0 8px 22px rgba(21, 32, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .campus-search-list {
+    border-radius: 14px;
+    max-height: min(42vh, 280px);
   }
 
   .campus-main {
@@ -950,6 +1134,18 @@ input {
 }
 
 @media (max-width: 600px) {
+  .campus-search input,
+  .search-input {
+    height: 36px;
+    font-size: 0.86rem;
+    padding: 0 12px;
+  }
+
+  .login-burger {
+    width: 34px;
+    height: 34px;
+  }
+
   .info-panel {
     max-height: 34%;
     font-size: 0.95rem;

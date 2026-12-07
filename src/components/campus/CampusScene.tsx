@@ -272,9 +272,9 @@ export function CampusScene() {
         onCreated={({ gl, scene }) => {
           gl.toneMappingExposure = 1.25;
           gl.shadowMap.enabled = false;
-          // soft ground haze — avoids hard sky-blue letterbox bands on mobile
-          gl.setClearColor("#5f7d68", 1);
-          scene.background = new THREE.Color("#5f7d68");
+          // match daytime sky so top/bottom never flash green while loading
+          gl.setClearColor("#b7cce0", 1);
+          scene.background = new THREE.Color("#b7cce0");
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >

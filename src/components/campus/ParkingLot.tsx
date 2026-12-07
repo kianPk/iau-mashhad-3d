@@ -4,24 +4,22 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { detectGfxQuality } from "@/lib/gfxQuality";
-import { StreetCar } from "./StreetLife";
+import { StreetCar, pickCarVariant, type CarVariant } from "./StreetLife";
 
-const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#6a4c8c", "#2c2c2c", "#b85c38", "#4a6a8c"];
-
-function ParkedCar({ color, cast }: { color: string; cast: boolean }) {
-  return (
-    <group>
-      <mesh position={[0, 0.42, 0]} castShadow={cast}>
-        <boxGeometry args={[1.75, 0.48, 3.9]} />
-        <meshStandardMaterial color={color} metalness={0.4} roughness={0.38} />
-      </mesh>
-      <mesh position={[0, 0.86, -0.08]} castShadow={cast}>
-        <boxGeometry args={[1.55, 0.46, 2.0]} />
-        <meshStandardMaterial color="#9ec4de" metalness={0.2} roughness={0.22} transparent opacity={0.82} />
-      </mesh>
-    </group>
-  );
-}
+const CAR_COLORS = [
+  "#c45c48",
+  "#2f5d8c",
+  "#d9d3c7",
+  "#3a3f45",
+  "#5b8c5a",
+  "#8b6b3d",
+  "#6a4c8c",
+  "#2c2c2c",
+  "#b85c38",
+  "#4a6a8c",
+  "#e8e4dc",
+  "#6b2d3c",
+];
 
 function CirculatingLotCar({
   cx,
@@ -31,6 +29,7 @@ function CirculatingLotCar({
   speed,
   offset,
   color,
+  variant,
 }: {
   cx: number;
   cz: number;
@@ -39,6 +38,7 @@ function CirculatingLotCar({
   speed: number;
   offset: number;
   color: string;
+  variant: CarVariant;
 }) {
   const ref = useRef<THREE.Group>(null);
   const t = useRef(offset);
@@ -76,7 +76,7 @@ function CirculatingLotCar({
 
   return (
     <group ref={ref} position={[cx, 0.16, cz]}>
-      <StreetCar color={color} />
+      <StreetCar color={color} variant={variant} />
     </group>
   );
 }
@@ -164,7 +164,7 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
     const oz = -totalDepth / 2;
 
     const linePts: { x: number; z: number; w: number; d: number; rot: number }[] = [];
-    const carList: { x: number; z: number; rot: number; color: string }[] = [];
+    const carList: { x: number; z: number; rot: number; color: string; variant: CarVariant }[] = [];
     const lampList: [number, number][] = [];
 
     for (let r = 0; r < rows; r++) {
@@ -200,6 +200,7 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
             // nose into aisle with slight jitter so rows look lived-in
             rot: rowAngle + (rnd() > 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * 0.04,
             color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
+            variant: pickCarVariant(Math.floor(rnd() * 10000)),
           });
         }
       }
@@ -248,7 +249,7 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
 
       {cars.map((c, i) => (
         <group key={i} position={[c.x, 0.14, c.z]} rotation={[0, c.rot, 0]}>
-          <ParkedCar color={c.color} cast={!low} />
+          <StreetCar color={c.color} variant={c.variant} cast={!low} />
         </group>
       ))}
 
@@ -293,7 +294,14 @@ export function ParkingLot() {
       s = (s * 16807) % 2147483647;
       return (s & 0xffff) / 0xffff;
     };
-    const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
+    const list: {
+      lot: LotSpec;
+      speed: number;
+      offset: number;
+      color: string;
+      scale: number;
+      variant: CarVariant;
+    }[] = [];
     for (const lot of lots) {
       const n = low ? 1 : lot.id === "ostad" ? 4 : 2;
       for (let i = 0; i < n; i++) {
@@ -303,6 +311,7 @@ export function ParkingLot() {
           offset: rnd() * 400,
           color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
           scale: 0.7 + rnd() * 0.12,
+          variant: pickCarVariant(Math.floor(rnd() * 10000)),
         });
       }
     }
@@ -324,6 +333,7 @@ export function ParkingLot() {
           speed={m.speed}
           offset={m.offset}
           color={m.color}
+          variant={m.variant}
         />
       ))}
       <WestParkingBridge />
