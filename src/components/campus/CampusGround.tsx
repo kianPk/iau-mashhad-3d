@@ -82,13 +82,14 @@ export function CampusGround() {
     return t;
   }, [low]);
 
+  // keep decorative dirt walks west/south of the football pitch (cx≈112, cz≈118)
   const paths = useMemo(
     () =>
       [
-        [b.cx, b.cz, 14, 120, 0],
-        [b.cx - 50, b.cz + 20, 10, 90, 0.4],
-        [b.cx + 45, b.cz - 15, 10, 100, -0.35],
-        [b.cx + 10, b.cz + 60, 9, 70, 1.1],
+        [b.cx - 10, b.cz, 12, 110, 0],
+        [b.cx - 55, b.cz + 10, 9, 80, 0.35],
+        [b.cx - 5, b.cz - 40, 9, 70, -0.2],
+        [b.cx + 5, b.cz + 75, 8, 55, 0.9],
       ] as [number, number, number, number, number][],
     [b.cx, b.cz],
   );
@@ -136,11 +137,10 @@ export function CampusGround() {
       ))}
 
       {[
-        [b.cx + 88, b.cz + 38, 22, 14],
         [b.cx - 95, b.cz + 68, 26, 16],
         [b.cx + 28, b.cz - 88, 20, 12],
         [b.cx - 30, b.cz + 90, 18, 10],
-        [b.cx + 70, b.cz + 70, 16, 12],
+        [b.cx + 55, b.cz - 55, 16, 12],
       ].map(([x, z, sx, sz], i) => (
         <group key={`bed-${i}`} position={[x, 0, z]}>
           <mesh position={[0, 0.12, 0]} receiveShadow={shadow}>

@@ -322,39 +322,22 @@ function RealStorefront({
   );
 }
 
-/** Soft T-junction / cul-de-sac — asphalt disk + sidewalk ring + curb (no hard cut). */
+/** Soft T-junction asphalt — continuous fill, no broken island. */
 function JunctionPad({ x, z, r = 9 }: { x: number; z: number; r?: number }) {
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0, 0.04, 0]} receiveShadow>
-        <cylinderGeometry args={[r, r, 0.1, 28]} />
+      <mesh position={[0, 0.05, 0]} receiveShadow>
+        <cylinderGeometry args={[r, r, 0.14, 28]} />
         <meshStandardMaterial color="#3e434a" roughness={0.93} />
       </mesh>
-      {/* sidewalk apron as thick ring of boxes around the turn */}
-      {Array.from({ length: 12 }).map((_, i) => {
-        const a = (i / 12) * Math.PI * 2;
-        const rr = r * 0.78;
-        return (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * rr, 0.08, Math.sin(a) * rr]}
-            rotation={[0, -a, 0]}
-            receiveShadow
-          >
-            <boxGeometry args={[2.4, 0.08, 3.2]} />
-            <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
-          </mesh>
-        );
-      })}
-      {/* curb lip */}
-      <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[r * 0.55, r * 0.55, 0.06, 24]} />
-        <meshStandardMaterial color="#a8a297" roughness={0.85} />
+      <mesh position={[0, 0.1, 0]} receiveShadow>
+        <cylinderGeometry args={[r * 0.78, r * 0.78, 0.08, 24]} />
+        <meshStandardMaterial color="#4a515a" roughness={0.92} />
       </mesh>
-      {/* center island / planter for cul-de-sac feel */}
-      <mesh position={[0, 0.2, 0]}>
-        <cylinderGeometry args={[r * 0.22, r * 0.22, 0.22, 16]} />
-        <meshStandardMaterial color="#2f6b4f" roughness={0.88} />
+      {/* sidewalk ring only — no green stub in the middle */}
+      <mesh position={[0, 0.12, 0]} receiveShadow>
+        <cylinderGeometry args={[r * 0.95, r * 0.95, 0.04, 28]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} transparent opacity={0.55} depthWrite={false} />
       </mesh>
     </group>
   );

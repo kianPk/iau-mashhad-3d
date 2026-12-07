@@ -330,68 +330,6 @@ function ParkingCampusGate() {
   );
 }
 
-/** Gate from cafeteria-west parking east into campus (right of سلف). */
-function CafeteriaParkingGate() {
-  const lot = LOTS.find((l) => l.id === "cafeteria-west")!;
-  const gx = lot.cx + lot.w / 2 + 1.2;
-  const gz = lot.cz + 4;
-  return (
-    <group position={[gx, 0, gz]}>
-      <mesh position={[0, 3.2, -7.5]} castShadow>
-        <boxGeometry args={[1.5, 6.4, 1.5]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 3.2, 7.5]} castShadow>
-        <boxGeometry args={[1.5, 6.4, 1.5]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 6.5, 0]} castShadow>
-        <boxGeometry args={[1.4, 1.1, 16.5]} />
-        <meshStandardMaterial color="#2f6b4f" roughness={0.7} />
-      </mesh>
-      <mesh position={[0.75, 6.5, 0]}>
-        <boxGeometry args={[0.1, 0.7, 12]} />
-        <meshStandardMaterial color="#f2efe6" roughness={0.55} />
-      </mesh>
-      <mesh position={[0.4, 2.2, -3.2]} rotation={[0, 0.62, 0]} castShadow>
-        <boxGeometry args={[0.12, 4.2, 5.4]} />
-        <meshStandardMaterial color="#2a3038" metalness={0.5} roughness={0.35} />
-      </mesh>
-      <mesh position={[0.4, 2.2, 3.2]} rotation={[0, -0.62, 0]} castShadow>
-        <boxGeometry args={[0.12, 4.2, 5.4]} />
-        <meshStandardMaterial color="#2a3038" metalness={0.5} roughness={0.35} />
-      </mesh>
-      {/* drive into campus toward right of cafeteria */}
-      <mesh position={[14, 0.05, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[28, 11]} />
-        <meshStandardMaterial color="#4a4e54" roughness={0.92} />
-      </mesh>
-      <mesh position={[14, 0.07, -5.2]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[28, 1.2]} />
-        <meshStandardMaterial color="#9a958c" roughness={0.9} />
-      </mesh>
-      <mesh position={[14, 0.07, 5.2]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[28, 1.2]} />
-        <meshStandardMaterial color="#9a958c" roughness={0.9} />
-      </mesh>
-      <group position={[-3.5, 0, -9]}>
-        <mesh position={[0, 1.05, 0]} castShadow>
-          <boxGeometry args={[2.4, 2.1, 2.2]} />
-          <meshStandardMaterial color="#c9b896" roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 2.25, 0]} castShadow>
-          <boxGeometry args={[2.7, 0.28, 2.5]} />
-          <meshStandardMaterial color="#5a4030" roughness={0.8} />
-        </mesh>
-        <mesh position={[1.25, 1.2, 0]}>
-          <boxGeometry args={[0.08, 1.0, 1.4]} />
-          <meshStandardMaterial color="#7eb8d8" transparent opacity={0.5} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
 export function ParkingLot() {
   const low = useMemo(() => detectGfxQuality() === "low", []);
   // Keep main + cafeteria gate lot even on low; drop densest west-strip cars
@@ -436,7 +374,7 @@ export function ParkingLot() {
         />
       ))}
       <ParkingCampusGate />
-      <CafeteriaParkingGate />
+      {/* cafeteria-west gate lives on CampusEnclosure west opening — avoid a second door */}
     </group>
   );
 }

@@ -8,6 +8,7 @@ import { detectGfxQuality } from "@/lib/gfxQuality";
 import type { RoadSegment } from "@/lib/types";
 import { getAsphaltEnvTexture, getPlazaTexture } from "./envTextures";
 import { getCampusEnclosureBounds } from "./CampusEnclosure";
+import { pitchExclusionPad } from "./FootballPitch";
 
 type Zone = "outer" | "campus";
 
@@ -21,12 +22,38 @@ function insideWall(x: number, z: number, b: ReturnType<typeof getCampusEnclosur
   return x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad;
 }
 
-/** Drop any vehicle-road points that leak inside the campus wall. */
+/** Keep outer polylines continuous — push leaked points just outside the wall instead of deleting. */
 function clipOuterPoints(
   points: [number, number][],
   wall: ReturnType<typeof getCampusEnclosureBounds>,
 ): [number, number][] {
-  return points.filter(([x, z]) => !insideWall(x, z, wall, 2));
+  const pad = 4;
+  return points.map(([x, z]) => {
+    if (!insideWall(x, z, wall, 2)) return [x, z] as [number, number];
+    let nx = x;
+    let nz = z;
+    if (x > wall.minX && x < wall.maxX) {
+      const toW = x - wall.minX;
+      const toE = wall.maxX - x;
+      nx = toW < toE ? wall.minX - pad : wall.maxX + pad;
+    }
+    if (z > wall.minZ && z < wall.maxZ) {
+      const toN = z - wall.minZ;
+      const toS = wall.maxZ - z;
+      nz = toN < toS ? wall.minZ - pad : wall.maxZ + pad;
+    }
+    return [nx, nz] as [number, number];
+  });
+}
+
+/** Soft asphalt disk that fills mitre gaps at polyline corners. */
+function CornerPad({ x, z, r, color = "#4a515a" }: { x: number; z: number; r: number; color?: string }) {
+  return (
+    <mesh position={[x, 0.1, z]} receiveShadow>
+      <cylinderGeometry args={[r, r, 0.2, 20]} />
+      <meshStandardMaterial color={color} roughness={0.92} />
+    </mesh>
+  );
 }
 
 function segmentMeshes(
@@ -211,6 +238,11 @@ export function Roads() {
         } else {
           // pedestrian paths stay inside / near campus green — drop wall-crossing stubs
           pts = pts.filter(([x, zz]) => insideWall(x, zz, wall, 8));
+          // never let footways cut through the football pitch
+          const pitch = pitchExclusionPad();
+          pts = pts.filter(
+            ([x, zz]) => !(x > pitch.minX && x < pitch.maxX && zz > pitch.minZ && zz < pitch.maxZ),
+          );
         }
         if (pts.length < 2) return null;
         return { ...r, points: pts, zone: z };
@@ -218,25 +250,52 @@ export function Roads() {
       .filter(Boolean) as (RoadSegment & { zone?: string })[];
   }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ, low, wall]);
 
-  const endCaps = useMemo(() => {
-    const caps: { x: number; z: number; r: number }[] = [];
+  /** Fill every outer-road corner so box segments never leave a triangular cut. */
+  const cornerPads = useMemo(() => {
+    const pads: { x: number; z: number; r: number; color: string }[] = [];
+    const seen = new Set<string>();
+    const push = (x: number, z: number, r: number, color: string) => {
+      const k = `${x.toFixed(0)},${z.toFixed(0)}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      pads.push({ x, z, r, color });
+    };
+
     for (const r of roads) {
       if (zoneOf(r) !== "outer") continue;
       const pts = r.points as [number, number][];
       if (pts.length < 2) continue;
-      const closed =
-        (r as { closed?: boolean }).closed === true ||
-        Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 5;
-      if (closed) continue;
-      const rW = Math.max(r.width, 8) * 0.85;
-      caps.push({ x: pts[0][0], z: pts[0][1], r: rW });
-      caps.push({ x: pts[pts.length - 1][0], z: pts[pts.length - 1][1], r: rW });
+      const roadW = Math.max(r.width, 9);
+      const color = r.highway === "secondary" || r.width >= 9 ? "#5a616a" : "#484f58";
+      for (let i = 0; i < pts.length; i++) {
+        const prev = pts[(i - 1 + pts.length) % pts.length];
+        const cur = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        const closed =
+          (r as { closed?: boolean }).closed === true ||
+          Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 5;
+        if (!closed && (i === 0 || i === pts.length - 1)) {
+          push(cur[0], cur[1], roadW * 0.72, color);
+          continue;
+        }
+        const ax = cur[0] - prev[0];
+        const az = cur[1] - prev[1];
+        const bx = next[0] - cur[0];
+        const bz = next[1] - cur[1];
+        const la = Math.hypot(ax, az) || 1;
+        const lb = Math.hypot(bx, bz) || 1;
+        const dot = (ax / la) * (bx / lb) + (az / la) * (bz / lb);
+        // pad turns and every vertex of closed rings for seamless asphalt
+        if (dot < 0.92 || closed) push(cur[0], cur[1], roadW * 0.62, color);
+      }
     }
-    // ring corners already continuous — add soft bulbs at Emamiyeh/Yousefi far extents
-    caps.push({ x: wall.maxX + 30, z: wall.maxZ + 30, r: 11 });
-    caps.push({ x: wall.minX - 20, z: wall.maxZ + 30, r: 11 });
-    caps.push({ x: wall.maxX + 30, z: wall.minZ - 20, r: 10 });
-    return caps;
+
+    // ring / Emamiyeh / Yousefi intersection bulbs
+    push(wall.maxX + 18, wall.maxZ + 18, 14, "#4a515a");
+    push(wall.minX - 16, wall.maxZ + 18, 14, "#4a515a");
+    push(wall.maxX + 18, wall.minZ - 16, 13, "#4a515a");
+    push(wall.minX - 16, wall.minZ - 16, 13, "#4a515a");
+    return pads;
   }, [roads, wall.maxX, wall.maxZ, wall.minX, wall.minZ]);
 
   return (
@@ -258,22 +317,8 @@ export function Roads() {
           </group>
         );
       })}
-      {/* cul-de-sac / junction bulbs so asphalt never ends as a hard cut */}
-      {endCaps.map((c, i) => (
-        <group key={`end-${i}`} position={[c.x, 0, c.z]}>
-          <mesh position={[0, 0.04, 0]} receiveShadow>
-            <cylinderGeometry args={[c.r, c.r, 0.12, 24]} />
-            <meshStandardMaterial color="#3e434a" roughness={0.93} />
-          </mesh>
-          <mesh position={[0, 0.09, 0]} receiveShadow>
-            <cylinderGeometry args={[c.r * 0.72, c.r * 0.72, 0.06, 20]} />
-            <meshStandardMaterial map={low ? undefined : paver} color="#b8b2a6" roughness={0.9} />
-          </mesh>
-          <mesh position={[0, 0.18, 0]}>
-            <cylinderGeometry args={[c.r * 0.28, c.r * 0.28, 0.2, 14]} />
-            <meshStandardMaterial color="#2f6b4f" roughness={0.88} />
-          </mesh>
-        </group>
+      {cornerPads.map((c, i) => (
+        <CornerPad key={`corner-${i}`} x={c.x} z={c.z} r={c.r} color={c.color} />
       ))}
     </group>
   );

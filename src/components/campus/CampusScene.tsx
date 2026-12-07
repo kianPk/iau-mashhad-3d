@@ -42,18 +42,43 @@ function BootGround() {
   );
 }
 
+/** Low-poly walking person at GPS position (not a blue blob). */
 function UserMarker() {
   const userLocal = useCampusStore((s) => s.userLocal);
   if (!userLocal) return null;
   return (
     <group position={[userLocal[0], 0, userLocal[1]]}>
-      <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.4, 16]} />
-        <meshBasicMaterial color="#2f7dff" transparent opacity={0.28} depthWrite={false} />
+      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.1, 20]} />
+        <meshBasicMaterial color="#2f7dff" transparent opacity={0.22} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.2, 0]}>
-        <sphereGeometry args={[0.7, 12, 10]} />
-        <meshStandardMaterial color="#2f7dff" emissive="#1a5ad0" emissiveIntensity={0.65} />
+      {/* legs */}
+      <mesh position={[-0.18, 0.45, 0.05]}>
+        <capsuleGeometry args={[0.12, 0.45, 4, 8]} />
+        <meshStandardMaterial color="#1f3a5c" roughness={0.65} />
+      </mesh>
+      <mesh position={[0.18, 0.45, 0.05]}>
+        <capsuleGeometry args={[0.12, 0.45, 4, 8]} />
+        <meshStandardMaterial color="#1f3a5c" roughness={0.65} />
+      </mesh>
+      {/* torso */}
+      <mesh position={[0, 1.15, 0]}>
+        <capsuleGeometry args={[0.28, 0.55, 4, 10]} />
+        <meshStandardMaterial color="#2f7dff" roughness={0.45} emissive="#1a5ad0" emissiveIntensity={0.25} />
+      </mesh>
+      {/* arms */}
+      <mesh position={[-0.42, 1.15, 0]} rotation={[0, 0, 0.35]}>
+        <capsuleGeometry args={[0.09, 0.4, 4, 8]} />
+        <meshStandardMaterial color="#2f7dff" roughness={0.5} />
+      </mesh>
+      <mesh position={[0.42, 1.15, 0]} rotation={[0, 0, -0.35]}>
+        <capsuleGeometry args={[0.09, 0.4, 4, 8]} />
+        <meshStandardMaterial color="#2f7dff" roughness={0.5} />
+      </mesh>
+      {/* head */}
+      <mesh position={[0, 1.85, 0]}>
+        <sphereGeometry args={[0.28, 14, 12]} />
+        <meshStandardMaterial color="#f0c9a0" roughness={0.7} />
       </mesh>
     </group>
   );
@@ -64,18 +89,36 @@ function OutdoorPathLine() {
   const geom = useMemo(() => {
     if (!outdoorPath || outdoorPath.length < 2) return null;
     try {
-      const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.45, z));
+      const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.55, z));
       const curve = new THREE.CatmullRomCurve3(pts);
-      return new THREE.TubeGeometry(curve, Math.max(16, pts.length * 4), 0.55, 6, false);
+      return new THREE.TubeGeometry(curve, Math.max(24, pts.length * 6), 0.7, 8, false);
     } catch {
       return null;
     }
   }, [outdoorPath]);
-  if (!geom) return null;
+  const end = outdoorPath?.length ? outdoorPath[outdoorPath.length - 1] : null;
+  if (!geom || !end) return null;
   return (
-    <mesh geometry={geom}>
-      <meshStandardMaterial color="#2f7dff" emissive="#1a4fb8" emissiveIntensity={0.85} roughness={0.35} />
-    </mesh>
+    <group>
+      <mesh geometry={geom}>
+        <meshStandardMaterial color="#2f7dff" emissive="#1a4fb8" emissiveIntensity={0.95} roughness={0.3} />
+      </mesh>
+      {/* destination pin */}
+      <group position={[end[0], 0, end[1]]}>
+        <mesh position={[0, 2.4, 0]}>
+          <sphereGeometry args={[0.55, 14, 12]} />
+          <meshStandardMaterial color="#e53935" emissive="#b71c1c" emissiveIntensity={0.45} />
+        </mesh>
+        <mesh position={[0, 1.35, 0]}>
+          <coneGeometry args={[0.35, 1.2, 10]} />
+          <meshStandardMaterial color="#e53935" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.2, 18]} />
+          <meshBasicMaterial color="#e53935" transparent opacity={0.25} depthWrite={false} />
+        </mesh>
+      </group>
+    </group>
   );
 }
 
