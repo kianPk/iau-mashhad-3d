@@ -3,21 +3,28 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { allRooms } from "@/lib/campusData";
 import {
+  buildClassReminderSms,
+  cancelVipDemo,
   clearSession,
   DAY_LABELS,
-  DEMO_NATIONAL_ID,
-  DEMO_STUDENT_ID,
-  isDemoCredentials,
+  findNextClass,
+  formatToman,
+  isValidIranMobile,
+  isVipActive,
   loadAccount,
   loadSession,
   loginStudent,
+  normalizeVip,
+  purchaseVipDemo,
   removeScheduleEntry,
-  resetDemoSchedule,
+  setVipPhone,
+  VIP_MONTHLY_TOMAN,
   type ScheduleEntry,
   type StudentAccount,
   type Weekday,
   upsertScheduleEntry,
 } from "@/lib/studentSchedule";
+import { dispatchVipSms } from "./VipSmsToast";
 
 function notifyStudentChanged() {
   window.dispatchEvent(new Event("iau-student-changed"));
@@ -38,7 +45,7 @@ export function LoginMenu() {
   const [typingField, setTypingField] = useState<"nid" | "sid" | null>(null);
   const [account, setAccount] = useState<StudentAccount | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"info" | "schedule" | "add">("info");
+  const [tab, setTab] = useState<"info" | "schedule" | "add" | "vip">("info");
   const typingTimer = useRef<number | null>(null);
 
   const [title, setTitle] = useState("");
@@ -46,11 +53,16 @@ export function LoginMenu() {
   const [start, setStart] = useState("08:00");
   const [end, setEnd] = useState("09:30");
   const [roomId, setRoomId] = useState(classroomOptions[0]?.id || "");
+  const [vipPhone, setVipPhoneInput] = useState("");
+  const [vipBuying, setVipBuying] = useState(false);
+  const [vipMsg, setVipMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const session = loadSession();
     if (!session) return;
-    setAccount(loadAccount(session.studentId));
+    const acc = loadAccount(session.studentId);
+    setAccount(acc);
+    if (acc) setVipPhoneInput(normalizeVip(acc).phone || "");
   }, []);
 
   useEffect(() => {
@@ -105,12 +117,6 @@ export function LoginMenu() {
     close();
   };
 
-  const fillDemo = () => {
-    setNationalId(DEMO_NATIONAL_ID);
-    setStudentId(DEMO_STUDENT_ID);
-    setError(null);
-  };
-
   const logout = () => {
     clearSession();
     setAccount(null);
@@ -156,12 +162,69 @@ export function LoginMenu() {
     notifyStudentChanged();
   };
 
-  const reloadDemo = () => {
-    if (!account || !isDemoCredentials(account.nationalId, account.studentId)) return;
-    const next = resetDemoSchedule(account);
+  const buyVip = () => {
+    if (!account || vipBuying) return;
+    setVipBuying(true);
+    setVipMsg(null);
+    setError(null);
+    window.setTimeout(() => {
+      const next = purchaseVipDemo(account);
+      setAccount(next);
+      setVipPhoneInput(normalizeVip(next).phone || "");
+      setVipBuying(false);
+      setVipMsg("اشتراک VIP فعال شد (دمو — پرداخت واقعی انجام نشد).");
+      notifyStudentChanged();
+    }, 900);
+  };
+
+  const saveVipPhone = (e: FormEvent) => {
+    e.preventDefault();
+    if (!account) return;
+    const phone = vipPhone.replace(/\D/g, "");
+    if (!isValidIranMobile(phone)) {
+      setError("شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود");
+      return;
+    }
+    const next = setVipPhone(account, phone);
     setAccount(next);
+    setError(null);
+    setVipMsg("شماره ذخیره شد. یادآوری کلاس‌ها به‌صورت پیامک دمو ارسال می‌شود.");
     notifyStudentChanged();
   };
+
+  const sendDemoSms = () => {
+    if (!account || !isVipActive(account)) return;
+    const vip = normalizeVip(account);
+    if (!isValidIranMobile(vip.phone)) {
+      setError("اول شماره موبایل را ذخیره کنید");
+      return;
+    }
+    const next = findNextClass(account.schedule);
+    if (!next) {
+      setError("کلاسی برای یادآوری پیدا نشد");
+      return;
+    }
+    setError(null);
+    dispatchVipSms(vip.phone, buildClassReminderSms(account, next));
+    setVipMsg("پیامک نمونه ارسال شد (فقط نمایش دمو روی صفحه).");
+  };
+
+  const stopVip = () => {
+    if (!account) return;
+    const next = cancelVipDemo(account);
+    setAccount(next);
+    setVipMsg("اشتراک VIP لغو شد.");
+    notifyStudentChanged();
+  };
+
+  const vip = account ? normalizeVip(account) : null;
+  const vipExpiresLabel =
+    vip?.expiresAt &&
+    new Intl.DateTimeFormat("fa-IR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date(vip.expiresAt));
 
   return (
     <div className="login-menu">
@@ -200,7 +263,7 @@ export function LoginMenu() {
 
               {account ? (
                 <>
-                  <div className="login-tabs" role="tablist">
+                  <div className="login-tabs login-tabs-4" role="tablist">
                     <button type="button" className={tab === "info" ? "is-on" : ""} onClick={() => setTab("info")}>
                       حساب
                     </button>
@@ -208,7 +271,10 @@ export function LoginMenu() {
                       برنامه
                     </button>
                     <button type="button" className={tab === "add" ? "is-on" : ""} onClick={() => setTab("add")}>
-                      افزودن کلاس
+                      افزودن
+                    </button>
+                    <button type="button" className={`login-tab-vip ${tab === "vip" ? "is-on" : ""}`} onClick={() => setTab("vip")}>
+                      VIP
                     </button>
                   </div>
 
@@ -227,11 +293,6 @@ export function LoginMenu() {
                       <p className="login-hint">
                         کلاس‌های هفته را در تب «برنامه» ببینید. با باز شدن سایت، کلاس بعدی بالا شناور می‌شود.
                       </p>
-                      {isDemoCredentials(account.nationalId, account.studentId) && (
-                        <button type="button" className="login-secondary" onClick={reloadDemo}>
-                          بازنشانی برنامه نمونه
-                        </button>
-                      )}
                       <button type="button" className="login-logout" onClick={logout}>
                         خروج از حساب
                       </button>
@@ -316,6 +377,69 @@ export function LoginMenu() {
                       </button>
                     </form>
                   )}
+
+                  {tab === "vip" && vip && (
+                    <div className="vip-panel">
+                      <div className="vip-hero">
+                        <span className="vip-badge">VIP</span>
+                        <strong>اشتراک ماهانه یادآوری کلاس</strong>
+                        <p>
+                          با اشتراک VIP، زمان کلاس‌ها و یادآوری نزدیک‌بودن کلاس به‌صورت پیامک به شماره شما ارسال می‌شود.
+                        </p>
+                        <div className="vip-price">
+                          <b>{formatToman(VIP_MONTHLY_TOMAN)}</b>
+                          <span>تومان / ماه</span>
+                        </div>
+                        <p className="vip-demo-note">همه مراحل پرداخت و پیامک فقط دمو هستند؛ پول واقعی کسر نمی‌شود.</p>
+                      </div>
+
+                      {!vip.active ? (
+                        <button type="button" className="login-submit vip-buy" disabled={vipBuying} onClick={buyVip}>
+                          {vipBuying ? "در حال پرداخت دمو…" : "خرید اشتراک VIP (دمو)"}
+                        </button>
+                      ) : (
+                        <>
+                          <div className="vip-status">
+                            <span>وضعیت</span>
+                            <strong>فعال تا {vipExpiresLabel}</strong>
+                          </div>
+
+                          <form className="login-form schedule-form" onSubmit={saveVipPhone}>
+                            <label className={`login-field has-value ${vipPhone ? "is-focus" : ""}`}>
+                              <span className="login-field-label">شماره موبایل برای پیامک</span>
+                              <div className="login-field-box">
+                                <input
+                                  inputMode="numeric"
+                                  maxLength={11}
+                                  dir="ltr"
+                                  value={vipPhone}
+                                  onChange={(e) => {
+                                    setVipPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 11));
+                                    setError(null);
+                                  }}
+                                  placeholder="09123456789"
+                                />
+                                <i className="login-field-line" aria-hidden />
+                              </div>
+                            </label>
+                            {error && tab === "vip" && <p className="login-error">{error}</p>}
+                            <button type="submit" className="login-submit">
+                              ذخیره شماره
+                            </button>
+                          </form>
+
+                          <button type="button" className="login-secondary vip-sms-btn" onClick={sendDemoSms}>
+                            ارسال پیامک نمونه کلاس بعدی
+                          </button>
+                          <button type="button" className="login-logout" onClick={stopVip}>
+                            لغو اشتراک VIP
+                          </button>
+                        </>
+                      )}
+
+                      {vipMsg && <p className="vip-flash">{vipMsg}</p>}
+                    </div>
+                  )}
                 </>
               ) : (
                 <form className="login-form" onSubmit={login}>
@@ -373,12 +497,6 @@ export function LoginMenu() {
                   <button type="submit" className="login-submit" style={{ animationDelay: "210ms" }}>
                     ورود به نقشه
                   </button>
-                  <button type="button" className="login-demo" onClick={fillDemo}>
-                    پر کردن حساب نمونه نمایشی
-                  </button>
-                  <p className="login-hint login-demo-hint">
-                    نمونه: کد ملی <b dir="ltr">{DEMO_NATIONAL_ID}</b> · دانشجویی <b dir="ltr">{DEMO_STUDENT_ID}</b>
-                  </p>
                 </form>
               )}
             </div>

@@ -13,12 +13,87 @@ export type ScheduleEntry = {
   roomCode: string;
 };
 
+export type StudentVip = {
+  active: boolean;
+  phone: string;
+  expiresAt: string | null;
+  purchasedAt: string | null;
+};
+
 export type StudentAccount = {
   nationalId: string;
   studentId: string;
   nameFa: string;
   schedule: ScheduleEntry[];
+  vip?: StudentVip;
 };
+
+/** Demo-only monthly VIP fee (تومان). */
+export const VIP_MONTHLY_TOMAN = 50_000;
+export const VIP_DURATION_DAYS = 30;
+
+export function emptyVip(): StudentVip {
+  return { active: false, phone: "", expiresAt: null, purchasedAt: null };
+}
+
+export function normalizeVip(account: StudentAccount): StudentVip {
+  const vip = account.vip ?? emptyVip();
+  if (!vip.active || !vip.expiresAt) return { ...emptyVip(), phone: vip.phone || "" };
+  const expires = Date.parse(vip.expiresAt);
+  if (!Number.isFinite(expires) || expires <= Date.now()) {
+    return { active: false, phone: vip.phone || "", expiresAt: null, purchasedAt: null };
+  }
+  return vip;
+}
+
+export function isVipActive(account: StudentAccount | null | undefined): boolean {
+  if (!account) return false;
+  return normalizeVip(account).active;
+}
+
+export function purchaseVipDemo(account: StudentAccount): StudentAccount {
+  const now = new Date();
+  const expires = new Date(now.getTime() + VIP_DURATION_DAYS * 24 * 60 * 60 * 1000);
+  const next: StudentAccount = {
+    ...account,
+    vip: {
+      active: true,
+      phone: account.vip?.phone || "",
+      purchasedAt: now.toISOString(),
+      expiresAt: expires.toISOString(),
+    },
+  };
+  saveAccount(next);
+  return next;
+}
+
+export function setVipPhone(account: StudentAccount, phoneRaw: string): StudentAccount {
+  const phone = phoneRaw.replace(/\D/g, "").slice(0, 11);
+  const vip = normalizeVip(account);
+  const next: StudentAccount = {
+    ...account,
+    vip: { ...vip, phone },
+  };
+  saveAccount(next);
+  return next;
+}
+
+export function cancelVipDemo(account: StudentAccount): StudentAccount {
+  const next: StudentAccount = {
+    ...account,
+    vip: { ...emptyVip(), phone: account.vip?.phone || "" },
+  };
+  saveAccount(next);
+  return next;
+}
+
+export function isValidIranMobile(phone: string): boolean {
+  return /^09\d{9}$/.test(phone.replace(/\D/g, ""));
+}
+
+export function formatToman(amount: number): string {
+  return new Intl.NumberFormat("fa-IR").format(amount);
+}
 
 export const DAY_LABELS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"] as const;
 
@@ -88,7 +163,8 @@ export function loadAccount(studentId: string): StudentAccount | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StudentAccount;
     if (!parsed?.studentId || !Array.isArray(parsed.schedule)) return null;
-    return parsed;
+    const vip = normalizeVip(parsed);
+    return { ...parsed, vip };
   } catch {
     return null;
   }
@@ -109,13 +185,21 @@ export function loginStudent(nationalId: string, studentId: string): StudentAcco
     account = {
       nationalId: nid,
       studentId: sid,
-      nameFa: isDemoCredentials(nid, sid) ? "دانشجوی نمونه" : "دانشجو",
+      nameFa: isDemoCredentials(nid, sid) ? "کیان پاکروان" : "دانشجو",
       schedule: isDemoCredentials(nid, sid) ? demoSchedule() : [],
     };
     saveAccount(account);
-  } else if (isDemoCredentials(nid, sid) && account.schedule.length === 0) {
-    account = { ...account, nameFa: "دانشجوی نمونه", schedule: demoSchedule() };
-    saveAccount(account);
+  } else if (isDemoCredentials(nid, sid)) {
+    const needsSchedule = account.schedule.length === 0;
+    const needsName = !account.nameFa || account.nameFa === "دانشجو" || account.nameFa === "دانشجوی نمونه";
+    if (needsSchedule || needsName) {
+      account = {
+        ...account,
+        nameFa: needsName ? "کیان پاکروان" : account.nameFa,
+        schedule: needsSchedule ? demoSchedule() : account.schedule,
+      };
+      saveAccount(account);
+    }
   }
   return account;
 }
@@ -165,6 +249,23 @@ export type NextClassInfo = {
   minutesUntil: number;
   dayLabel: string;
 };
+
+/** Build a demo SMS body for a class reminder. */
+export function buildClassReminderSms(account: StudentAccount, info: NextClassInfo): string {
+  const when =
+    info.status === "now"
+      ? "الان"
+      : info.minutesUntil < 60
+        ? `${info.minutesUntil} دقیقه دیگر`
+        : `${Math.floor(info.minutesUntil / 60)} ساعت دیگر`;
+  return [
+    `یادآوری کلاس VIP — ${account.nameFa}`,
+    `${info.entry.title}`,
+    `${info.dayLabel} ${info.entry.start}–${info.entry.end} (${when})`,
+    `کلاس ${info.entry.roomCode}`,
+    "— دمو دانشگاه آزاد مشهد",
+  ].join("\n");
+}
 
 /** Next class from now (Tehran). Prefers an ongoing class, else the soonest upcoming. */
 export function findNextClass(schedule: ScheduleEntry[], date = new Date()): NextClassInfo | null {
@@ -229,7 +330,7 @@ export function removeScheduleEntry(account: StudentAccount, id: string): Studen
 }
 
 export function resetDemoSchedule(account: StudentAccount): StudentAccount {
-  const next = { ...account, schedule: demoSchedule(), nameFa: "دانشجوی نمونه" };
+  const next = { ...account, schedule: demoSchedule(), nameFa: "کیان پاکروان" };
   saveAccount(next);
   return next;
 }

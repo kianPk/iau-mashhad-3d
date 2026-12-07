@@ -8,6 +8,7 @@ import { LocateControl } from "./LocateControl";
 import { InfoPanel } from "./InfoPanel";
 import { NavigationWatcher } from "./NavigationWatcher";
 import { NextClassToast } from "./NextClassToast";
+import { VipSmsToast } from "./VipSmsToast";
 
 const CampusScene = dynamic(() => import("./CampusScene").then((m) => m.CampusScene), {
   ssr: false,
@@ -87,6 +88,7 @@ export function CampusApp() {
 
       <NavigationWatcher />
       {mode === "exterior" && <NextClassToast />}
+      <VipSmsToast />
       <main className="campus-main">
         {mode === "interior" ? <InteriorScene /> : <CampusScene />}
         <InfoPanel />

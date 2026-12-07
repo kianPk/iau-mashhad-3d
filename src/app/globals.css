@@ -978,6 +978,10 @@ input {
   margin-bottom: 12px;
 }
 
+.login-tabs-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .login-tabs button {
   height: 36px;
   border-radius: 999px;
@@ -985,7 +989,7 @@ input {
   background: #fff;
   font-family: "IRANSans", Tahoma, sans-serif;
   font-weight: 500;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--ink);
   cursor: pointer;
 }
@@ -994,6 +998,190 @@ input {
   background: linear-gradient(135deg, #1f4d3a, #2f6b52);
   color: #fff;
   border-color: transparent;
+}
+
+.login-tabs button.login-tab-vip.is-on {
+  background: linear-gradient(135deg, #8a6a1f, #c9a227);
+  color: #fff;
+}
+
+.vip-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.vip-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #fff8e8 0%, #ffffff 55%, #f3f6f4 100%);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+}
+
+.vip-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #8a6a1f, #c9a227);
+  color: #fff;
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.vip-hero strong {
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #1a242c;
+}
+
+.vip-hero p {
+  margin: 0;
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-weight: 300;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(21, 32, 40, 0.72);
+}
+
+.vip-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: "IRANSans", Tahoma, sans-serif;
+}
+
+.vip-price b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #7a5a12;
+}
+
+.vip-price span {
+  font-size: 0.8rem;
+  color: rgba(21, 32, 40, 0.55);
+}
+
+.vip-demo-note {
+  margin: 0 !important;
+  font-size: 0.72rem !important;
+  color: rgba(122, 90, 18, 0.85) !important;
+}
+
+.vip-buy:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.vip-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(21, 32, 40, 0.1);
+  font-family: "IRANSans", Tahoma, sans-serif;
+}
+
+.vip-status span {
+  font-size: 0.78rem;
+  color: rgba(21, 32, 40, 0.55);
+}
+
+.vip-status strong {
+  font-size: 0.86rem;
+  color: #1f4d3a;
+}
+
+.vip-sms-btn {
+  width: 100%;
+}
+
+.vip-flash {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef7f1;
+  border: 1px solid rgba(31, 77, 58, 0.18);
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #1f4d3a;
+}
+
+.vip-sms-toast {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+  width: min(300px, calc(100vw - 24px));
+  z-index: 130;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  transition:
+    opacity 0.32s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.vip-sms-toast.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.vip-sms-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #111827;
+  color: #f8fafc;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vip-sms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vip-sms-app {
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.vip-sms-demo {
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.25);
+  color: #f6e7a8;
+}
+
+.vip-sms-to {
+  margin: 0 0 8px;
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-size: 0.72rem;
+  color: rgba(248, 250, 252, 0.62);
+}
+
+.vip-sms-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "IRANSans", Tahoma, sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #f1f5f9;
 }
 
 .login-hint {
