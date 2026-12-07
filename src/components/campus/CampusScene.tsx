@@ -111,18 +111,20 @@ function SceneContent({ low, enrich }: { low: boolean; enrich: boolean }) {
             </Suspense>
           </Deferred>
 
-          <Deferred delayMs={1800}>
+          <Deferred delayMs={low ? 2400 : 1800}>
             <Suspense fallback={null}>
-              <StreetLife />
+              {!low && <StreetLife />}
               <ParkingLot />
             </Suspense>
           </Deferred>
 
-          <Deferred delayMs={2800}>
-            <Suspense fallback={null}>
-              <NatureTrees low={low} />
-            </Suspense>
-          </Deferred>
+          {!low && (
+            <Deferred delayMs={2800}>
+              <Suspense fallback={null}>
+                <NatureTrees low={low} />
+              </Suspense>
+            </Deferred>
+          )}
         </>
       )}
     </>

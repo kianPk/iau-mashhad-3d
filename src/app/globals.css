@@ -73,46 +73,34 @@ input {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.campus-top {
+.campus-float-ui {
   position: absolute;
-  z-index: 20;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(160px, 1.3fr) auto;
-  gap: 10px;
-  align-items: end;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
-  background: linear-gradient(180deg, rgba(250, 248, 242, 0.92), rgba(250, 248, 242, 0.72), transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 0;
+  z-index: 30;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 28px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   pointer-events: none;
 }
 
-.campus-top > * {
+.campus-float-ui > * {
   pointer-events: auto;
 }
 
-.top-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.fs-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgba(21, 32, 40, 0.12);
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--ink);
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(21, 32, 40, 0.12);
+.float-exit {
+  align-self: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(21, 32, 40, 0.16);
 }
 
 .locate-fab-wrap {
@@ -212,26 +200,36 @@ input {
 .campus-search,
 .search-wrap {
   position: relative;
+  width: 100%;
 }
 
 .campus-search input,
 .search-input {
   width: 100%;
-  height: 54px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 0 18px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: var(--shadow);
+  height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  padding: 0 20px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 12px 36px rgba(21, 32, 40, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   outline: none;
   font-family: var(--font);
   font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.campus-search input::placeholder,
+.search-input::placeholder {
+  color: rgba(21, 32, 40, 0.55);
 }
 
 .campus-search input:focus,
 .search-input:focus {
-  border-color: rgba(31, 77, 58, 0.45);
-  box-shadow: 0 0 0 3px rgba(31, 77, 58, 0.12), var(--shadow);
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 14px 40px rgba(21, 32, 40, 0.22), 0 0 0 3px rgba(31, 77, 58, 0.12);
 }
 
 .campus-search-list {
@@ -242,10 +240,12 @@ input {
   margin: 0;
   padding: 8px;
   list-style: none;
-  border-radius: 16px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  border-radius: 18px;
+  background: rgba(250, 248, 242, 0.78);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 16px 40px rgba(21, 32, 40, 0.18);
   max-height: min(50vh, 360px);
   overflow: auto;
 }
@@ -459,10 +459,6 @@ input {
   border: 1px solid rgba(255, 255, 255, 0.5);
   color: var(--ink);
   backdrop-filter: blur(8px);
-}
-
-.top-exit {
-  align-self: end;
 }
 
 .icon-btn {
@@ -753,25 +749,9 @@ input {
     max-height: var(--app-height, 100dvh);
   }
 
-  .campus-top {
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
-    align-items: center;
-    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
-  }
-
-  .campus-top .brand p,
-  .campus-top .brand h1 {
-    display: none;
-  }
-
-  .top-actions {
-    gap: 6px;
-  }
-
-  .fs-btn {
-    width: 40px;
-    height: 40px;
+  .campus-float-ui {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    width: min(100%, calc(100% - 20px));
   }
 
   .locate-fab-wrap {
@@ -797,10 +777,6 @@ input {
   .search-input {
     height: 48px;
     font-size: 1rem;
-  }
-
-  .top-exit {
-    width: 100%;
   }
 
   .campus-main {

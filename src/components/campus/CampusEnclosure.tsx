@@ -39,6 +39,9 @@ export function getCampusEnclosureBounds() {
     d: maxZ - minZ,
     /** South gate opening half-width */
     gateHalf: 14,
+    /** West gate (from cafeteria parking) center Z + half-width */
+    westGateZ: 22,
+    westGateHalf: 8,
   };
 }
 
@@ -114,6 +117,8 @@ export function CampusEnclosure() {
   const b = useMemo(() => getCampusEnclosureBounds(), []);
   const t = 0.6;
   const gh = b.gateHalf;
+  const wgh = b.westGateHalf;
+  const wgz = b.westGateZ;
   const [nameTex, setNameTex] = useState<THREE.CanvasTexture | null>(null);
 
   useEffect(() => {
@@ -124,6 +129,8 @@ export function CampusEnclosure() {
 
   const southLeftW = b.cx - gh - b.minX;
   const southRightW = b.maxX - (b.cx + gh);
+  const westNorthH = wgz - wgh - b.minZ;
+  const westSouthH = b.maxZ - (wgz + wgh);
 
   const pillars = useMemo(() => {
     const list: [number, number][] = [];
@@ -133,12 +140,13 @@ export function CampusEnclosure() {
       if (Math.abs(x - b.cx) > gh + 10) list.push([x, b.maxZ]);
     }
     for (let z = b.minZ + 12; z < b.maxZ - 12; z += step) {
-      list.push([b.minX, z]);
+      if (Math.abs(z - wgz) > wgh + 8) list.push([b.minX, z]);
       list.push([b.maxX, z]);
     }
     list.push([b.cx - gh, b.maxZ], [b.cx + gh, b.maxZ]);
+    list.push([b.minX, wgz - wgh], [b.minX, wgz + wgh]);
     return list;
-  }, [b.cx, b.maxX, b.maxZ, b.minX, b.minZ, gh]);
+  }, [b.cx, b.maxX, b.maxZ, b.minX, b.minZ, gh, wgh, wgz]);
 
   return (
     <group>
@@ -146,8 +154,12 @@ export function CampusEnclosure() {
       <Cap x={b.cx} z={b.minZ} w={b.w + 0.4} d={t + 0.28} />
       <WallSegment x={b.maxX} z={b.cz} w={t} d={b.d} />
       <Cap x={b.maxX} z={b.cz} w={t + 0.28} d={b.d + 0.4} />
-      <WallSegment x={b.minX} z={b.cz} w={t} d={b.d} />
-      <Cap x={b.minX} z={b.cz} w={t + 0.28} d={b.d + 0.4} />
+
+      {/* West wall with cafeteria parking gate opening */}
+      <WallSegment x={b.minX} z={(b.minZ + wgz - wgh) / 2} w={t} d={westNorthH} />
+      <Cap x={b.minX} z={(b.minZ + wgz - wgh) / 2} w={t + 0.28} d={westNorthH + 0.3} />
+      <WallSegment x={b.minX} z={(b.maxZ + wgz + wgh) / 2} w={t} d={westSouthH} />
+      <Cap x={b.minX} z={(b.maxZ + wgz + wgh) / 2} w={t + 0.28} d={westSouthH + 0.3} />
 
       <WallSegment x={(b.minX + b.cx - gh) / 2} z={b.maxZ} w={southLeftW} d={t} />
       <Cap x={(b.minX + b.cx - gh) / 2} z={b.maxZ} w={southLeftW + 0.3} d={t + 0.28} />
@@ -157,6 +169,42 @@ export function CampusEnclosure() {
       {pillars.map(([x, z], i) => (
         <Pillar key={i} x={x} z={z} />
       ))}
+
+      {/* West / cafeteria parking gate */}
+      <group position={[b.minX, 0, wgz]}>
+        <mesh position={[0, 3.4, -wgh - 0.6]} castShadow>
+          <boxGeometry args={[1.8, 6.8, 1.8]} />
+          <meshStandardMaterial color="#c4b49a" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 3.4, wgh + 0.6]} castShadow>
+          <boxGeometry args={[1.8, 6.8, 1.8]} />
+          <meshStandardMaterial color="#c4b49a" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 6.8, 0]} castShadow>
+          <boxGeometry args={[1.6, 1.2, wgh * 2 + 3]} />
+          <meshStandardMaterial color="#2f6b4f" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.85, 6.8, 0]}>
+          <boxGeometry args={[0.1, 0.65, wgh * 2]} />
+          <meshStandardMaterial color="#f2efe6" roughness={0.55} />
+        </mesh>
+        <mesh position={[0.35, 2.4, -3.6]} rotation={[0, 0.55, 0]} castShadow>
+          <boxGeometry args={[0.12, 4.6, 6]} />
+          <meshStandardMaterial color="#1a1e24" metalness={0.65} roughness={0.28} />
+        </mesh>
+        <mesh position={[0.35, 2.4, 3.6]} rotation={[0, -0.55, 0]} castShadow>
+          <boxGeometry args={[0.12, 4.6, 6]} />
+          <meshStandardMaterial color="#1a1e24" metalness={0.65} roughness={0.28} />
+        </mesh>
+        <mesh position={[10, 0.05, 0]} receiveShadow>
+          <boxGeometry args={[22, 0.12, 12]} />
+          <meshStandardMaterial color="#4a5058" roughness={0.92} />
+        </mesh>
+        <mesh position={[-8, 0.05, 0]} receiveShadow>
+          <boxGeometry args={[16, 0.12, 12]} />
+          <meshStandardMaterial color="#4a5058" roughness={0.92} />
+        </mesh>
+      </group>
 
       {/* ring boulevard — connects continuously at corners */}
       <mesh position={[b.cx, -0.12, b.maxZ + 12]} receiveShadow>

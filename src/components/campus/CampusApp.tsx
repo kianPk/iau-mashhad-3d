@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { asset } from "@/lib/basePath";
 import { useCampusStore } from "@/store/campusStore";
 import { SearchBar } from "./SearchBar";
 import { LocateControl } from "./LocateControl";
@@ -30,7 +29,6 @@ function useMobileViewportHeight() {
       root.style.setProperty("--app-top", `${top}px`);
       root.style.height = `${h}px`;
       document.body.style.height = `${h}px`;
-      // pull layout with the visual viewport when Safari collapses/expands chrome
       document.body.style.transform = top ? `translateY(${top}px)` : "";
     };
     sync();
@@ -60,42 +58,6 @@ function useStandalone() {
   return standalone;
 }
 
-function FullscreenButton() {
-  const [on, setOn] = useState(false);
-  const standalone = useStandalone();
-
-  useEffect(() => {
-    const sync = () => setOn(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-
-  if (standalone) return null;
-
-  const toggle = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        const el = document.documentElement as HTMLElement & {
-          webkitRequestFullscreen?: () => void;
-        };
-        if (el.requestFullscreen) await el.requestFullscreen();
-        else el.webkitRequestFullscreen?.();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // iOS Safari: no Fullscreen API — ask user to Add to Home Screen
-      window.alert("برای تمام‌صفحه در آیفون: Share → Add to Home Screen");
-    }
-  };
-
-  return (
-    <button type="button" className="fs-btn" onClick={toggle} aria-label="تمام صفحه" title="تمام صفحه">
-      {on ? "⤢" : "⛶"}
-    </button>
-  );
-}
-
 export function CampusApp() {
   useMobileViewportHeight();
   const standalone = useStandalone();
@@ -104,29 +66,14 @@ export function CampusApp() {
 
   return (
     <div className={`campus-app ${standalone ? "is-standalone" : ""}`}>
-      <header className="campus-top">
-        <div className="brand">
-          <img
-            src={asset("/brand/iau-logo.png")}
-            alt="لوگوی دانشگاه آزاد اسلامی"
-            width={56}
-            height={56}
-            className="brand-logo"
-          />
-          <div>
-            <h1>دانشگاه آزاد اسلامی</h1>
-          </div>
-        </div>
+      <div className="campus-float-ui">
         <SearchBar />
-        <div className="top-actions">
-          <FullscreenButton />
-          {mode === "interior" && (
-            <button type="button" className="ghost-btn top-exit" onClick={exitBuilding}>
-              محوطه دانشگاه
-            </button>
-          )}
-        </div>
-      </header>
+        {mode === "interior" && (
+          <button type="button" className="ghost-btn float-exit" onClick={exitBuilding}>
+            محوطه دانشگاه
+          </button>
+        )}
+      </div>
 
       <main className="campus-main">
         {mode === "interior" ? <InteriorScene /> : <CampusScene />}
