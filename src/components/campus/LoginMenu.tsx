@@ -105,6 +105,7 @@ export function LoginMenu() {
 
       {open && (
         <>
+          {/* Transparent click-away only — never a tinted box over the search bar */}
           <button type="button" className={`login-backdrop ${animIn ? "is-in" : ""}`} aria-label="بستن" onClick={close} />
           <div
             className={`login-sheet ${animIn ? "is-in" : ""}`}

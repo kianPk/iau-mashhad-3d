@@ -18,18 +18,27 @@ const InteriorScene = dynamic(() => import("./InteriorScene").then((m) => m.Inte
   loading: () => <div className="campus-loading">ورود به فضای داخلی ساختمان…</div>,
 });
 
-/** Keep app height equal to the visible Safari/Chrome viewport (not under browser chrome). */
+/** Keep the app shell locked edge-to-edge so the WebGL map never letterboxes. */
 function useMobileViewportHeight() {
   useEffect(() => {
     const root = document.documentElement;
     const sync = () => {
-      // Prefer full layout viewport so the map paints under browser chrome / safe areas
-      const h = Math.round(Math.max(window.innerHeight, window.visualViewport?.height ?? 0));
+      const h = Math.ceil(
+        Math.max(
+          window.innerHeight || 0,
+          document.documentElement.clientHeight || 0,
+          window.visualViewport?.height || 0,
+        ),
+      );
+      const w = Math.ceil(Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0));
       root.style.setProperty("--app-height", `${h}px`);
+      root.style.setProperty("--app-width", `${w}px`);
       root.style.setProperty("--app-top", "0px");
-      root.style.height = `${h}px`;
-      document.body.style.height = `${h}px`;
+      root.style.height = "100%";
+      document.body.style.height = "100%";
+      document.body.style.width = "100%";
       document.body.style.transform = "";
+      window.dispatchEvent(new Event("resize"));
     };
     sync();
     window.visualViewport?.addEventListener("resize", sync);

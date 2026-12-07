@@ -1064,6 +1064,7 @@ export function InteriorScene() {
           shadows={!low}
           dpr={low ? 1 : [1, 1.5]}
           camera={{ position: [48, 28, 52], fov: 44, near: 0.4, far: 500 }}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
           gl={{
             antialias: !low,
             alpha: false,
@@ -1076,6 +1077,9 @@ export function InteriorScene() {
             gl.shadowMap.enabled = !low;
             if (!low) gl.shadowMap.type = THREE.PCFSoftShadowMap;
             gl.setClearColor("#b8c4d0", 1);
+            gl.domElement.style.display = "block";
+            gl.domElement.style.width = "100%";
+            gl.domElement.style.height = "100%";
           }}
         >
           <color attach="background" args={["#b8c4d0"]} />

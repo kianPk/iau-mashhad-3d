@@ -260,6 +260,7 @@ export function CampusScene() {
         shadows={enrich && !low}
         dpr={low ? 1 : hiDpr ? [1, 1.75] : 1}
         camera={{ position: [b.cx + 90, 110, b.cz + 140], fov: 46, near: 0.8, far: 1600 }}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
         gl={{
           antialias: enrich && !low,
           alpha: false,
@@ -272,9 +273,13 @@ export function CampusScene() {
         onCreated={({ gl, scene }) => {
           gl.toneMappingExposure = 1.25;
           gl.shadowMap.enabled = false;
-          // match daytime sky so top/bottom never flash green while loading
+          // sky clear — scene sky/fog take over; avoid solid letterbox bands
           gl.setClearColor("#b7cce0", 1);
           scene.background = new THREE.Color("#b7cce0");
+          const canvas = gl.domElement;
+          canvas.style.display = "block";
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >
