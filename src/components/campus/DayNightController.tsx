@@ -55,14 +55,16 @@ export function DayNightController({ low = false }: { low?: boolean }) {
       <color attach="background" args={[dn.clearColor]} />
       <fog attach="fog" args={[dn.fogColor, fogNear, fogFar]} />
 
-      <Sky
-        distance={450000}
-        sunPosition={sunPos}
-        turbidity={dn.skyTurbidity}
-        rayleigh={dn.skyRayleigh}
-        mieCoefficient={dn.isNight ? 0.001 : 0.0035}
-        mieDirectionalG={dn.isNight ? 0.6 : 0.88}
-      />
+      {!low && (
+        <Sky
+          distance={450000}
+          sunPosition={sunPos}
+          turbidity={dn.skyTurbidity + 1.2}
+          rayleigh={Math.min(0.55, dn.skyRayleigh * 0.7)}
+          mieCoefficient={dn.isNight ? 0.001 : 0.004}
+          mieDirectionalG={dn.isNight ? 0.6 : 0.85}
+        />
+      )}
 
       <ambientLight intensity={dn.ambient} color={dn.isNight ? "#8aa0c0" : "#fff6ea"} />
       <hemisphereLight

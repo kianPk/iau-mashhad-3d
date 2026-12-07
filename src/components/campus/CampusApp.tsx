@@ -22,14 +22,13 @@ function useMobileViewportHeight() {
   useEffect(() => {
     const root = document.documentElement;
     const sync = () => {
-      const vv = window.visualViewport;
-      const h = Math.round(vv?.height ?? window.innerHeight);
-      const top = Math.round(vv?.offsetTop ?? 0);
+      // Prefer full layout viewport so the map paints under browser chrome / safe areas
+      const h = Math.round(Math.max(window.innerHeight, window.visualViewport?.height ?? 0));
       root.style.setProperty("--app-height", `${h}px`);
-      root.style.setProperty("--app-top", `${top}px`);
+      root.style.setProperty("--app-top", "0px");
       root.style.height = `${h}px`;
       document.body.style.height = `${h}px`;
-      document.body.style.transform = top ? `translateY(${top}px)` : "";
+      document.body.style.transform = "";
     };
     sync();
     window.visualViewport?.addEventListener("resize", sync);

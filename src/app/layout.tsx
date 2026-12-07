@@ -3,13 +3,16 @@ import "./globals.css";
 import { asset } from "@/lib/basePath";
 
 export const metadata: Metadata = {
-  title: "نقشه سه‌بعدی پردیس دانشگاه آزاد مشهد",
+  title: "نقشه سه‌بعدی دانشگاه آزاد مشهد | کیان زرندی",
   description:
-    "نقشه سه‌بعدی پردیس قاسم‌آباد دانشگاه آزاد اسلامی واحد مشهد برای پیدا کردن ساختمان‌ها، طبقات و کلاس‌ها",
-  applicationName: "IAU Mashhad 3D Campus",
+    "نقشه سه‌بعدی پردیس قاسم‌آباد دانشگاه آزاد مشهد — ساختهٔ کیان زرندی. پیدا کردن دانشکده، کلاس، سلف و پارکینگ.",
+  applicationName: "نقشه سه‌بعدی دانشگاه آزاد مشهد",
+  authors: [{ name: "کیان زرندی", url: "https://github.com/kianPk" }],
+  creator: "کیان زرندی",
+  publisher: "کیان زرندی",
   appleWebApp: {
     capable: true,
-    title: "IAU Mashhad 3D",
+    title: "نقشه دانشگاه آزاد مشهد",
     statusBarStyle: "black-translucent",
   },
   formatDetection: {
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f4d3a",
+  themeColor: "#3d5c48",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -50,7 +53,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <style dangerouslySetInnerHTML={{ __html: fontFaces }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="IAU Mashhad 3D" />
+        <meta name="apple-mobile-web-app-title" content="نقشه دانشگاه آزاد مشهد" />
+        <meta name="author" content="کیان زرندی" />
       </head>
       <body className="antialiased font-iransans">{children}</body>
     </html>

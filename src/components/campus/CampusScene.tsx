@@ -210,7 +210,7 @@ export function CampusScene() {
       <Canvas
         shadows={enrich && !low}
         dpr={low ? 1 : hiDpr ? [1, 1.75] : 1}
-        camera={{ position: [b.cx + 130, 78, b.cz + 175], fov: 40, near: 0.8, far: 1600 }}
+        camera={{ position: [b.cx + 90, 110, b.cz + 140], fov: 46, near: 0.8, far: 1600 }}
         gl={{
           antialias: enrich && !low,
           alpha: false,
@@ -223,8 +223,9 @@ export function CampusScene() {
         onCreated={({ gl, scene }) => {
           gl.toneMappingExposure = 1.25;
           gl.shadowMap.enabled = false;
-          gl.setClearColor("#7ea8c0", 1);
-          scene.background = new THREE.Color("#7ea8c0");
+          // soft ground haze — avoids hard sky-blue letterbox bands on mobile
+          gl.setClearColor("#5f7d68", 1);
+          scene.background = new THREE.Color("#5f7d68");
         }}
         onPointerMissed={() => useCampusStore.getState().selectBuilding(null)}
       >

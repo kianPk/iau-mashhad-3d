@@ -112,20 +112,6 @@
     ]
   },
   {
-    "id": "poi-parking-west",
-    "nameFa": "پارکینگ غربی (سمت معماری)",
-    "kind": "parking",
-    "position": [
-      -172,
-      168
-    ],
-    "tags": [
-      "پارکینگ",
-      "غرب",
-      "ماشین"
-    ]
-  },
-  {
     "id": "poi-parking-gate",
     "nameFa": "ورودی محوطه از پارکینگ (ادیب)",
     "kind": "gate",
@@ -140,23 +126,24 @@
     ]
   },
   {
-    "id": "poi-parking-cafeteria",
-    "nameFa": "پارکینگ سلف / اساتید",
+    "id": "poi-parking-west-campus",
+    "nameFa": "پارکینگ غربی (سلف تا معماری)",
     "kind": "parking",
     "position": [
-      -148,
-      28
+      -158,
+      95
     ],
     "tags": [
       "پارکینگ",
       "سلف",
       "اساتید",
+      "غرب",
       "ماشین"
     ]
   },
   {
     "id": "poi-parking-cafeteria-gate",
-    "nameFa": "ورودی از پارکینگ سلف (سمت راست سلف)",
+    "nameFa": "ورودی از پارکینگ سلف",
     "kind": "gate",
     "position": [
       -111,

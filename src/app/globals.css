@@ -22,16 +22,20 @@ html,
 body {
   width: 100%;
   height: 100%;
-  height: -webkit-fill-available;
+  min-height: 100%;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
   overflow: hidden;
   overscroll-behavior: none;
+  /* match campus ground so mobile letterbox never flashes sky-blue */
+  background: #3d5c48;
 }
 
 body,
 .font-iransans {
   margin: 0;
   color: var(--ink);
-  background: #1a242c;
+  background: #3d5c48;
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.7;
@@ -41,6 +45,7 @@ body,
   position: fixed;
   inset: 0;
   width: 100%;
+  height: 100%;
 }
 
 a {
@@ -54,23 +59,21 @@ input {
 }
 
 .campus-app {
-  /* Edge-to-edge canvas; chrome floats on top. Height synced to visualViewport. */
+  /* True edge-to-edge: map under notch / home indicator; UI floats with safe-area. */
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: var(--app-height, 100dvh);
-  max-height: var(--app-height, 100dvh);
+  min-height: 100%;
+  min-height: 100dvh;
   overflow: hidden;
-  background: #1a242c;
+  background: #3d5c48;
   box-sizing: border-box;
 }
 
 .campus-app.is-standalone {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* no padding — canvas paints full screen; chrome uses safe-area offsets */
+  padding: 0;
 }
 
 .campus-float-ui {
@@ -468,14 +471,16 @@ input {
   overflow: hidden;
   border: 0;
   box-shadow: none;
-  background: #8aa6b8;
+  background: #3d5c48;
 }
 
 .campus-canvas,
 .campus-loading {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
+  min-height: 100%;
 }
 
 .campus-loading {

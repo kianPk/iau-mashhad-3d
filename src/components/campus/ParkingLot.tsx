@@ -6,24 +6,23 @@ import * as THREE from "three";
 import { detectGfxQuality } from "@/lib/gfxQuality";
 import { StreetCar } from "./StreetLife";
 
-const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#6a4c8c", "#2c2c2c"];
+const CAR_COLORS = ["#c45c48", "#2f5d8c", "#d9d3c7", "#3a3f45", "#5b8c5a", "#8b6b3d", "#6a4c8c", "#2c2c2c", "#b85c38", "#4a6a8c"];
 
 function ParkedCar({ color, cast }: { color: string; cast: boolean }) {
   return (
     <group>
       <mesh position={[0, 0.42, 0]} castShadow={cast}>
-        <boxGeometry args={[1.8, 0.5, 4.0]} />
+        <boxGeometry args={[1.75, 0.48, 3.9]} />
         <meshStandardMaterial color={color} metalness={0.4} roughness={0.38} />
       </mesh>
-      <mesh position={[0, 0.88, -0.1]} castShadow={cast}>
-        <boxGeometry args={[1.6, 0.48, 2.05]} />
+      <mesh position={[0, 0.86, -0.08]} castShadow={cast}>
+        <boxGeometry args={[1.55, 0.46, 2.0]} />
         <meshStandardMaterial color="#9ec4de" metalness={0.2} roughness={0.22} transparent opacity={0.82} />
       </mesh>
     </group>
   );
 }
 
-/** Slow cars circulating in parking aisles. */
 function CirculatingLotCar({
   cx,
   cz,
@@ -43,7 +42,6 @@ function CirculatingLotCar({
 }) {
   const ref = useRef<THREE.Group>(null);
   const t = useRef(offset);
-  // rectangle loop perimeter
   const peri = 2 * (halfW * 2 + halfD * 2);
 
   useFrame((_, dt) => {
@@ -85,7 +83,6 @@ function CirculatingLotCar({
 
 type LotSpec = {
   id: string;
-  /** Center in campus local meters (x=east, z=south). */
   cx: number;
   cz: number;
   w: number;
@@ -94,58 +91,45 @@ type LotSpec = {
   cols: number;
   fill: number;
   seed: number;
-  /** Clear corridor for campus gate (row/col skip). */
+  /** Diagonal / herringbone stalls (radians from aisle-forward). */
+  angle?: number;
   gateClear?: { row0: number; row1: number; col0: number };
 };
 
 /**
- * Parking aligned to satellite + campus layout:
- * - Main lot south of Faculty of Law / along Ostad Yousefi & Adib
- * - West strip north of Law, west of Architecture
- * - Cafeteria-west (اساتید) — west of سلف, with gate into campus on cafeteria's right
+ * - yousefi-main: south of Law
+ * - west-campus: one continuous lot west of سلف → architecture (اساتید + سلف connected)
  */
 const LOTS: LotSpec[] = [
   {
     id: "yousefi-main",
-    // south of Law (law max z≈261) along Yousefi / Adib
     cx: -175,
     cz: 318,
     w: 175,
     d: 100,
-    rows: 6,
-    cols: 24,
-    fill: 0.55,
+    rows: 8,
+    cols: 28,
+    fill: 0.82,
     seed: 91,
-    gateClear: { row0: 0, row1: 1, col0: 10 },
+    angle: Math.PI / 5,
+    gateClear: { row0: 0, row1: 1, col0: 12 },
   },
   {
-    id: "west-strip",
-    // west of Architecture / Engineering, north of Law
-    cx: -172,
-    cz: 168,
-    w: 125,
-    d: 95,
-    rows: 5,
+    id: "west-campus",
+    // continuous asphalt: cafeteria-west through architecture west strip
+    cx: -158,
+    cz: 95,
+    w: 92,
+    d: 210,
+    rows: 14,
     cols: 16,
-    fill: 0.48,
-    seed: 47,
-  },
-  {
-    id: "cafeteria-west",
-    // west of cafeteria / اساتید — enters campus beside سلف
-    cx: -148,
-    cz: 28,
-    w: 78,
-    d: 72,
-    rows: 5,
-    cols: 12,
-    fill: 0.52,
+    fill: 0.86,
     seed: 63,
-    gateClear: { row0: 1, row1: 3, col0: 9 },
+    angle: Math.PI / 4.2,
+    gateClear: { row0: 1, row1: 3, col0: 12 },
   },
 ];
 
-/** Axis-aligned pads used to keep trees / clutter out of parking. */
 export function parkingExclusionPads() {
   return LOTS.map((l) => ({
     minX: l.cx - l.w / 2 - 6,
@@ -156,12 +140,15 @@ export function parkingExclusionPads() {
 }
 
 function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
-  const stallW = 2.55;
-  const stallD = 5.1;
-  const aisle = 6.0;
-  const rows = low ? Math.min(3, lot.rows) : lot.rows;
-  const cols = low ? Math.min(10, lot.cols) : lot.cols;
-  const fill = low ? lot.fill * 0.45 : lot.fill;
+  const angle = lot.angle ?? 0;
+  const angled = Math.abs(angle) > 0.05;
+  // angled stalls need more lateral pitch, less depth
+  const stallW = angled ? 2.85 : 2.55;
+  const stallD = angled ? 5.4 : 5.1;
+  const aisle = angled ? 5.2 : 5.6;
+  const rows = low ? Math.min(8, lot.rows) : lot.rows;
+  const cols = low ? Math.min(14, lot.cols) : lot.cols;
+  const fill = low ? Math.min(0.72, lot.fill * 0.85) : lot.fill;
 
   const { lines, cars, lamps } = useMemo(() => {
     let s = lot.seed;
@@ -175,33 +162,42 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
     const ox = -totalWidth / 2;
     const oz = -totalDepth / 2;
 
-    const linePts: [number, number, number, number][] = [];
+    const linePts: { x: number; z: number; w: number; d: number; rot: number }[] = [];
     const carList: { x: number; z: number; rot: number; color: string }[] = [];
     const lampList: [number, number][] = [];
 
     for (let r = 0; r < rows; r++) {
       const z0 = oz + r * (stallD + aisle);
+      // alternate bay angle like real herringbone lots (mirror each row)
+      const rowAngle = angled ? (r % 2 === 0 ? angle : -angle) : 0;
+      const rowShift = angled ? (r % 2 === 0 ? stallW * 0.22 : -stallW * 0.22) : 0;
+
       for (let c = 0; c < cols; c++) {
         if (
           lot.gateClear &&
           r >= lot.gateClear.row0 &&
           r <= lot.gateClear.row1 &&
           c >= lot.gateClear.col0 &&
-          c <= lot.gateClear.col0 + 4
+          c <= lot.gateClear.col0 + 3
         ) {
           continue;
         }
-        const x0 = ox + c * stallW;
+        const x0 = ox + c * stallW + rowShift;
+        const cx = x0 + stallW / 2;
+        const cz = z0 + stallD / 2;
+
         if (!low) {
-          linePts.push([x0 + 0.08, z0 + 0.12, stallW - 0.16, 0.08]);
-          linePts.push([x0 + 0.08, z0 + stallD - 0.2, stallW - 0.16, 0.08]);
-          linePts.push([x0 + 0.08, z0 + 0.12, 0.08, stallD - 0.24]);
+          // diagonal stall outline
+          linePts.push({ x: cx, z: cz, w: stallW - 0.25, d: 0.08, rot: rowAngle });
+          linePts.push({ x: cx, z: cz, w: 0.08, d: stallD - 0.35, rot: rowAngle });
         }
+
         if (rnd() < fill) {
           carList.push({
-            x: x0 + stallW / 2 + (rnd() - 0.5) * 0.12,
-            z: z0 + stallD / 2 + (rnd() - 0.5) * 0.15,
-            rot: rnd() > 0.5 ? 0 : Math.PI,
+            x: cx + (rnd() - 0.5) * 0.1,
+            z: cz + (rnd() - 0.5) * 0.12,
+            // nose into aisle with slight jitter so rows look lived-in
+            rot: rowAngle + (rnd() > 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * 0.04,
             color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
           });
         }
@@ -209,14 +205,15 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
     }
 
     if (!low) {
-      for (let i = 0; i < 6; i++) {
-        lampList.push([ox - 2.2, oz + 5 + i * ((totalDepth - 10) / 5)]);
-        lampList.push([ox + totalWidth + 2.2, oz + 5 + i * ((totalDepth - 10) / 5)]);
+      const n = Math.max(4, Math.floor(rows / 2));
+      for (let i = 0; i < n; i++) {
+        lampList.push([ox - 2.4, oz + 6 + i * ((totalDepth - 12) / Math.max(n - 1, 1))]);
+        lampList.push([ox + totalWidth + 2.4, oz + 6 + i * ((totalDepth - 12) / Math.max(n - 1, 1))]);
       }
     }
 
     return { lines: linePts, cars: carList, lamps: lampList };
-  }, [lot, rows, cols, fill, low]);
+  }, [lot, rows, cols, fill, low, stallW, stallD, aisle, angle, angled]);
 
   return (
     <group position={[lot.cx, 0, lot.cz]}>
@@ -231,14 +228,19 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
           polygonOffsetUnits={-4}
         />
       </mesh>
-      <mesh position={[0, 0.05, lot.d / 2 + 6]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16, 14]} />
-        <meshStandardMaterial color="#3a3d42" roughness={0.92} />
+      {/* soft apron so adjacent lots visually weld */}
+      <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[lot.w + 8, lot.d + 6]} />
+        <meshStandardMaterial color="#3a3d42" roughness={0.94} transparent opacity={0.55} depthWrite={false} />
       </mesh>
 
-      {lines.map(([x, z, w, d], i) => (
-        <mesh key={i} position={[x + w / 2, 0.16, z + d / 2]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[w, d]} />
+      {lines.map((ln, i) => (
+        <mesh
+          key={i}
+          position={[ln.x, 0.16, ln.z]}
+          rotation={[-Math.PI / 2, 0, ln.rot]}
+        >
+          <planeGeometry args={[ln.w, ln.d]} />
           <meshStandardMaterial color="#e8e4d8" roughness={0.95} />
         </mesh>
       ))}
@@ -265,7 +267,6 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
   );
 }
 
-/** Gate from main Yousefi parking north into campus (toward Law / Architecture). */
 function ParkingCampusGate() {
   const main = LOTS[0];
   const gx = main.cx;
@@ -308,14 +309,6 @@ function ParkingCampusGate() {
         <planeGeometry args={[12, 22]} />
         <meshStandardMaterial color="#4a4e54" roughness={0.92} />
       </mesh>
-      <mesh position={[-5.2, 0.07, -10]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[1.4, 22]} />
-        <meshStandardMaterial color="#9a958c" roughness={0.9} />
-      </mesh>
-      <mesh position={[5.2, 0.07, -10]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[1.4, 22]} />
-        <meshStandardMaterial color="#9a958c" roughness={0.9} />
-      </mesh>
       <group position={[8.5, 0, 2]}>
         <mesh position={[0, 1.05, 0]} castShadow>
           <boxGeometry args={[2.2, 2.1, 2.0]} />
@@ -332,8 +325,7 @@ function ParkingCampusGate() {
 
 export function ParkingLot() {
   const low = useMemo(() => detectGfxQuality() === "low", []);
-  // Keep main + cafeteria gate lot even on low; drop densest west-strip cars
-  const lots = low ? LOTS.filter((l) => l.id !== "west-strip") : LOTS;
+  const lots = LOTS;
   const movers = useMemo(() => {
     let s = 77;
     const rnd = () => {
@@ -342,14 +334,14 @@ export function ParkingLot() {
     };
     const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
     for (const lot of lots) {
-      const n = low ? 1 : lot.id === "cafeteria-west" ? 3 : 5;
+      const n = low ? 2 : lot.id === "west-campus" ? 6 : 5;
       for (let i = 0; i < n; i++) {
         list.push({
           lot,
           speed: 4.5 + rnd() * 3.5,
           offset: rnd() * 400,
           color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)],
-          scale: 0.72 + rnd() * 0.12,
+          scale: 0.7 + rnd() * 0.12,
         });
       }
     }
@@ -366,15 +358,14 @@ export function ParkingLot() {
           key={`circ-${i}`}
           cx={m.lot.cx}
           cz={m.lot.cz}
-          halfW={m.lot.w * m.scale * 0.5}
-          halfD={m.lot.d * m.scale * 0.5}
+          halfW={m.lot.w * m.scale * 0.45}
+          halfD={m.lot.d * m.scale * 0.45}
           speed={m.speed}
           offset={m.offset}
           color={m.color}
         />
       ))}
       <ParkingCampusGate />
-      {/* cafeteria-west gate lives on CampusEnclosure west opening — avoid a second door */}
     </group>
   );
 }

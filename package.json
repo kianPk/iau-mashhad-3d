@@ -2,6 +2,13 @@
   "name": "iau-mashhad-3d",
   "version": "0.1.0",
   "private": true,
+  "author": "کیان زرندی (Kian Zarandi) <https://github.com/kianPk>",
+  "description": "نقشه سه‌بعدی پردیس دانشگاه آزاد مشهد — کیان زرندی",
+  "homepage": "https://kianpk.github.io/iau-mashhad-3d/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kianPk/iau-mashhad-3d.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

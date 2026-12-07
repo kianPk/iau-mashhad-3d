@@ -66,8 +66,9 @@ export function getDayNightState(date = new Date()): DayNightState {
   const sunZ = 70 + Math.sin(solar * 0.5) * 40;
   const sunPosition: [number, number, number] = [sunX, sunY, sunZ];
 
-  const fogColor = isNight ? "#0d1520" : day > 0.7 ? "#8eb0c4" : "#6a8499";
-  const clearColor = isNight ? "#070c14" : day > 0.7 ? "#7ea8c0" : "#5f7f98";
+  // haze toward campus green so phone letterbox / horizon never reads as empty blue bars
+  const fogColor = isNight ? "#0d1520" : day > 0.7 ? "#7a9a88" : "#5a7468";
+  const clearColor = isNight ? "#070c14" : day > 0.7 ? "#6f9180" : "#556f62";
 
   return {
     hour,
