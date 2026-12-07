@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type StudentSession = {
   nationalId: string;
@@ -23,14 +23,17 @@ function loadSession(): StudentSession | null {
   }
 }
 
-/** Compact hamburger → student login (کد ملی + شماره دانشجویی). */
+/** Compact hamburger → floating glass student login. */
 export function LoginMenu() {
   const [open, setOpen] = useState(false);
   const [animIn, setAnimIn] = useState(false);
   const [nationalId, setNationalId] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [focusField, setFocusField] = useState<"nid" | "sid" | null>(null);
+  const [typingField, setTypingField] = useState<"nid" | "sid" | null>(null);
   const [session, setSession] = useState<StudentSession | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const typingTimer = useRef<number | null>(null);
 
   useEffect(() => {
     setSession(loadSession());
@@ -41,13 +44,22 @@ export function LoginMenu() {
       setAnimIn(false);
       return;
     }
-    const id = window.requestAnimationFrame(() => setAnimIn(true));
+    const id = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setAnimIn(true));
+    });
     return () => window.cancelAnimationFrame(id);
   }, [open]);
 
   const close = () => {
     setAnimIn(false);
-    window.setTimeout(() => setOpen(false), 200);
+    setFocusField(null);
+    window.setTimeout(() => setOpen(false), 320);
+  };
+
+  const pulseTyping = (field: "nid" | "sid") => {
+    setTypingField(field);
+    if (typingTimer.current != null) window.clearTimeout(typingTimer.current);
+    typingTimer.current = window.setTimeout(() => setTypingField(null), 180);
   };
 
   const login = (e: FormEvent) => {
@@ -92,62 +104,103 @@ export function LoginMenu() {
       </button>
 
       {open && (
-        <div className={`login-sheet ${animIn ? "is-in" : ""}`} role="dialog" aria-label="ورود دانشجو">
-          <div className="login-sheet-glass">
-            <div className="login-sheet-head">
-              <strong>{session ? "حساب شما" : "ورود دانشجو"}</strong>
-              <button type="button" className="icon-btn" onClick={close} aria-label="بستن">
-                ×
-              </button>
-            </div>
-
-            {session ? (
-              <div className="login-session">
-                <p>
-                  شماره دانشجویی
-                  <strong>{session.studentId}</strong>
-                </p>
-                <p>
-                  کد ملی
-                  <strong>
-                    {session.nationalId.slice(0, 3)}****{session.nationalId.slice(-3)}
-                  </strong>
-                </p>
-                <button type="button" className="ghost-btn" onClick={logout}>
-                  خروج
+        <>
+          <button type="button" className={`login-backdrop ${animIn ? "is-in" : ""}`} aria-label="بستن" onClick={close} />
+          <div
+            className={`login-sheet ${animIn ? "is-in" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="ورود دانشجو"
+          >
+            <div className="login-sheet-glass">
+              <div className="login-sheet-orb" aria-hidden />
+              <div className="login-sheet-head">
+                <div className="login-sheet-titles">
+                  <span className="login-kicker">{session ? "دانشگاه آزاد مشهد" : "پردیس قاسم‌آباد"}</span>
+                  <strong>{session ? "حساب شما" : "ورود دانشجو"}</strong>
+                </div>
+                <button type="button" className="login-close" onClick={close} aria-label="بستن">
+                  ×
                 </button>
               </div>
-            ) : (
-              <form className="login-form" onSubmit={login}>
-                <label>
-                  کد ملی
-                  <input
-                    inputMode="numeric"
-                    autoComplete="username"
-                    maxLength={10}
-                    value={nationalId}
-                    onChange={(e) => setNationalId(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    placeholder="۰۰۱۲۳۴۵۶۷۸"
-                  />
-                </label>
-                <label>
-                  شماره دانشجویی
-                  <input
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value.trim())}
-                    placeholder="مثلاً ۱۴۰۱۲۳۴۵۶"
-                  />
-                </label>
-                {error && <p className="login-error">{error}</p>}
-                <button type="submit" className="primary-btn">
-                  ورود
-                </button>
-              </form>
-            )}
+
+              {session ? (
+                <div className="login-session">
+                  <div className="login-session-row" style={{ animationDelay: "80ms" }}>
+                    <span>شماره دانشجویی</span>
+                    <strong>{session.studentId}</strong>
+                  </div>
+                  <div className="login-session-row" style={{ animationDelay: "140ms" }}>
+                    <span>کد ملی</span>
+                    <strong>
+                      {session.nationalId.slice(0, 3)}****{session.nationalId.slice(-3)}
+                    </strong>
+                  </div>
+                  <button type="button" className="login-logout" onClick={logout}>
+                    خروج از حساب
+                  </button>
+                </div>
+              ) : (
+                <form className="login-form" onSubmit={login}>
+                  <label
+                    className={`login-field ${focusField === "nid" ? "is-focus" : ""} ${typingField === "nid" ? "is-typing" : ""} ${nationalId ? "has-value" : ""}`}
+                    style={{ animationDelay: "70ms" }}
+                  >
+                    <span className="login-field-label">کد ملی</span>
+                    <div className="login-field-box">
+                      <input
+                        inputMode="numeric"
+                        autoComplete="username"
+                        maxLength={10}
+                        value={nationalId}
+                        onFocus={() => setFocusField("nid")}
+                        onBlur={() => setFocusField((f) => (f === "nid" ? null : f))}
+                        onChange={(e) => {
+                          setNationalId(e.target.value.replace(/\D/g, "").slice(0, 10));
+                          pulseTyping("nid");
+                          setError(null);
+                        }}
+                        placeholder="۰۰۱۲۳۴۵۶۷۸"
+                      />
+                      <i className="login-field-line" aria-hidden />
+                      <i className="login-field-glow" aria-hidden />
+                    </div>
+                  </label>
+
+                  <label
+                    className={`login-field ${focusField === "sid" ? "is-focus" : ""} ${typingField === "sid" ? "is-typing" : ""} ${studentId ? "has-value" : ""}`}
+                    style={{ animationDelay: "140ms" }}
+                  >
+                    <span className="login-field-label">شماره دانشجویی</span>
+                    <div className="login-field-box">
+                      <input
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={studentId}
+                        onFocus={() => setFocusField("sid")}
+                        onBlur={() => setFocusField((f) => (f === "sid" ? null : f))}
+                        onChange={(e) => {
+                          setStudentId(e.target.value.trim());
+                          pulseTyping("sid");
+                          setError(null);
+                        }}
+                        placeholder="مثلاً ۱۴۰۱۲۳۴۵۶"
+                      />
+                      <i className="login-field-line" aria-hidden />
+                      <i className="login-field-glow" aria-hidden />
+                    </div>
+                  </label>
+
+                  {error && <p className="login-error">{error}</p>}
+
+                  <button type="submit" className="login-submit" style={{ animationDelay: "210ms" }}>
+                    ورود به نقشه
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
