@@ -343,44 +343,33 @@ function JunctionPad({ x, z, r = 9 }: { x: number; z: number; r?: number }) {
   );
 }
 
-/** Streets around the main parking — south/east of the lot, not between lot and campus. */
+/** Arterials around the south/east gate district — Yousefi + Emamiyeh (Maps). */
 function GateDistrictStreets() {
   const b = useMemo(() => getCampusEnclosureBounds(), []);
-  const ringSouth = 330;
-  const tehranchiX = 95;
+  const yousefiZ = b.maxZ + 16;
+  const emamiyehX = b.maxX + 22;
 
   return (
     <group>
-      {/* outer ring south of parking */}
-      <mesh position={[b.cx, 0.05, ringSouth]} receiveShadow>
-        <boxGeometry args={[b.w + 100, 0.12, 16]} />
-        <meshStandardMaterial color="#3a3f46" roughness={0.93} />
-      </mesh>
-      <mesh position={[b.cx, 0.08, ringSouth + 10]} receiveShadow>
-        <boxGeometry args={[b.w + 80, 0.08, 4]} />
+      {/* Yousefi already drawn in enclosure; extend sidewalk south of Law block */}
+      <mesh position={[b.cx - 40, 0.05, yousefiZ + 14]} receiveShadow>
+        <boxGeometry args={[b.w + 80, 0.1, 4]} />
         <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
       </mesh>
-      <JunctionPad x={b.cx} z={ringSouth} r={12} />
-      <JunctionPad x={tehranchiX} z={ringSouth} r={9} />
+      <JunctionPad x={b.cx} z={yousefiZ} r={11} />
+      <JunctionPad x={emamiyehX} z={yousefiZ} r={12} />
+      <JunctionPad x={-196} z={yousefiZ} r={12} />
 
-      {/* Tehranchi only south of parking apron */}
-      <mesh position={[tehranchiX, 0.05, 318]} receiveShadow>
-        <boxGeometry args={[10, 0.12, 28]} />
-        <meshStandardMaterial color="#42484f" roughness={0.93} />
-      </mesh>
-      <JunctionPad x={tehranchiX} z={305} r={8} />
-
-      {/* Emamiyeh east arterial */}
-      <mesh position={[b.maxX + 18, 0.05, b.cz + 40]} receiveShadow>
-        <boxGeometry args={[14, 0.12, b.d + 180]} />
+      {/* Emamiyeh continuation past Law / south block */}
+      <mesh position={[emamiyehX, 0.05, b.cz + 40]} receiveShadow>
+        <boxGeometry args={[14, 0.12, b.d + 100]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.93} />
       </mesh>
-      <mesh position={[b.maxX + 27, 0.08, b.cz + 40]} receiveShadow>
-        <boxGeometry args={[5.5, 0.1, b.d + 160]} />
+      <mesh position={[emamiyehX + 8, 0.08, b.cz + 40]} receiveShadow>
+        <boxGeometry args={[4.5, 0.1, b.d + 80]} />
         <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
       </mesh>
-      <JunctionPad x={b.maxX + 18} z={ringSouth} r={11} />
-      <JunctionPad x={b.maxX + 18} z={b.minZ - 18} r={10} />
+      <JunctionPad x={emamiyehX} z={b.minZ - 18} r={10} />
     </group>
   );
 }

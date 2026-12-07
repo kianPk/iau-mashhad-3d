@@ -97,47 +97,34 @@ type LotSpec = {
 };
 
 /**
- * - main-gate: south of main entrance (direct to campus, not behind Law)
- * - cafeteria + ostad: one connected west apron outside the wall by سلف
- *   wall minX≈-111 — lots stay west of it; ostad shares asphalt with cafeteria
+ * Real layout (Google Maps): south of main gate is Ostad Yousefi Blvd — NOT parking.
+ * Parking sits west of the wall between Adib Blvd (~x=-190) and campus (~x=-111).
+ * Maps pin «پارکینگ دانشگاه» ≈ local (-137, 122).
  */
 const LOTS: LotSpec[] = [
   {
-    id: "main-gate",
-    cx: 72,
-    cz: 268,
-    w: 145,
-    d: 88,
-    rows: 8,
-    cols: 24,
-    fill: 0.84,
-    seed: 91,
-    angle: Math.PI / 5,
-    gateClear: { row0: 0, row1: 1, col0: 10 },
-  },
-  {
     id: "cafeteria",
-    // west of wall / gate (westGateZ≈22), beside سلف
-    cx: -152,
-    cz: 18,
-    w: 76,
-    d: 64,
+    // beside سلف / west gate
+    cx: -148,
+    cz: 40,
+    w: 72,
+    d: 70,
     rows: 7,
-    cols: 14,
+    cols: 13,
     fill: 0.88,
     seed: 63,
     angle: Math.PI / 4.2,
-    gateClear: { row0: 2, row1: 4, col0: 11 },
+    gateClear: { row0: 2, row1: 4, col0: 10 },
   },
   {
     id: "ostad",
-    // glued immediately north of cafeteria lot (اساتید) — continuous apron
-    cx: -160,
-    cz: 74,
-    w: 88,
-    d: 70,
-    rows: 8,
-    cols: 15,
+    // main west lot (اساتید) glued north — matches Maps parking pin
+    cx: -140,
+    cz: 118,
+    w: 92,
+    d: 96,
+    rows: 9,
+    cols: 16,
     fill: 0.86,
     seed: 47,
     angle: -Math.PI / 4.5,
@@ -281,75 +268,18 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
   );
 }
 
-/** Asphalt weld between cafeteria + ostad lots so they read as one connected parking. */
-function CafeteriaParkingBridge() {
+/** Asphalt weld — cafeteria + ostad read as one west parking (Maps). */
+function WestParkingBridge() {
   return (
     <group>
-      <mesh position={[-156, 0.12, 48]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[96, 36]} />
+      <mesh position={[-144, 0.12, 78]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[100, 42]} />
         <meshStandardMaterial color="#3a3d42" roughness={0.93} />
       </mesh>
-      {/* side fillet so the two pads read as one L-apron */}
-      <mesh position={[-196, 0.11, 40]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[28, 52]} />
+      <mesh position={[-186, 0.11, 90]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[32, 120]} />
         <meshStandardMaterial color="#3a3d42" roughness={0.93} />
       </mesh>
-    </group>
-  );
-}
-
-function ParkingCampusGate() {
-  const main = LOTS.find((l) => l.id === "main-gate")!;
-  const gx = main.cx;
-  const gz = main.cz - main.d / 2 - 0.5;
-  return (
-    <group position={[gx, 0, gz]}>
-      <mesh position={[-11, 1.5, 0]} castShadow>
-        <boxGeometry args={[8, 3.0, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
-      </mesh>
-      <mesh position={[11, 1.5, 0]} castShadow>
-        <boxGeometry args={[8, 3.0, 0.45]} />
-        <meshStandardMaterial color="#b8a88c" roughness={0.88} />
-      </mesh>
-      <mesh position={[-6, 3.6, 0]} castShadow>
-        <boxGeometry args={[1.6, 7.2, 1.6]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[6, 3.6, 0]} castShadow>
-        <boxGeometry args={[1.6, 7.2, 1.6]} />
-        <meshStandardMaterial color="#c4b49a" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 7.0, 0]} castShadow>
-        <boxGeometry args={[13.5, 1.2, 1.5]} />
-        <meshStandardMaterial color="#2f6b4f" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 7.0, 0.85]}>
-        <boxGeometry args={[10, 0.65, 0.1]} />
-        <meshStandardMaterial color="#f2efe6" roughness={0.55} />
-      </mesh>
-      <mesh position={[-2.8, 2.3, 0.5]} rotation={[0, 0.55, 0]} castShadow>
-        <boxGeometry args={[5.2, 4.4, 0.12]} />
-        <meshStandardMaterial color="#3d4650" metalness={0.45} roughness={0.38} />
-      </mesh>
-      <mesh position={[2.8, 2.3, 0.5]} rotation={[0, -0.55, 0]} castShadow>
-        <boxGeometry args={[5.2, 4.4, 0.12]} />
-        <meshStandardMaterial color="#3d4650" metalness={0.45} roughness={0.38} />
-      </mesh>
-      <mesh position={[0, 0.05, -10]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[12, 22]} />
-        <meshStandardMaterial color="#4a4e54" roughness={0.92} />
-      </mesh>
-      <group position={[8.5, 0, 2]}>
-        <mesh position={[0, 1.05, 0]} castShadow>
-          <boxGeometry args={[2.2, 2.1, 2.0]} />
-          <meshStandardMaterial color="#c9b896" roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 2.25, 0]} castShadow>
-          <boxGeometry args={[2.5, 0.28, 2.3]} />
-          <meshStandardMaterial color="#5a4030" roughness={0.8} />
-        </mesh>
-      </group>
     </group>
   );
 }
@@ -365,7 +295,7 @@ export function ParkingLot() {
     };
     const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
     for (const lot of lots) {
-      const n = low ? 1 : lot.id === "main-gate" ? 5 : 3;
+      const n = low ? 1 : lot.id === "ostad" ? 4 : 2;
       for (let i = 0; i < n; i++) {
         list.push({
           lot,
@@ -396,8 +326,7 @@ export function ParkingLot() {
           color={m.color}
         />
       ))}
-      <CafeteriaParkingBridge />
-      <ParkingCampusGate />
+      <WestParkingBridge />
     </group>
   );
 }

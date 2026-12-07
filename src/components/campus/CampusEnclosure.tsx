@@ -40,7 +40,7 @@ export function getCampusEnclosureBounds() {
     /** South gate opening half-width */
     gateHalf: 14,
     /** West gate (from cafeteria parking) center Z + half-width */
-    westGateZ: 22,
+    westGateZ: 40,
     westGateHalf: 8,
   };
 }
@@ -206,33 +206,58 @@ export function CampusEnclosure() {
         </mesh>
       </group>
 
-      {/* ring streets around campus — NOT between main parking and the south gate */}
-      <mesh position={[b.cx, -0.12, b.minZ - 12]} receiveShadow>
-        <boxGeometry args={[b.w + 56, 0.2, 16]} />
+      {/* Perimeter arterials (Google Maps): Shahed N, Emamiyeh E, Yousefi S, Adib W */}
+      {/* Shahed Blvd — north */}
+      <mesh position={[b.cx, -0.12, b.minZ - 18]} receiveShadow>
+        <boxGeometry args={[b.w + 120, 0.2, 18]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh position={[b.maxX + 12, -0.12, b.cz]} receiveShadow>
-        <boxGeometry args={[16, 0.2, b.d + 52]} />
+      <mesh position={[b.cx, 0.02, b.minZ - 18]} receiveShadow>
+        <boxGeometry args={[b.w + 80, 0.08, 2.2]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      {/* Emamiyeh Blvd — east */}
+      <mesh position={[b.maxX + 22, -0.12, b.cz]} receiveShadow>
+        <boxGeometry args={[18, 0.2, b.d + 80]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh position={[b.minX - 12, -0.12, b.cz - 20]} receiveShadow>
-        <boxGeometry args={[16, 0.2, b.d + 20]} />
+      <mesh position={[b.maxX + 22, 0.02, b.cz]} receiveShadow>
+        <boxGeometry args={[2.4, 0.08, b.d + 40]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      {/* Adib Blvd — west of the parking apron (not glued to the wall) */}
+      <mesh position={[-196, -0.12, b.cz + 20]} receiveShadow>
+        <boxGeometry args={[18, 0.2, b.d + 100]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      {/* continuous asphalt from south gate into main parking (no road strip in between) */}
-      <mesh position={[b.cx, 0.04, b.maxZ + 22]} receiveShadow>
-        <boxGeometry args={[36, 0.14, 44]} />
-        <meshStandardMaterial color="#3a3d42" roughness={0.93} />
+      <mesh position={[-196, 0.02, b.cz + 20]} receiveShadow>
+        <boxGeometry args={[2.4, 0.08, b.d + 60]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      {/* Ostad Yousefi Blvd — south of main gate (street, NOT parking) */}
+      <mesh position={[b.cx, -0.1, b.maxZ + 16]} receiveShadow>
+        <boxGeometry args={[b.w + 140, 0.22, 22]} />
+        <meshStandardMaterial color="#3a3f46" roughness={0.94} />
+      </mesh>
+      <mesh position={[b.cx, 0.04, b.maxZ + 16]} receiveShadow>
+        <boxGeometry args={[b.w + 100, 0.1, 2.6]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      {/* short apron from gate curb onto Yousefi only */}
+      <mesh position={[b.cx, 0.05, b.maxZ + 6]} receiveShadow>
+        <boxGeometry args={[gh * 2 + 8, 0.12, 10]} />
+        <meshStandardMaterial color="#4a5058" roughness={0.92} />
       </mesh>
       {(
         [
-          [b.minX - 12, b.minZ - 12],
-          [b.maxX + 12, b.minZ - 12],
-          [b.maxX + 12, b.maxZ + 8],
+          [-196, b.minZ - 18],
+          [b.maxX + 22, b.minZ - 18],
+          [b.maxX + 22, b.maxZ + 16],
+          [-196, b.maxZ + 16],
         ] as const
       ).map(([x, z], i) => (
-        <mesh key={`corner-${i}`} position={[x, -0.1, z]} receiveShadow>
-          <cylinderGeometry args={[14, 14, 0.18, 24]} />
+        <mesh key={`corner-${i}`} position={[x, -0.08, z]} receiveShadow>
+          <cylinderGeometry args={[16, 16, 0.18, 24]} />
           <meshStandardMaterial color="#3a3f46" roughness={0.94} />
         </mesh>
       ))}
