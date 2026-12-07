@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import * as THREE from "three";
 import { buildings } from "@/lib/campusData";
 import type { Vec2 } from "@/lib/types";
 
@@ -80,11 +81,46 @@ function Cap({ x, z, w, d }: { x: number; z: number; w: number; d: number }) {
   );
 }
 
+function makeGateNameTexture() {
+  const W = 1024;
+  const H = 220;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#1f4d3a";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#c9a227";
+  ctx.fillRect(0, 0, W, 10);
+  ctx.fillRect(0, H - 10, W, 10);
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f7f3ea";
+  ctx.font = "bold 52px Tahoma, 'Segoe UI', sans-serif";
+  ctx.fillText("دانشگاه آزاد اسلامی واحد مشهد", W / 2, H * 0.42);
+  ctx.font = "28px Tahoma, 'Segoe UI', sans-serif";
+  ctx.fillStyle = "#c9a227";
+  ctx.fillText("پردیس قاسم‌آباد · ورودی اصلی", W / 2, H * 0.72);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /** Perimeter wall + grand south gate. Streets and Law sit outside. */
 export function CampusEnclosure() {
   const b = useMemo(() => getCampusEnclosureBounds(), []);
   const t = 0.6;
   const gh = b.gateHalf;
+  const [nameTex, setNameTex] = useState<THREE.CanvasTexture | null>(null);
+
+  useEffect(() => {
+    const tex = makeGateNameTexture();
+    setNameTex(tex);
+    return () => tex.dispose();
+  }, []);
 
   const southLeftW = b.cx - gh - b.minX;
   const southRightW = b.maxX - (b.cx + gh);
@@ -106,7 +142,6 @@ export function CampusEnclosure() {
 
   return (
     <group>
-      {/* North / East / West */}
       <WallSegment x={b.cx} z={b.minZ} w={b.w} d={t} />
       <Cap x={b.cx} z={b.minZ} w={b.w + 0.4} d={t + 0.28} />
       <WallSegment x={b.maxX} z={b.cz} w={t} d={b.d} />
@@ -114,7 +149,6 @@ export function CampusEnclosure() {
       <WallSegment x={b.minX} z={b.cz} w={t} d={b.d} />
       <Cap x={b.minX} z={b.cz} w={t + 0.28} d={b.d + 0.4} />
 
-      {/* South wall with gate gap */}
       <WallSegment x={(b.minX + b.cx - gh) / 2} z={b.maxZ} w={southLeftW} d={t} />
       <Cap x={(b.minX + b.cx - gh) / 2} z={b.maxZ} w={southLeftW + 0.3} d={t + 0.28} />
       <WallSegment x={(b.maxX + b.cx + gh) / 2} z={b.maxZ} w={southRightW} d={t} />
@@ -124,23 +158,37 @@ export function CampusEnclosure() {
         <Pillar key={i} x={x} z={z} />
       ))}
 
-      {/* Outer ring boulevard — thick slabs so they never shimmer against grass */}
+      {/* ring boulevard — connects continuously at corners */}
       <mesh position={[b.cx, -0.12, b.maxZ + 12]} receiveShadow>
-        <boxGeometry args={[b.w + 40, 0.2, 18]} />
+        <boxGeometry args={[b.w + 56, 0.2, 18]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
       <mesh position={[b.cx, -0.12, b.minZ - 12]} receiveShadow>
-        <boxGeometry args={[b.w + 40, 0.2, 16]} />
+        <boxGeometry args={[b.w + 56, 0.2, 16]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
       <mesh position={[b.maxX + 12, -0.12, b.cz]} receiveShadow>
-        <boxGeometry args={[16, 0.2, b.d + 36]} />
+        <boxGeometry args={[16, 0.2, b.d + 52]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
       <mesh position={[b.minX - 12, -0.12, b.cz]} receiveShadow>
-        <boxGeometry args={[16, 0.2, b.d + 36]} />
+        <boxGeometry args={[16, 0.2, b.d + 52]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
+      {/* rounded corner pads on the ring */}
+      {(
+        [
+          [b.minX - 12, b.maxZ + 12],
+          [b.maxX + 12, b.maxZ + 12],
+          [b.minX - 12, b.minZ - 12],
+          [b.maxX + 12, b.minZ - 12],
+        ] as const
+      ).map(([x, z], i) => (
+        <mesh key={`corner-${i}`} position={[x, -0.1, z]} receiveShadow>
+          <cylinderGeometry args={[14, 14, 0.18, 24]} />
+          <meshStandardMaterial color="#3a3f46" roughness={0.94} />
+        </mesh>
+      ))}
       {Array.from({ length: 14 }).map((_, i) => (
         <mesh key={`dash-${i}`} position={[b.minX + 20 + i * ((b.w - 40) / 13), 0.02, b.maxZ + 12]}>
           <boxGeometry args={[3.2, 0.04, 0.35]} />
@@ -148,111 +196,142 @@ export function CampusEnclosure() {
         </mesh>
       ))}
 
-      {/* ——— Grand main gate ——— */}
+      {/* ——— Main gate — sculptural cream IAU Mashhad style (asymmetric fins + ribbon) ——— */}
       <group position={[b.cx, 0, b.maxZ]}>
-        {/* massive side pylons */}
-        <mesh position={[-gh - 1.6, 6.2, 0]} castShadow>
-          <boxGeometry args={[3.6, 12.4, 3.2]} />
-          <meshStandardMaterial color="#c4b49a" roughness={0.82} />
-        </mesh>
-        <mesh position={[gh + 1.6, 6.2, 0]} castShadow>
-          <boxGeometry args={[3.6, 12.4, 3.2]} />
-          <meshStandardMaterial color="#c4b49a" roughness={0.82} />
-        </mesh>
-        {/* pylon caps */}
-        <mesh position={[-gh - 1.6, 12.7, 0]} castShadow>
-          <boxGeometry args={[4.2, 0.7, 3.8]} />
-          <meshStandardMaterial color="#1f4d3a" roughness={0.65} />
-        </mesh>
-        <mesh position={[gh + 1.6, 12.7, 0]} castShadow>
-          <boxGeometry args={[4.2, 0.7, 3.8]} />
-          <meshStandardMaterial color="#1f4d3a" roughness={0.65} />
-        </mesh>
-        {/* gold finials */}
-        <mesh position={[-gh - 1.6, 13.5, 0]}>
-          <cylinderGeometry args={[0.25, 0.35, 1.0, 8]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[gh + 1.6, 13.5, 0]}>
-          <cylinderGeometry args={[0.25, 0.35, 1.0, 8]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.3} />
+        {/* LEFT: vertical blade fins (taller toward gate) */}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <mesh
+            key={`lfin-${i}`}
+            position={[-gh - 1.2 - i * 1.15, 4.2 + i * 0.55, 0.4 + i * 0.15]}
+            rotation={[0, 0.08 * i, 0]}
+            castShadow
+          >
+            <boxGeometry args={[0.85, 8.2 + i * 1.35, 2.4 + i * 0.25]} />
+            <meshStandardMaterial color="#e4d8c6" roughness={0.78} />
+          </mesh>
+        ))}
+        {/* LEFT solid pier */}
+        <mesh position={[-gh - 0.4, 6.5, 0]} castShadow>
+          <boxGeometry args={[3.2, 13, 3.4]} />
+          <meshStandardMaterial color="#ebe3d4" roughness={0.76} />
         </mesh>
 
-        {/* high lintel / arch beam */}
-        <mesh position={[0, 11.2, 0]} castShadow>
-          <boxGeometry args={[gh * 2 + 8.5, 2.4, 2.8]} />
-          <meshStandardMaterial color="#1f4d3a" roughness={0.68} />
+        {/* RIGHT: massive pier + logo face */}
+        <mesh position={[gh + 2.8, 7.2, 0]} castShadow>
+          <boxGeometry args={[6.5, 14.4, 4.2]} />
+          <meshStandardMaterial color="#ebe3d4" roughness={0.76} />
         </mesh>
-        {/* decorative cornice */}
-        <mesh position={[0, 12.55, 0.2]} castShadow>
-          <boxGeometry args={[gh * 2 + 9.2, 0.45, 3.2]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.45} roughness={0.4} />
+        {/* crest / logo medallion */}
+        <mesh position={[gh + 2.8, 9.2, 2.2]} castShadow>
+          <cylinderGeometry args={[1.35, 1.35, 0.18, 24]} />
+          <meshStandardMaterial color="#1f4d3a" roughness={0.45} />
         </mesh>
-        {/* university name board */}
-        <mesh position={[0, 11.2, 1.5]} castShadow>
-          <boxGeometry args={[gh * 2 + 4, 1.5, 0.18]} />
-          <meshStandardMaterial color="#f4f1ea" roughness={0.55} />
-        </mesh>
-        <mesh position={[0, 11.2, 1.62]}>
-          <boxGeometry args={[gh * 2 + 3.4, 0.9, 0.06]} />
-          <meshStandardMaterial color="#1f4d3a" roughness={0.6} />
+        <mesh position={[gh + 2.8, 9.2, 2.32]}>
+          <cylinderGeometry args={[0.85, 0.85, 0.1, 20]} />
+          <meshStandardMaterial color="#c9a227" metalness={0.55} roughness={0.35} />
         </mesh>
 
-        {/* inner gate columns */}
-        <mesh position={[-gh + 1.2, 4.5, 0.4]} castShadow>
-          <cylinderGeometry args={[0.45, 0.55, 9, 12]} />
-          <meshStandardMaterial color="#d8d0c0" roughness={0.78} />
+        {/* sweeping ribbon canopy (right → over arch) */}
+        <mesh position={[gh * 0.35, 11.6, 0.6]} rotation={[0, 0, -0.18]} castShadow>
+          <boxGeometry args={[gh * 2.2 + 8, 1.8, 4.8]} />
+          <meshStandardMaterial color="#f0e8da" roughness={0.72} />
         </mesh>
-        <mesh position={[gh - 1.2, 4.5, 0.4]} castShadow>
-          <cylinderGeometry args={[0.45, 0.55, 9, 12]} />
-          <meshStandardMaterial color="#d8d0c0" roughness={0.78} />
-        </mesh>
-
-        {/* monumental open leaves */}
-        <mesh position={[-5.6, 3.6, 1.1]} rotation={[0, 0.65, 0]} castShadow>
-          <boxGeometry args={[9.5, 7.0, 0.16]} />
-          <meshStandardMaterial color="#2f3842" metalness={0.55} roughness={0.32} />
-        </mesh>
-        <mesh position={[5.6, 3.6, 1.1]} rotation={[0, -0.65, 0]} castShadow>
-          <boxGeometry args={[9.5, 7.0, 0.16]} />
-          <meshStandardMaterial color="#2f3842" metalness={0.55} roughness={0.32} />
-        </mesh>
-        {/* gate leaf gold trim */}
-        <mesh position={[-5.6, 3.6, 1.2]} rotation={[0, 0.65, 0]}>
-          <boxGeometry args={[9.2, 0.12, 0.08]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.28} />
-        </mesh>
-        <mesh position={[5.6, 3.6, 1.2]} rotation={[0, -0.65, 0]}>
-          <boxGeometry args={[9.2, 0.12, 0.08]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.28} />
+        <mesh position={[gh * 0.55, 12.7, 0.8]} rotation={[0, 0, -0.12]} castShadow>
+          <boxGeometry args={[gh * 1.6 + 4, 0.9, 3.6]} />
+          <meshStandardMaterial color="#e8dfd0" roughness={0.74} />
         </mesh>
 
-        {/* winged side walls framing the gate */}
-        <mesh position={[-gh - 6, 2.2, 1.5]} castShadow>
-          <boxGeometry args={[7, 4.4, 1.2]} />
-          <meshStandardMaterial color="#b8a88c" roughness={0.88} />
-        </mesh>
-        <mesh position={[gh + 6, 2.2, 1.5]} castShadow>
-          <boxGeometry args={[7, 4.4, 1.2]} />
-          <meshStandardMaterial color="#b8a88c" roughness={0.88} />
+        {/* arched opening lintel */}
+        <mesh position={[0, 9.8, 0]} castShadow>
+          <boxGeometry args={[gh * 2 + 2.5, 2.2, 3.2]} />
+          <meshStandardMaterial color="#e6dccb" roughness={0.74} />
         </mesh>
 
-        {/* approach plaza + boulevard into campus */}
-        <mesh position={[0, 0.05, 14]} receiveShadow>
-          <boxGeometry args={[36, 0.12, 28]} />
+        {/* name board on ribbon */}
+        <mesh position={[0, 11.2, 2.4]} castShadow>
+          <boxGeometry args={[gh * 2 + 4, 1.55, 0.22]} />
+          <meshStandardMaterial
+            map={nameTex ?? undefined}
+            color={nameTex ? "#ffffff" : "#1f4d3a"}
+            roughness={0.42}
+          />
+        </mesh>
+
+        {/* black metal vehicle leaves (partly open) */}
+        <mesh position={[-4.8, 4.0, 1.1]} rotation={[0, 0.55, 0]} castShadow>
+          <boxGeometry args={[9.2, 7.6, 0.16]} />
+          <meshStandardMaterial color="#1a1e24" metalness={0.7} roughness={0.25} />
+        </mesh>
+        <mesh position={[4.8, 4.0, 1.1]} rotation={[0, -0.55, 0]} castShadow>
+          <boxGeometry args={[9.2, 7.6, 0.16]} />
+          <meshStandardMaterial color="#1a1e24" metalness={0.7} roughness={0.25} />
+        </mesh>
+        {[-2.5, -0.8, 0.8, 2.5].map((ox, i) => (
+          <group key={`gbar-${i}`}>
+            <mesh position={[-4.8 + ox * 0.12, 4.0, 1.2]} rotation={[0, 0.55, 0]}>
+              <boxGeometry args={[0.1, 7.0, 0.06]} />
+              <meshStandardMaterial color="#c9a227" metalness={0.65} roughness={0.3} />
+            </mesh>
+            <mesh position={[4.8 - ox * 0.12, 4.0, 1.2]} rotation={[0, -0.55, 0]}>
+              <boxGeometry args={[0.1, 7.0, 0.06]} />
+              <meshStandardMaterial color="#c9a227" metalness={0.65} roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* pedestrian passage left of arch */}
+        <mesh position={[-gh + 1.0, 2.3, 1.6]} castShadow>
+          <boxGeometry args={[2.6, 4.4, 0.14]} />
+          <meshStandardMaterial color="#3a424c" metalness={0.55} roughness={0.32} />
+        </mesh>
+
+        {/* low wing walls */}
+        <mesh position={[-gh - 9, 1.9, 1.2]} castShadow>
+          <boxGeometry args={[10, 3.8, 1.4]} />
+          <meshStandardMaterial color="#d8d0c0" roughness={0.86} />
+        </mesh>
+        <mesh position={[gh + 8.5, 1.9, 1.2]} castShadow>
+          <boxGeometry args={[8, 3.8, 1.4]} />
+          <meshStandardMaterial color="#d8d0c0" roughness={0.86} />
+        </mesh>
+
+        {/* security booth */}
+        <mesh position={[-gh - 6.2, 1.4, 5.2]} castShadow>
+          <boxGeometry args={[3.4, 2.8, 3.2]} />
+          <meshStandardMaterial color="#e4ddd0" roughness={0.78} />
+        </mesh>
+        <mesh position={[-gh - 6.2, 1.55, 6.85]}>
+          <boxGeometry args={[2.6, 1.25, 0.08]} />
+          <meshStandardMaterial color="#7eb8d8" transparent opacity={0.55} metalness={0.3} roughness={0.15} />
+        </mesh>
+
+        {/* approach plaza + zebra */}
+        <mesh position={[0, 0.05, 18]} receiveShadow>
+          <boxGeometry args={[44, 0.12, 36]} />
           <meshStandardMaterial color="#4a5058" roughness={0.92} />
         </mesh>
-        <mesh position={[0, 0.06, -14]} receiveShadow>
-          <boxGeometry args={[22, 0.12, 28]} />
+        <mesh position={[0, 0.06, -16]} receiveShadow>
+          <boxGeometry args={[26, 0.12, 30]} />
           <meshStandardMaterial color="#6a7078" roughness={0.9} />
         </mesh>
-        {/* welcome medians */}
-        <mesh position={[-8, 0.2, 18]}>
-          <boxGeometry args={[1.2, 0.35, 8]} />
+        {Array.from({ length: 9 }).map((_, i) => (
+          <mesh key={`zebra-${i}`} position={[-8 + i * 2, 0.08, 9]}>
+            <boxGeometry args={[1.15, 0.03, 5]} />
+            <meshStandardMaterial color="#f0ebe0" roughness={0.7} />
+          </mesh>
+        ))}
+        {[-11, -7, 7, 11].map((ox, i) => (
+          <mesh key={`bol-${i}`} position={[ox, 0.45, 5.5]} castShadow>
+            <cylinderGeometry args={[0.13, 0.15, 0.9, 8]} />
+            <meshStandardMaterial color="#c9a227" metalness={0.55} roughness={0.35} />
+          </mesh>
+        ))}
+        <mesh position={[-10, 0.22, 22]}>
+          <boxGeometry args={[1.5, 0.4, 12]} />
           <meshStandardMaterial color="#2f6b4f" roughness={0.85} />
         </mesh>
-        <mesh position={[8, 0.2, 18]}>
-          <boxGeometry args={[1.2, 0.35, 8]} />
+        <mesh position={[10, 0.22, 22]}>
+          <boxGeometry args={[1.5, 0.4, 12]} />
           <meshStandardMaterial color="#2f6b4f" roughness={0.85} />
         </mesh>
       </group>

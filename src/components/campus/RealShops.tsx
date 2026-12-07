@@ -7,6 +7,7 @@ import { llToLocal } from "@/lib/geo";
 import { getCampusEnclosureBounds } from "./CampusEnclosure";
 import { useCampusStore } from "@/store/campusStore";
 import { useFacadeKit } from "./facadeMaterials";
+import { LandmarkCafes } from "./LandmarkCafes";
 
 type ShopDef = {
   id: string;
@@ -321,69 +322,121 @@ function RealStorefront({
   );
 }
 
-/** Yousefi boulevard + Tehranchi alleys south of the main gate. */
+/** Soft T-junction / cul-de-sac — asphalt disk + sidewalk ring + curb (no hard cut). */
+function JunctionPad({ x, z, r = 9 }: { x: number; z: number; r?: number }) {
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, 0.04, 0]} receiveShadow>
+        <cylinderGeometry args={[r, r, 0.1, 28]} />
+        <meshStandardMaterial color="#3e434a" roughness={0.93} />
+      </mesh>
+      {/* sidewalk apron as thick ring of boxes around the turn */}
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        const rr = r * 0.78;
+        return (
+          <mesh
+            key={i}
+            position={[Math.cos(a) * rr, 0.08, Math.sin(a) * rr]}
+            rotation={[0, -a, 0]}
+            receiveShadow
+          >
+            <boxGeometry args={[2.4, 0.08, 3.2]} />
+            <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+          </mesh>
+        );
+      })}
+      {/* curb lip */}
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[r * 0.55, r * 0.55, 0.06, 24]} />
+        <meshStandardMaterial color="#a8a297" roughness={0.85} />
+      </mesh>
+      {/* center island / planter for cul-de-sac feel */}
+      <mesh position={[0, 0.2, 0]}>
+        <cylinderGeometry args={[r * 0.22, r * 0.22, 0.22, 16]} />
+        <meshStandardMaterial color="#2f6b4f" roughness={0.88} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Yousefi boulevard + Tehranchi alleys — continuous into the outer ring. */
 function GateDistrictStreets() {
   const b = useMemo(() => getCampusEnclosureBounds(), []);
-  // street centerlines from map-local cafe cluster
   const yousefiZ = b.maxZ + 28;
-  const tehranchiX = 78;
-  const tehranchiFromZ = b.maxZ + 8;
-  const tehranchiToZ = 280;
+  const tehranchiX = 95;
+  const ringZ = b.maxZ + 18;
 
   return (
     <group>
-      {/* Yousefi / gate approach boulevard */}
+      {/* continuous Yousefi strip that meets the ring */}
       <mesh position={[b.cx, 0.05, yousefiZ]} receiveShadow>
-        <boxGeometry args={[b.w + 60, 0.12, 22]} />
+        <boxGeometry args={[b.w + 90, 0.12, 20]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.93} />
       </mesh>
       <mesh position={[b.cx, 0.07, yousefiZ]} receiveShadow>
-        <boxGeometry args={[b.w + 40, 0.04, 0.35]} />
+        <boxGeometry args={[b.w + 70, 0.04, 0.35]} />
         <meshStandardMaterial color="#cfc7b8" roughness={0.7} />
       </mesh>
+      {/* sidewalks both sides */}
+      <mesh position={[b.cx, 0.08, yousefiZ + 12]} receiveShadow>
+        <boxGeometry args={[b.w + 70, 0.08, 4.5]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
+      <mesh position={[b.cx, 0.08, yousefiZ - 12]} receiveShadow>
+        <boxGeometry args={[b.w + 70, 0.08, 4.5]} />
+        <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
+      </mesh>
 
-      {/* Tehranchi alley — south-east of gate toward Nira / Temsah */}
-      <mesh position={[tehranchiX, 0.05, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
-        <boxGeometry args={[11, 0.12, tehranchiToZ - tehranchiFromZ]} />
+      {/* Tehranchi — merges into Yousefi/ring with flared mouth */}
+      <mesh position={[tehranchiX, 0.05, (ringZ + 278) / 2]} receiveShadow>
+        <boxGeometry args={[10, 0.12, 278 - ringZ]} />
         <meshStandardMaterial color="#42484f" roughness={0.93} />
       </mesh>
-      {/* sidewalks along Tehranchi */}
-      <mesh position={[tehranchiX + 8.5, 0.08, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
-        <boxGeometry args={[5.5, 0.1, tehranchiToZ - tehranchiFromZ]} />
+      <mesh position={[tehranchiX + 7.5, 0.08, (ringZ + 278) / 2]} receiveShadow>
+        <boxGeometry args={[4.5, 0.1, 278 - ringZ - 4]} />
         <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
       </mesh>
-      <mesh position={[tehranchiX - 8.5, 0.08, (tehranchiFromZ + tehranchiToZ) / 2]} receiveShadow>
-        <boxGeometry args={[5.5, 0.1, tehranchiToZ - tehranchiFromZ]} />
+      <mesh position={[tehranchiX - 7.5, 0.08, (ringZ + 278) / 2]} receiveShadow>
+        <boxGeometry args={[4.5, 0.1, 278 - ringZ - 4]} />
         <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
       </mesh>
+      {/* flared T where Tehranchi meets Yousefi */}
+      <JunctionPad x={tehranchiX} z={yousefiZ} r={11} />
+      {/* soft end bulb near Nira/Temsah cluster — not a hard cut */}
+      <JunctionPad x={tehranchiX} z={278} r={8} />
 
-      {/* short cross alleys (یوسفی ۱۷ / ۱۹) */}
-      {[245, 265, 285].map((z, i) => (
+      {/* cross alleys that terminate in round pads */}
+      {[252, 268].map((z, i) => (
         <group key={`alley-${i}`}>
-          <mesh position={[20, 0.05, z]} receiveShadow>
-            <boxGeometry args={[95, 0.1, 8]} />
+          <mesh position={[40, 0.05, z]} receiveShadow>
+            <boxGeometry args={[110, 0.1, 7.5]} />
             <meshStandardMaterial color="#454b52" roughness={0.93} />
           </mesh>
-          <mesh position={[20, 0.08, z + 5.2]} receiveShadow>
-            <boxGeometry args={[90, 0.08, 3.2]} />
+          <mesh position={[40, 0.08, z + 4.8]} receiveShadow>
+            <boxGeometry args={[100, 0.08, 3]} />
             <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
           </mesh>
-          <mesh position={[20, 0.08, z - 5.2]} receiveShadow>
-            <boxGeometry args={[90, 0.08, 3.2]} />
+          <mesh position={[40, 0.08, z - 4.8]} receiveShadow>
+            <boxGeometry args={[100, 0.08, 3]} />
             <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
           </mesh>
+          <JunctionPad x={-20} z={z} r={7} />
+          <JunctionPad x={tehranchiX} z={z} r={7.5} />
         </group>
       ))}
 
-      {/* Emamiyeh strip east of campus */}
+      {/* Emamiyeh continues into ring corner pads */}
       <mesh position={[b.maxX + 18, 0.05, b.cz + 40]} receiveShadow>
-        <boxGeometry args={[16, 0.12, b.d + 120]} />
+        <boxGeometry args={[14, 0.12, b.d + 140]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.93} />
       </mesh>
-      <mesh position={[b.maxX + 28, 0.08, b.cz + 40]} receiveShadow>
-        <boxGeometry args={[6, 0.1, b.d + 100]} />
+      <mesh position={[b.maxX + 27, 0.08, b.cz + 40]} receiveShadow>
+        <boxGeometry args={[5.5, 0.1, b.d + 120]} />
         <meshStandardMaterial color="#b8b2a6" roughness={0.9} />
       </mesh>
+      <JunctionPad x={b.maxX + 18} z={b.maxZ + 18} r={10} />
+      <JunctionPad x={b.maxX + 18} z={b.minZ - 18} r={10} />
     </group>
   );
 }
@@ -395,7 +448,10 @@ export function RealShops() {
   const pad = 26;
 
   const placed = useMemo(() => {
-    return shops.map((shop) => {
+    // Temsah & Nira get custom landmark meshes
+    return shops
+      .filter((shop) => shop.id !== "temsah" && shop.id !== "nira")
+      .map((shop) => {
       if (typeof shop.lat === "number" && typeof shop.lon === "number") {
         const [x, z] = llToLocal(shop.lat, shop.lon);
         return { shop, x, z, rotY: shop.rotY ?? Math.PI };
@@ -428,6 +484,7 @@ export function RealShops() {
   return (
     <group>
       <GateDistrictStreets />
+      <LandmarkCafes />
       {placed.map(({ shop, x, z, rotY }) => (
         <RealStorefront key={shop.id} shop={shop} x={x} z={z} rotY={rotY} />
       ))}

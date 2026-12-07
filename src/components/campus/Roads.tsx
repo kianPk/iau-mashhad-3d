@@ -218,6 +218,27 @@ export function Roads() {
       .filter(Boolean) as (RoadSegment & { zone?: string })[];
   }, [bounds.maxX, bounds.maxZ, bounds.minX, bounds.minZ, low, wall]);
 
+  const endCaps = useMemo(() => {
+    const caps: { x: number; z: number; r: number }[] = [];
+    for (const r of roads) {
+      if (zoneOf(r) !== "outer") continue;
+      const pts = r.points as [number, number][];
+      if (pts.length < 2) continue;
+      const closed =
+        (r as { closed?: boolean }).closed === true ||
+        Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 5;
+      if (closed) continue;
+      const rW = Math.max(r.width, 8) * 0.85;
+      caps.push({ x: pts[0][0], z: pts[0][1], r: rW });
+      caps.push({ x: pts[pts.length - 1][0], z: pts[pts.length - 1][1], r: rW });
+    }
+    // ring corners already continuous — add soft bulbs at Emamiyeh/Yousefi far extents
+    caps.push({ x: wall.maxX + 30, z: wall.maxZ + 30, r: 11 });
+    caps.push({ x: wall.minX - 20, z: wall.maxZ + 30, r: 11 });
+    caps.push({ x: wall.maxX + 30, z: wall.minZ - 20, r: 10 });
+    return caps;
+  }, [roads, wall.maxX, wall.maxZ, wall.minX, wall.minZ]);
+
   return (
     <group>
       {roads.map((r) => {
@@ -237,6 +258,23 @@ export function Roads() {
           </group>
         );
       })}
+      {/* cul-de-sac / junction bulbs so asphalt never ends as a hard cut */}
+      {endCaps.map((c, i) => (
+        <group key={`end-${i}`} position={[c.x, 0, c.z]}>
+          <mesh position={[0, 0.04, 0]} receiveShadow>
+            <cylinderGeometry args={[c.r, c.r, 0.12, 24]} />
+            <meshStandardMaterial color="#3e434a" roughness={0.93} />
+          </mesh>
+          <mesh position={[0, 0.09, 0]} receiveShadow>
+            <cylinderGeometry args={[c.r * 0.72, c.r * 0.72, 0.06, 20]} />
+            <meshStandardMaterial map={low ? undefined : paver} color="#b8b2a6" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.18, 0]}>
+            <cylinderGeometry args={[c.r * 0.28, c.r * 0.28, 0.2, 14]} />
+            <meshStandardMaterial color="#2f6b4f" roughness={0.88} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
