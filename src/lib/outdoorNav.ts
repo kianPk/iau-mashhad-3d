@@ -8,52 +8,104 @@ function dist(a: Vec2, b: Vec2) {
   return Math.hypot(a[0] - b[0], a[1] - b[1]);
 }
 
-let graphCache: { nodes: Node[]; adj: Map<string, { to: string; w: number }[]> } | null = null;
+function lerp(a: Vec2, b: Vec2, t: number): Vec2 {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
 
-function buildGraph() {
+function closestOnSeg(p: Vec2, a: Vec2, b: Vec2): { q: Vec2; d: number } {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const len2 = dx * dx + dz * dz || 1e-9;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2));
+  const q: Vec2 = [a[0] + dx * t, a[1] + dz * t];
+  return { q, d: dist(p, q) };
+}
+
+type Graph = {
+  nodes: Node[];
+  adj: Map<string, { to: string; w: number }[]>;
+  segs: { a: Vec2; b: Vec2; foot: boolean }[];
+  idOf: Map<string, string>;
+};
+
+let graphCache: Graph | null = null;
+
+function buildGraph(): Graph {
   if (graphCache) return graphCache;
   const nodes: Node[] = [];
   const adj = new Map<string, { to: string; w: number }[]>();
-  const key = (x: number, z: number) => `${x.toFixed(1)},${z.toFixed(1)}`;
+  const segs: { a: Vec2; b: Vec2; foot: boolean }[] = [];
   const idOf = new Map<string, string>();
+  const keyOf = (p: Vec2) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
 
   const ensure = (p: Vec2) => {
-    const k = key(p[0], p[1]);
+    const k = keyOf(p);
     let id = idOf.get(k);
     if (!id) {
       id = `n${nodes.length}`;
       idOf.set(k, id);
-      nodes.push({ id, pos: p });
+      nodes.push({ id, pos: [p[0], p[1]] });
       adj.set(id, []);
     }
     return id;
   };
 
-  const link = (a: string, b: string) => {
+  const link = (a: string, b: string, weightScale = 1) => {
+    if (a === b) return;
     const pa = nodes.find((n) => n.id === a)!.pos;
     const pb = nodes.find((n) => n.id === b)!.pos;
-    const w = dist(pa, pb);
-    if (w < 0.2) return;
-    adj.get(a)!.push({ to: b, w });
-    adj.get(b)!.push({ to: a, w });
+    const w = dist(pa, pb) * weightScale;
+    if (w < 0.15) return;
+    const la = adj.get(a)!;
+    const lb = adj.get(b)!;
+    if (!la.some((e) => e.to === b)) la.push({ to: b, w });
+    if (!lb.some((e) => e.to === a)) lb.push({ to: a, w });
   };
 
-  for (const road of roadsJson as RoadSegment[]) {
+  const endpoints: string[] = [];
+
+  for (const road of roadsJson as (RoadSegment & { zone?: string })[]) {
     const pts = road.points as Vec2[];
+    if (pts.length < 2) continue;
+    const foot = road.highway === "footway" || road.highway === "path" || road.zone === "campus";
+    const cost = foot ? 0.8 : 1.2;
+    endpoints.push(ensure(pts[0]), ensure(pts[pts.length - 1]));
     for (let i = 0; i < pts.length - 1; i++) {
-      const a = ensure(pts[i]);
-      const b = ensure(pts[i + 1]);
-      link(a, b);
+      const a = pts[i];
+      const b = pts[i + 1];
+      const len = dist(a, b);
+      const steps = Math.max(1, Math.ceil(len / 7));
+      let prevId = ensure(a);
+      for (let s = 1; s <= steps; s++) {
+        const q = lerp(a, b, s / steps);
+        const id = ensure(q);
+        link(prevId, id, cost);
+        segs.push({
+          a: nodes.find((n) => n.id === prevId)!.pos,
+          b: nodes.find((n) => n.id === id)!.pos,
+          foot,
+        });
+        prevId = id;
+      }
     }
   }
 
-  // connect nearby campus entrances to nearest road node
+  // join nearby road endpoints (junction stitching) without O(n²) on all nodes
+  for (let i = 0; i < endpoints.length; i++) {
+    for (let j = i + 1; j < endpoints.length; j++) {
+      const a = nodes.find((n) => n.id === endpoints[i])!;
+      const b = nodes.find((n) => n.id === endpoints[j])!;
+      const d = dist(a.pos, b.pos);
+      if (d > 0.5 && d < 12) link(a.id, b.id, 1);
+    }
+  }
+
   for (const b of buildings) {
     if ((b.priority ?? 0) < 40 && !b.hasInterior) continue;
-    const e = b.entrance;
-    const eid = ensure([e[0], e[1]]);
+    const e: Vec2 = [b.entrance[0], b.entrance[1]];
+    const eid = ensure(e);
     let best: string | null = null;
-    let bestD = 40;
+    let bestD = 60;
     for (const n of nodes) {
       if (n.id === eid) continue;
       const d = dist(n.pos, e);
@@ -62,85 +114,136 @@ function buildGraph() {
         best = n.id;
       }
     }
-    if (best) link(eid, best);
+    if (best) link(eid, best, 0.85);
   }
 
-  graphCache = { nodes, adj };
+  graphCache = { nodes, adj, segs, idOf };
   return graphCache;
 }
 
-function nearestNodeId(pos: Vec2) {
-  const { nodes } = buildGraph();
-  let best = nodes[0]?.id;
-  let bestD = Infinity;
-  for (const n of nodes) {
-    const d = dist(n.pos, pos);
-    if (d < bestD) {
-      bestD = d;
-      best = n.id;
-    }
-  }
-  return best;
+function ensureNode(g: Graph, p: Vec2): string {
+  const k = `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  let id = g.idOf.get(k);
+  if (id) return id;
+  id = `n${g.nodes.length}`;
+  g.idOf.set(k, id);
+  g.nodes.push({ id, pos: [p[0], p[1]] });
+  g.adj.set(id, []);
+  return id;
 }
 
-/** Outdoor walk path in campus local meters [x,z]. */
-export function findOutdoorPath(from: Vec2, to: Vec2): Vec2[] {
-  const { nodes, adj } = buildGraph();
-  if (!nodes.length) return [from, to];
+function snapToRoad(pos: Vec2): { id: string; q: Vec2 } {
+  const g = buildGraph();
+  let bestQ: Vec2 = pos;
+  let bestD = Infinity;
+  for (const s of g.segs) {
+    const { q, d } = closestOnSeg(pos, s.a, s.b);
+    const score = d * (s.foot ? 0.9 : 1.05);
+    if (score < bestD) {
+      bestD = score;
+      bestQ = q;
+    }
+  }
 
-  const start = nearestNodeId(from);
-  const goal = nearestNodeId(to);
-  if (!start || !goal) return [from, to];
+  let nearId: string | null = null;
+  let nearD = Infinity;
+  for (const n of g.nodes) {
+    const d = dist(n.pos, bestQ);
+    if (d < nearD) {
+      nearD = d;
+      nearId = n.id;
+    }
+  }
+  if (nearId && nearD < 2.5) return { id: nearId, q: g.nodes.find((n) => n.id === nearId)!.pos };
 
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const remaining = new Set(nodes.map((n) => n.id));
-  const distMap = new Map<string, number>();
-  const prev = new Map<string, string | null>();
-  remaining.forEach((id) => distMap.set(id, Infinity));
-  distMap.set(start, 0);
-  prev.set(start, null);
+  const id = ensureNode(g, bestQ);
+  if (nearId) {
+    const w = Math.max(0.4, nearD);
+    if (!g.adj.get(id)!.some((e) => e.to === nearId)) g.adj.get(id)!.push({ to: nearId, w });
+    if (!g.adj.get(nearId)!.some((e) => e.to === id)) g.adj.get(nearId)!.push({ to: id, w });
+  }
+  return { id, q: bestQ };
+}
 
-  while (remaining.size) {
+function aStar(start: string, goal: string): string[] {
+  const g = buildGraph();
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  if (!byId.has(start) || !byId.has(goal)) return [];
+
+  const open = new Set<string>([start]);
+  const came = new Map<string, string | null>([[start, null]]);
+  const gScore = new Map<string, number>([[start, 0]]);
+  const fScore = new Map<string, number>([
+    [start, dist(byId.get(start)!.pos, byId.get(goal)!.pos)],
+  ]);
+
+  while (open.size) {
     let u: string | null = null;
-    let best = Infinity;
-    remaining.forEach((id) => {
-      const d = distMap.get(id) ?? Infinity;
-      if (d < best) {
-        best = d;
+    let bestF = Infinity;
+    open.forEach((id) => {
+      const f = fScore.get(id) ?? Infinity;
+      if (f < bestF) {
+        bestF = f;
         u = id;
       }
     });
-    if (u === null || best === Infinity) break;
-    remaining.delete(u);
+    if (u === null) break;
     if (u === goal) break;
-    for (const { to, w } of adj.get(u) || []) {
-      if (!remaining.has(to)) continue;
-      const alt = best + w;
-      if (alt < (distMap.get(to) ?? Infinity)) {
-        distMap.set(to, alt);
-        prev.set(to, u);
+    open.delete(u);
+    const gu = gScore.get(u) ?? Infinity;
+    for (const { to, w } of g.adj.get(u) || []) {
+      const alt = gu + w;
+      if (alt < (gScore.get(to) ?? Infinity)) {
+        came.set(to, u);
+        gScore.set(to, alt);
+        const toPos = byId.get(to)?.pos;
+        const goalPos = byId.get(goal)!.pos;
+        fScore.set(to, alt + (toPos ? dist(toPos, goalPos) : 0));
+        open.add(to);
       }
     }
   }
 
-  if (!prev.has(goal) && goal !== start) return [from, to];
+  if (!came.has(goal)) return [];
   const chain: string[] = [];
   let cur: string | null = goal;
   while (cur) {
     chain.push(cur);
-    cur = prev.get(cur) ?? null;
+    cur = came.get(cur) ?? null;
   }
   chain.reverse();
-  const path = chain.map((id) => byId.get(id)!.pos);
-  // snap ends to exact from/to
-  if (path.length) {
-    path[0] = from;
-    path[path.length - 1] = to;
+  return chain;
+}
+
+/** Outdoor walk path snapped onto roads/footways (Google Maps style). */
+export function findOutdoorPath(from: Vec2, to: Vec2): Vec2[] {
+  const g = buildGraph();
+  if (!g.nodes.length) return [from, to];
+
+  const start = snapToRoad(from);
+  const goal = snapToRoad(to);
+  const chain = aStar(start.id, goal.id);
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+
+  if (chain.length < 2) {
+    return [from, start.q, goal.q, to].filter((p, i, arr) => i === 0 || dist(arr[i - 1], p) > 0.5);
   }
+
+  const mid = chain.map((id) => byId.get(id)!.pos);
+  const path: Vec2[] = [from];
+  for (const p of mid) {
+    if (dist(path[path.length - 1], p) > 0.9) path.push(p);
+  }
+  if (dist(path[path.length - 1], to) > 0.9) path.push(to);
+  else path[path.length - 1] = to;
   return path.length >= 2 ? path : [from, to];
 }
 
 export function buildingEntrance(buildingId: string): Vec2 | null {
   const b = buildings.find((x) => x.id === buildingId);
   return b ? [b.entrance[0], b.entrance[1]] : null;
+}
+
+export function resetOutdoorNavCache() {
+  graphCache = null;
 }

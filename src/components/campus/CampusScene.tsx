@@ -86,36 +86,67 @@ function UserMarker() {
 
 function OutdoorPathLine() {
   const outdoorPath = useCampusStore((s) => s.outdoorPath);
-  const geom = useMemo(() => {
-    if (!outdoorPath || outdoorPath.length < 2) return null;
+  const { line, glow, arrows } = useMemo(() => {
+    if (!outdoorPath || outdoorPath.length < 2) {
+      return { line: null as THREE.BufferGeometry | null, glow: null as THREE.BufferGeometry | null, arrows: [] as { x: number; z: number; rot: number }[] };
+    }
     try {
-      const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.55, z));
-      const curve = new THREE.CatmullRomCurve3(pts);
-      return new THREE.TubeGeometry(curve, Math.max(24, pts.length * 6), 0.7, 8, false);
+      // slight smoothing but keep tension high so it stays on the road
+      const pts = outdoorPath.map(([x, z]) => new THREE.Vector3(x, 0.28, z));
+      const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.15);
+      const segs = Math.max(48, pts.length * 10);
+      const line = new THREE.TubeGeometry(curve, segs, 0.95, 10, false);
+      const glow = new THREE.TubeGeometry(curve, segs, 1.55, 8, false);
+      const arrows: { x: number; z: number; rot: number }[] = [];
+      const n = Math.min(18, Math.max(4, Math.floor(outdoorPath.length * 1.2)));
+      for (let i = 1; i < n; i++) {
+        const t = i / n;
+        const p = curve.getPointAt(t);
+        const tan = curve.getTangentAt(t);
+        arrows.push({ x: p.x, z: p.z, rot: Math.atan2(tan.x, tan.z) });
+      }
+      return { line, glow, arrows };
     } catch {
-      return null;
+      return { line: null, glow: null, arrows: [] };
     }
   }, [outdoorPath]);
   const end = outdoorPath?.length ? outdoorPath[outdoorPath.length - 1] : null;
-  if (!geom || !end) return null;
+  const start = outdoorPath?.length ? outdoorPath[0] : null;
+  if (!line || !end) return null;
   return (
     <group>
-      <mesh geometry={geom}>
-        <meshStandardMaterial color="#2f7dff" emissive="#1a4fb8" emissiveIntensity={0.95} roughness={0.3} />
+      {glow && (
+        <mesh geometry={glow}>
+          <meshBasicMaterial color="#7eb6ff" transparent opacity={0.28} depthWrite={false} />
+        </mesh>
+      )}
+      <mesh geometry={line}>
+        <meshStandardMaterial color="#1a73e8" emissive="#1a73e8" emissiveIntensity={0.7} roughness={0.35} />
       </mesh>
-      {/* destination pin */}
+      {arrows.map((a, i) => (
+        <mesh key={i} position={[a.x, 0.42, a.z]} rotation={[-Math.PI / 2, 0, a.rot]}>
+          <coneGeometry args={[0.45, 1.1, 3]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      ))}
+      {start && (
+        <mesh position={[start[0], 0.12, start[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.4, 20]} />
+          <meshBasicMaterial color="#1a73e8" transparent opacity={0.35} depthWrite={false} />
+        </mesh>
+      )}
       <group position={[end[0], 0, end[1]]}>
-        <mesh position={[0, 2.4, 0]}>
-          <sphereGeometry args={[0.55, 14, 12]} />
-          <meshStandardMaterial color="#e53935" emissive="#b71c1c" emissiveIntensity={0.45} />
+        <mesh position={[0, 2.55, 0]}>
+          <sphereGeometry args={[0.58, 14, 12]} />
+          <meshStandardMaterial color="#ea4335" emissive="#c5221f" emissiveIntensity={0.5} />
         </mesh>
-        <mesh position={[0, 1.35, 0]}>
-          <coneGeometry args={[0.35, 1.2, 10]} />
-          <meshStandardMaterial color="#e53935" roughness={0.45} />
+        <mesh position={[0, 1.4, 0]}>
+          <coneGeometry args={[0.38, 1.25, 10]} />
+          <meshStandardMaterial color="#ea4335" roughness={0.4} />
         </mesh>
-        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[1.2, 18]} />
-          <meshBasicMaterial color="#e53935" transparent opacity={0.25} depthWrite={false} />
+        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.35, 20]} />
+          <meshBasicMaterial color="#ea4335" transparent opacity={0.28} depthWrite={false} />
         </mesh>
       </group>
     </group>

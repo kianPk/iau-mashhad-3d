@@ -126,29 +126,46 @@ export function InfoPanel() {
           )}
           {interior && (
             <ul className="room-list">
-              {interior.rooms
-                .filter(
-                  (r) =>
-                    r.floor === interiorFloor &&
-                    (r.kind === "classroom" || r.kind === "lab" || r.kind === "hall" || r.kind === "office"),
-                )
-                .sort((a, b) => a.code.localeCompare(b.code, "en"))
-                .map((r) => (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      className={r.id === targetRoomId ? "is-on" : ""}
-                      onClick={() => {
-                        const start = nearestEntrance(interior, interiorFloor);
-                        const door = doorNodeForRoom(interior, r.id);
-                        if (start && door) setTargetRoom(r.id, findPath(interior, interiorFloor, start.id, door.id));
-                        else setTargetRoom(r.id, []);
-                      }}
-                    >
-                      <span className="room-code">{r.code}</span> {r.nameFa}
-                    </button>
-                  </li>
-                ))}
+              {(["A", "B", "C", "D", "E", ""] as const).flatMap((wing) => {
+                const rooms = interior.rooms
+                  .filter(
+                    (r) =>
+                      r.floor === interiorFloor &&
+                      (r.kind === "classroom" || r.kind === "lab" || r.kind === "hall") &&
+                      (wing ? r.code.startsWith(wing) : !/^[A-E]/.test(r.code)),
+                  )
+                  .sort((a, b) => a.code.localeCompare(b.code, "en"));
+                if (!rooms.length) return [];
+                return [
+                  ...(wing
+                    ? [
+                        <li key={`wing-${wing}`} className="room-wing">
+                          یال {wing}
+                        </li>,
+                      ]
+                    : [
+                        <li key="wing-other" className="room-wing">
+                          سایر
+                        </li>,
+                      ]),
+                  ...rooms.map((r) => (
+                    <li key={r.id}>
+                      <button
+                        type="button"
+                        className={r.id === targetRoomId ? "is-on" : ""}
+                        onClick={() => {
+                          const start = nearestEntrance(interior, interiorFloor);
+                          const door = doorNodeForRoom(interior, r.id);
+                          if (start && door) setTargetRoom(r.id, findPath(interior, interiorFloor, start.id, door.id));
+                          else setTargetRoom(r.id, []);
+                        }}
+                      >
+                        <span className="room-code">{r.code}</span> {r.nameFa}
+                      </button>
+                    </li>
+                  )),
+                ];
+              })}
             </ul>
           )}
         </div>

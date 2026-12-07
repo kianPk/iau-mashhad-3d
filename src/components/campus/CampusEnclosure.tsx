@@ -206,11 +206,7 @@ export function CampusEnclosure() {
         </mesh>
       </group>
 
-      {/* ring boulevard — connects continuously at corners */}
-      <mesh position={[b.cx, -0.12, b.maxZ + 12]} receiveShadow>
-        <boxGeometry args={[b.w + 56, 0.2, 18]} />
-        <meshStandardMaterial color="#3a3f46" roughness={0.94} />
-      </mesh>
+      {/* ring streets around campus — NOT between main parking and the south gate */}
       <mesh position={[b.cx, -0.12, b.minZ - 12]} receiveShadow>
         <boxGeometry args={[b.w + 56, 0.2, 16]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
@@ -219,28 +215,25 @@ export function CampusEnclosure() {
         <boxGeometry args={[16, 0.2, b.d + 52]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      <mesh position={[b.minX - 12, -0.12, b.cz]} receiveShadow>
-        <boxGeometry args={[16, 0.2, b.d + 52]} />
+      <mesh position={[b.minX - 12, -0.12, b.cz - 20]} receiveShadow>
+        <boxGeometry args={[16, 0.2, b.d + 20]} />
         <meshStandardMaterial color="#3a3f46" roughness={0.94} />
       </mesh>
-      {/* rounded corner pads on the ring */}
+      {/* continuous asphalt from south gate into main parking (no road strip in between) */}
+      <mesh position={[b.cx, 0.04, b.maxZ + 22]} receiveShadow>
+        <boxGeometry args={[36, 0.14, 44]} />
+        <meshStandardMaterial color="#3a3d42" roughness={0.93} />
+      </mesh>
       {(
         [
-          [b.minX - 12, b.maxZ + 12],
-          [b.maxX + 12, b.maxZ + 12],
           [b.minX - 12, b.minZ - 12],
           [b.maxX + 12, b.minZ - 12],
+          [b.maxX + 12, b.maxZ + 8],
         ] as const
       ).map(([x, z], i) => (
         <mesh key={`corner-${i}`} position={[x, -0.1, z]} receiveShadow>
           <cylinderGeometry args={[14, 14, 0.18, 24]} />
           <meshStandardMaterial color="#3a3f46" roughness={0.94} />
-        </mesh>
-      ))}
-      {Array.from({ length: 14 }).map((_, i) => (
-        <mesh key={`dash-${i}`} position={[b.minX + 20 + i * ((b.w - 40) / 13), 0.02, b.maxZ + 12]}>
-          <boxGeometry args={[3.2, 0.04, 0.35]} />
-          <meshStandardMaterial color="#d8d2c0" roughness={0.7} />
         </mesh>
       ))}
 

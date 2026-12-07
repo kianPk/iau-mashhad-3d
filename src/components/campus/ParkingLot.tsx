@@ -97,36 +97,37 @@ type LotSpec = {
 };
 
 /**
- * - yousefi-main: south of Law
- * - west-campus: one continuous lot west of سلف → architecture (اساتید + سلف connected)
+ * - main-gate: south of main entrance — asphalt abuts campus (no street between)
+ * - cafeteria-west: west of سلف only (NOT behind Faculty of Law)
  */
 const LOTS: LotSpec[] = [
   {
-    id: "yousefi-main",
-    cx: -175,
-    cz: 318,
-    w: 175,
-    d: 100,
-    rows: 8,
-    cols: 28,
-    fill: 0.82,
+    id: "main-gate",
+    // glued to south campus wall / gate (campus maxZ≈224)
+    cx: 65,
+    cz: 272,
+    w: 150,
+    d: 92,
+    rows: 9,
+    cols: 26,
+    fill: 0.84,
     seed: 91,
     angle: Math.PI / 5,
-    gateClear: { row0: 0, row1: 1, col0: 12 },
+    gateClear: { row0: 0, row1: 1, col0: 11 },
   },
   {
-    id: "west-campus",
-    // continuous asphalt: cafeteria-west through architecture west strip
-    cx: -158,
-    cz: 95,
-    w: 92,
-    d: 210,
-    rows: 14,
-    cols: 16,
+    id: "cafeteria-west",
+    // only beside سلف — stops well north of Law (law minZ≈236)
+    cx: -148,
+    cz: 35,
+    w: 78,
+    d: 85,
+    rows: 8,
+    cols: 14,
     fill: 0.86,
     seed: 63,
     angle: Math.PI / 4.2,
-    gateClear: { row0: 1, row1: 3, col0: 12 },
+    gateClear: { row0: 2, row1: 4, col0: 11 },
   },
 ];
 
@@ -268,9 +269,10 @@ function LotMesh({ lot, low }: { lot: LotSpec; low: boolean }) {
 }
 
 function ParkingCampusGate() {
-  const main = LOTS[0];
+  // mouth of main lot into the south campus gate (direct asphalt, no street strip)
+  const main = LOTS.find((l) => l.id === "main-gate")!;
   const gx = main.cx;
-  const gz = main.cz - main.d / 2 - 1;
+  const gz = main.cz - main.d / 2 - 0.5;
   return (
     <group position={[gx, 0, gz]}>
       <mesh position={[-11, 1.5, 0]} castShadow>
@@ -334,7 +336,7 @@ export function ParkingLot() {
     };
     const list: { lot: LotSpec; speed: number; offset: number; color: string; scale: number }[] = [];
     for (const lot of lots) {
-      const n = low ? 2 : lot.id === "west-campus" ? 6 : 5;
+      const n = low ? 2 : lot.id === "main-gate" ? 5 : 3;
       for (let i = 0; i < n; i++) {
         list.push({
           lot,

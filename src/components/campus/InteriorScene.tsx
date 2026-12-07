@@ -444,38 +444,58 @@ function RoomMesh({
   low: boolean;
 }) {
   const { x, z, w, d } = room.rect;
-  const wallH = 1.4;
-  const postH = 3.15;
+  const wallH = 2.35;
+  const postH = 3.35;
   const tile = useMemo(() => (low ? null : getTileTex()), [low]);
   const wall = useMemo(() => (low ? null : getWallTex()), [low]);
+  const wing = room.code.match(/^([A-E])/)?.[1] || "";
+  const wingTint: Record<string, string> = {
+    A: "#dce8f8",
+    B: "#d8f0e4",
+    C: "#f5e6d8",
+    D: "#efe0f0",
+    E: "#e8f0d8",
+  };
 
   const floorColor = active
     ? "#f2d78a"
     : room.kind === "lab"
-      ? "#d5ebe0"
-      : room.kind === "office"
-        ? "#ebe2d4"
-        : room.kind === "hall" || room.kind === "entrance"
-          ? "#ddd5c8"
-          : room.kind === "stairs"
-            ? "#cfc6ba"
-            : room.kind === "service"
-              ? "#d8e0e8"
-              : "#e4ecf4";
+      ? "#c8e8da"
+      : room.kind === "classroom"
+        ? wingTint[wing] || "#e4ecf4"
+        : room.kind === "office"
+          ? "#ebe2d4"
+          : room.kind === "hall" || room.kind === "entrance"
+            ? "#ddd5c8"
+            : room.kind === "stairs"
+              ? "#cfc6ba"
+              : room.kind === "service"
+                ? "#d8e0e8"
+                : "#e4ecf4";
   const wallColor =
     room.kind === "classroom" || room.kind === "lab"
-      ? "#f2ebe2"
+      ? "#f7f1e8"
       : room.kind === "office"
         ? "#f4ede6"
         : "#f7f3ec";
   const accent =
-    room.kind === "classroom" || room.kind === "lab"
+    wing === "A"
       ? "#2f7dff"
-      : room.kind === "office"
-        ? "#8b6b3d"
-        : room.kind === "hall"
-          ? "#c45c48"
-          : "#5a6a58";
+      : wing === "B"
+        ? "#2f8a5a"
+        : wing === "C"
+          ? "#c47a3a"
+          : wing === "D"
+            ? "#8a4c9c"
+            : wing === "E"
+              ? "#6a8a2f"
+              : room.kind === "classroom" || room.kind === "lab"
+                ? "#2f7dff"
+                : room.kind === "office"
+                  ? "#8b6b3d"
+                  : room.kind === "hall"
+                    ? "#c45c48"
+                    : "#5a6a58";
   const doorW = 1.25;
   const side = doorSide(room);
   const doorX = room.door ? room.door[0] : x + w / 2;
@@ -605,21 +625,28 @@ function RoomMesh({
           </mesh>
         ))}
 
-      {/* Html overlays are expensive — only active room (or none on low unless active) */}
-      {(!low || active) && room.kind !== "stairs" && room.kind !== "service" && (
-        <Html
-          position={[x + w / 2, 2.15, z + d / 2]}
-          center
-          distanceFactor={active ? 14 : 26}
-          style={{ pointerEvents: "none" }}
-          zIndexRange={[30, 10]}
-        >
-          <div className={`campus-room-label ${active ? "is-on" : ""}`}>
-            {room.code}
-            {active && <span>{room.nameFa}</span>}
-          </div>
-        </Html>
-      )}
+      {/* Always show classroom/lab codes so the floor plan stays readable */}
+      {(room.kind === "classroom" || room.kind === "lab" || room.kind === "hall" || active) &&
+        room.kind !== "stairs" &&
+        room.kind !== "service" && (
+          <Html
+            position={[x + w / 2, 2.55, z + d / 2]}
+            center
+            distanceFactor={active ? 12 : low ? 22 : 18}
+            style={{ pointerEvents: "none" }}
+            zIndexRange={[30, 10]}
+          >
+            <div
+              className={`campus-room-label ${active ? "is-on" : ""} ${room.kind === "classroom" || room.kind === "lab" ? "is-class" : ""}`}
+              style={{ borderColor: accent }}
+            >
+              <strong>{room.code}</strong>
+              {(active || (!low && (room.kind === "classroom" || room.kind === "lab"))) && (
+                <span>{room.nameFa}</span>
+              )}
+            </div>
+          </Html>
+        )}
 
       {room.kind !== "stairs" && room.kind !== "service" && <RoomFurniture room={room} low={low} />}
     </group>
