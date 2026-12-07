@@ -15,12 +15,17 @@ export function InfoPanel() {
   const setFloor = useCampusStore((s) => s.setFloor);
   const setTargetRoom = useCampusStore((s) => s.setTargetRoom);
   const setPanelOpen = useCampusStore((s) => s.setPanelOpen);
+  const navGoal = useCampusStore((s) => s.navGoal);
+  const navNearDoor = useCampusStore((s) => s.navNearDoor);
 
   if (!panelOpen || !selectedBuildingId) return null;
   const building = getBuilding(selectedBuildingId);
   if (!building) return null;
   const interior = getInterior(selectedBuildingId);
-  const target = allRooms.find((r) => r.id === targetRoomId);
+  const pendingRoomId =
+    targetRoomId || (navGoal?.kind === "room" && navGoal.buildingId === selectedBuildingId ? navGoal.roomId : null);
+  const target = allRooms.find((r) => r.id === pendingRoomId);
+  const outdoorGuiding = mode === "exterior" && !!navGoal;
 
   return (
     <aside className="info-panel" aria-live="polite">
@@ -48,13 +53,22 @@ export function InfoPanel() {
         )}
       </dl>
 
-      {mode === "exterior" && building.hasInterior && (
+      {outdoorGuiding && target && (
+        <p className="info-note route-hint">
+          مقصد: {target.code} — اول مسیر آبی تا در ساختمان را بروید
+          {navNearDoor ? "؛ الان نزدیک در هستید." : "."}
+        </p>
+      )}
+
+      {mode === "exterior" && building.hasInterior && (!outdoorGuiding || navNearDoor) && (
         <button
           type="button"
           className="primary-btn"
           onClick={() => {
             try {
-              const room = targetRoomId ? allRooms.find((r) => r.id === targetRoomId) : null;
+              const room =
+                (pendingRoomId ? allRooms.find((r) => r.id === pendingRoomId) : null) ||
+                (navGoal?.kind === "room" ? allRooms.find((r) => r.id === navGoal.roomId) : null);
               enterBuilding(building.id, room?.id ?? null, room?.floor ?? 0);
               if (room && interior) {
                 const door = doorNodeForRoom(interior, room.id);
@@ -72,12 +86,12 @@ export function InfoPanel() {
             }
           }}
         >
-          {target ? `ورود و مسیر تا ${target.code}` : "ورود به داخل ساختمان"}
+          {target ? `ورود و مسیر داخل تا ${target.code}` : "ورود به داخل ساختمان"}
         </button>
       )}
-      {mode === "exterior" && target && (
+      {mode === "exterior" && outdoorGuiding && !navNearDoor && (
         <p className="info-note route-hint">
-          مسیر آبی تا ورودی ساختمان را دنبال کنید، بعد وارد شوید تا مسیر داخل تا کلاس رسم شود.
+          هنوز بیرون هستید — دوربین روی خودتان می‌ماند تا به در برسید.
         </p>
       )}
       {mode === "exterior" && !building.hasInterior && (

@@ -948,15 +948,21 @@ function InteriorBuilding() {
       const room = interior.rooms.find((r) => r.id === targetRoomId);
       if (room) {
         if (room.floor !== floor) setFloor(room.floor);
-        const fy = room.floor * FLOOR_H + SLAB_T;
-        focusWorld([room.rect.x + room.rect.w / 2, fy + 2, room.rect.z + room.rect.d / 2]);
-        if (pathPoints.length === 0 && room.floor === floor) {
-          const door = doorNodeForRoom(interior, targetRoomId);
-          const start = nearestEntrance(interior, floor);
-          if (door && start && door.floor === floor) {
-            const path = findPath(interior, floor, start.id, door.id);
-            if (path.length >= 2) setTargetRoom(targetRoomId, path);
-          }
+        // Focus the path start (entrance/stairs) — never jump camera into the classroom
+        const door = doorNodeForRoom(interior, targetRoomId);
+        const start =
+          room.floor === 0
+            ? nearestEntrance(interior, 0)
+            : interior.nodes.find((n) => n.floor === room.floor && n.kind === "stairs") ||
+              nearestEntrance(interior, room.floor);
+        if (start) {
+          focusWorld([start.position[0], room.floor * FLOOR_H + SLAB_T + 2, start.position[1]]);
+        } else {
+          focusWorld([interior.size.w / 2, y, interior.size.d * 0.4]);
+        }
+        if (pathPoints.length === 0 && room.floor === floor && door && start && door.floor === floor) {
+          const path = findPath(interior, floor, start.id, door.id);
+          if (path.length >= 2) setTargetRoom(targetRoomId, path);
         }
       } else {
         focusWorld([interior.size.w / 2, y, interior.size.d * 0.48]);

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { llToLocal } from "@/lib/geo";
 import { searchCampus, type SearchHit } from "@/lib/search";
-import { getBuilding } from "@/lib/campusData";
+import { getBuilding, getInterior } from "@/lib/campusData";
+import { doorNodeForRoom, findPath, nearestEntrance } from "@/lib/campusGraph";
 import { buildingEntrance, findOutdoorPath } from "@/lib/outdoorNav";
 import { useCampusStore } from "@/store/campusStore";
 
@@ -18,6 +19,9 @@ export function LocateControl() {
   const selectBuilding = useCampusStore((s) => s.selectBuilding);
   const setTargetRoom = useCampusStore((s) => s.setTargetRoom);
   const navGoal = useCampusStore((s) => s.navGoal);
+  const navNearDoor = useCampusStore((s) => s.navNearDoor);
+  const enterBuilding = useCampusStore((s) => s.enterBuilding);
+  const setPanelOpen = useCampusStore((s) => s.setPanelOpen);
 
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -91,7 +95,8 @@ export function LocateControl() {
       const ent =
         buildingEntrance(hit.item.id) ||
         ([hit.item.entrance[0], hit.item.entrance[1]] as [number, number]);
-      selectBuilding(hit.item.id);
+      // Highlight destination but keep camera on user — no interior jump
+      selectBuilding(hit.item.id, { openPanel: false });
       setTargetRoom(null, []);
       setNavGoal({
         kind: "building",
@@ -118,7 +123,7 @@ export function LocateControl() {
       return;
     }
 
-    // Room: outdoor path ONLY to building entrance — never to interior room coords
+    // Room: outdoor path ONLY to building entrance — never enter classroom yet
     const room = hit.item;
     const ent = buildingEntrance(room.buildingId);
     if (!ent) {
@@ -126,8 +131,9 @@ export function LocateControl() {
       window.setTimeout(() => setToast(null), 2200);
       return;
     }
-    selectBuilding(room.buildingId);
-    setTargetRoom(room.id, []);
+    selectBuilding(room.buildingId, { openPanel: false });
+    // Do NOT setTargetRoom here — that opened the panel / interior jump path
+    setTargetRoom(null, []);
     setNavGoal({
       kind: "room",
       buildingId: room.buildingId,
@@ -137,20 +143,60 @@ export function LocateControl() {
       floor: room.floor,
     });
     setOutdoorPath(findOutdoorPath(from, ent));
+    // Re-assert camera on user after any store side-effects
+    focusWorld([from[0], 3.2, from[1]]);
     closeRouteSheet();
     const bName = getBuilding(room.buildingId)?.nameFa || "";
-    setToast(`تا در ${bName} بروید؛ بعد مسیر داخل کلاس می‌آید`);
-    window.setTimeout(() => setToast(null), 3200);
+    setToast(`تا در ${bName} بروید؛ نزدیک در دکمه ورود می‌آید`);
+    window.setTimeout(() => setToast(null), 3600);
   };
 
   return (
     <>
       <div className="locate-fab-wrap">
         {(toast || locateError) && <div className="locate-toast">{toast || locateError}</div>}
-        {navGoal && (
+        {navGoal && !navNearDoor && (
           <div className="locate-toast">در حال هدایت به {navGoal.name}</div>
         )}
-        {userLocal && !routeOpen && (
+        {navGoal && navNearDoor && (
+          <button
+            type="button"
+            className="route-fab"
+            onClick={() => {
+              const goal = useCampusStore.getState().navGoal;
+              if (!goal) return;
+              if (goal.kind === "room") {
+                const interior = getInterior(goal.buildingId);
+                enterBuilding(goal.buildingId, goal.roomId, goal.floor);
+                if (interior) {
+                  const door = doorNodeForRoom(interior, goal.roomId);
+                  const start =
+                    goal.floor === 0
+                      ? nearestEntrance(interior, 0)
+                      : interior.nodes.find((n) => n.floor === goal.floor && n.kind === "stairs") ||
+                        nearestEntrance(interior, goal.floor);
+                  if (door && start) {
+                    setTargetRoom(goal.roomId, findPath(interior, goal.floor, start.id, door.id));
+                  }
+                }
+                setPanelOpen(true);
+                return;
+              }
+              if (goal.kind === "building") {
+                const b = getBuilding(goal.buildingId);
+                if (b?.hasInterior) enterBuilding(goal.buildingId);
+                else {
+                  selectBuilding(goal.buildingId);
+                  setNavGoal(null);
+                  setOutdoorPath([]);
+                }
+              }
+            }}
+          >
+            رسیدید — ورود
+          </button>
+        )}
+        {userLocal && !routeOpen && !navNearDoor && (
           <button type="button" className="route-fab" onClick={openRouteSheet} aria-label="کجا می‌روید؟">
             کجا می‌روید؟
           </button>

@@ -24,7 +24,7 @@ export function SearchBar() {
 
   const applyHit = (hit: SearchHit) => {
     if (hit.type === "building") {
-      selectBuilding(hit.item.id);
+      selectBuilding(hit.item.id, { openPanel: !userLocal });
       const ent = buildingEntrance(hit.item.id);
       if (userLocal && ent) {
         setNavGoal({
@@ -67,10 +67,10 @@ export function SearchBar() {
     const door = doorNodeForRoom(interior, room.id);
     const ent = buildingEntrance(room.buildingId);
 
-    // Exterior: only guide to the door — never jump into the classroom
+    // Exterior: only guide to the door — never enter / jump into the classroom
     if (mode === "exterior") {
-      selectBuilding(room.buildingId);
-      setTargetRoom(room.id, []);
+      selectBuilding(room.buildingId, { openPanel: false });
+      setTargetRoom(null, []);
       if (userLocal && ent) {
         setNavGoal({
           kind: "room",
