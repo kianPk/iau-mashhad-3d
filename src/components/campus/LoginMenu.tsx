@@ -99,8 +99,10 @@ export function LoginMenu() {
     const next = loginStudent(nid, sid);
     setAccount(next);
     setError(null);
-    setTab("schedule");
+    setTab("info");
     notifyStudentChanged();
+    // Close the login window after successful login — next-class toast shows instead
+    close();
   };
 
   const fillDemo = () => {

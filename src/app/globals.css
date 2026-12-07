@@ -608,7 +608,7 @@ input {
   top: calc(64px + env(safe-area-inset-top, 0px));
   inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
   width: min(320px, calc(100vw - 24px));
-  z-index: 90;
+  z-index: 120;
   opacity: 0;
   transform: translateY(-18px) scale(0.92);
   filter: blur(6px);
@@ -640,21 +640,21 @@ input {
 .login-sheet-glass {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   padding: 18px 16px 16px;
   border-radius: 24px;
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.52), rgba(245, 250, 255, 0.22) 48%, rgba(255, 255, 255, 0.34));
-  backdrop-filter: blur(28px) saturate(1.45);
-  -webkit-backdrop-filter: blur(28px) saturate(1.45);
-  border: 1px solid rgba(255, 255, 255, 0.62);
+  /* Fully opaque panel — nothing behind (map/toast/search) shows through */
+  background: #f4f6f9;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(21, 32, 40, 0.1);
   box-shadow:
-    0 24px 60px rgba(18, 28, 40, 0.22),
-    0 2px 0 rgba(255, 255, 255, 0.55) inset,
-    0 -1px 0 rgba(21, 32, 40, 0.06) inset;
+    0 28px 64px rgba(18, 28, 40, 0.32),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
 }
 
 .login-sheet.is-in .login-sheet-glass {
-  animation: login-float 5.5s ease-in-out 0.45s infinite;
+  animation: none;
 }
 
 @keyframes login-float {
@@ -669,13 +669,19 @@ input {
 
 .login-sheet-orb {
   position: absolute;
-  width: 160px;
-  height: 160px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
-  top: -70px;
-  inset-inline-start: -40px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 68%);
+  top: -60px;
+  inset-inline-start: -36px;
+  background: radial-gradient(circle, rgba(47, 107, 82, 0.1), transparent 70%);
   pointer-events: none;
+  z-index: 0;
+}
+
+.login-sheet-glass > *:not(.login-sheet-orb) {
+  position: relative;
+  z-index: 1;
 }
 
 .login-sheet-head {
@@ -720,8 +726,8 @@ input {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  background: #ffffff;
   color: var(--ink);
   font-size: 1.15rem;
   line-height: 1;
@@ -730,7 +736,7 @@ input {
 }
 
 .login-close:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: #eef2f6;
   transform: rotate(90deg);
 }
 
@@ -780,9 +786,9 @@ input {
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: #fff;
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     background 0.28s ease,
@@ -791,12 +797,12 @@ input {
 }
 
 .login-field.is-focus .login-field-box {
-  background: rgba(255, 255, 255, 0.58);
-  border-color: rgba(255, 255, 255, 0.85);
+  background: #fff;
+  border-color: rgba(31, 77, 58, 0.45);
   box-shadow:
-    0 10px 28px rgba(31, 77, 58, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transform: translateY(-1px) scale(1.015);
+    0 8px 22px rgba(31, 77, 58, 0.12),
+    0 0 0 3px rgba(31, 77, 58, 0.1);
+  transform: translateY(-1px) scale(1.01);
 }
 
 .login-field.is-typing .login-field-box {
@@ -925,8 +931,8 @@ input {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: #ffffff;
+  border: 1px solid rgba(21, 32, 40, 0.1);
   opacity: 0;
   transform: translateY(12px);
 }
@@ -950,8 +956,8 @@ input {
 .login-logout {
   height: 44px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  background: #ffffff;
   font-family: "IRANSans", Tahoma, sans-serif;
   font-weight: 500;
   color: var(--ink);
@@ -962,7 +968,7 @@ input {
 }
 
 .login-logout:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: #eef2f6;
 }
 
 .login-tabs {
@@ -975,8 +981,8 @@ input {
 .login-tabs button {
   height: 36px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(21, 32, 40, 0.1);
+  background: #fff;
   font-family: "IRANSans", Tahoma, sans-serif;
   font-weight: 500;
   font-size: 0.78rem;
@@ -1012,8 +1018,8 @@ input {
 .login-secondary {
   height: 42px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  background: #ffffff;
   font-family: "IRANSans", Tahoma, sans-serif;
   font-weight: 500;
   font-size: 0.88rem;
@@ -1056,8 +1062,8 @@ input {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: #ffffff;
+  border: 1px solid rgba(21, 32, 40, 0.1);
 }
 
 .schedule-day li strong {
@@ -1093,8 +1099,8 @@ input {
   width: 100%;
   height: 42px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(21, 32, 40, 0.12);
+  background: #ffffff;
   padding: 0 10px;
   font-family: "IRANSans", Tahoma, sans-serif;
   outline: none;
@@ -1161,12 +1167,11 @@ input {
 .next-class-glass {
   padding: 14px 14px 12px;
   border-radius: 20px;
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.55), rgba(245, 250, 255, 0.24) 50%, rgba(255, 255, 255, 0.38));
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: 0 18px 48px rgba(18, 28, 40, 0.2);
+  background: #f4f6f9;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(21, 32, 40, 0.1);
+  box-shadow: 0 18px 48px rgba(18, 28, 40, 0.22);
 }
 
 .next-class-top {
